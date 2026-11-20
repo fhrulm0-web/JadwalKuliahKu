@@ -241,12 +241,12 @@
 ### Task 11: Campus Location Setup Screen with Open-Meteo Geocoding Search
 **Description:** Implement `LocationSetupScreen` and `LocationSetupViewModel` allowing users to search campus location using Open-Meteo Geocoding API, debouncing queries, and saving the selected campus to DataStore (zero GPS/runtime permissions required).
 **Acceptance criteria:**
-- [ ] Text query triggers Geocoding search with debouncing (400ms).
-- [ ] Search results display campus name, admin area/city, and country.
-- [ ] Empty state shown when no location matches query.
-- [ ] Selected campus location rounds coordinates to 2 decimals, persists to DataStore, and completes onboarding.
+- [x] Text query triggers Geocoding search with debouncing (400ms).
+- [x] Search results display campus name, admin area/city, and country.
+- [x] Empty state shown when no location matches query.
+- [x] Selected campus location rounds coordinates to 2 decimals, persists to DataStore, and completes onboarding.
 **Verification:**
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 10, Task 5
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModel.kt`
