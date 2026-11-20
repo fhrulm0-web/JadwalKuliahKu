@@ -172,13 +172,13 @@
 ### Task 8: Notification channel helper and CourseAlarmScheduler via AlarmManager
 **Description:** Create `NotificationHelper` with high-importance notification channel configuration, and build `CourseAlarmScheduler` to calculate exact reminder trigger time and register with Android `AlarmManager` using `setExactAndAllowWhileIdle`.
 **Acceptance criteria:**
-- [ ] Notification channel created with `IMPORTANCE_HIGH` for class reminders.
-- [ ] `CourseAlarmScheduler` handles Android 12+ `SCHEDULE_EXACT_ALARM` permissions check via `canScheduleExactAlarms()`.
-- [ ] Calculates the next upcoming alarm epoch millis for a given day of week and start time minus reminder offset.
-- [ ] Generates unique `PendingIntent` per course ID with `FLAG_UPDATE_CURRENT` and `FLAG_IMMUTABLE`.
+- [x] Notification channel created with `IMPORTANCE_HIGH` for class reminders.
+- [x] `CourseAlarmScheduler` handles Android 12+ `SCHEDULE_EXACT_ALARM` permissions check via `canScheduleExactAlarms()`.
+- [x] Calculates the next upcoming alarm epoch millis for a given day of week and start time minus reminder offset.
+- [x] Generates unique `PendingIntent` per course ID with `FLAG_UPDATE_CURRENT` and `FLAG_IMMUTABLE`.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*CourseAlarmSchedulerTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*CourseAlarmSchedulerTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 4
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/service/notification/NotificationHelper.kt`
