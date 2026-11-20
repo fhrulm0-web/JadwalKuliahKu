@@ -45,6 +45,7 @@ fun CourseItemCard(
     course: Course,
     weatherAlert: WeatherAlert? = null,
     onCourseClick: (Course) -> Unit = {},
+    onWeatherBadgeClick: ((WeatherAlert, Course) -> Unit)? = null,
     showActiveToggle: Boolean = false,
     onActiveToggle: ((Course, Boolean) -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -103,10 +104,17 @@ fun CourseItemCard(
                         )
                     )
                 } else {
-                    WeatherBadge(
-                        weatherAlert = weatherAlert,
-                        isOfflineClass = course.isOfflineClass
-                    )
+                    Surface(
+                        modifier = if (weatherAlert != null && onWeatherBadgeClick != null) {
+                            Modifier.clickable { onWeatherBadgeClick(weatherAlert, course) }
+                        } else Modifier,
+                        color = androidx.compose.ui.graphics.Color.Transparent
+                    ) {
+                        WeatherBadge(
+                            weatherAlert = weatherAlert,
+                            isOfflineClass = course.isOfflineClass
+                        )
+                    }
                 }
             }
 
@@ -133,10 +141,10 @@ fun CourseItemCard(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = course.room,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = TextSecondaryLight
                     )
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(12.dp))
                 }
 
                 Icon(
@@ -147,19 +155,9 @@ fun CourseItemCard(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = if (course.isOfflineClass) "Tatap Muka" else "Kelas Daring",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = if (course.isOfflineClass) "Kuliah Luring" else "Kuliah Daring",
+                    style = MaterialTheme.typography.bodySmall,
                     color = TextMutedLight
-                )
-            }
-
-            // Summary text if weather alert is caution/warning
-            if (weatherAlert != null && course.isOfflineClass && weatherAlert.summaryText.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = weatherAlert.summaryText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondaryLight
                 )
             }
         }

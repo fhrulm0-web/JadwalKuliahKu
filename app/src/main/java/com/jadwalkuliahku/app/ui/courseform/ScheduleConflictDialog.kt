@@ -35,7 +35,6 @@ import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Bg
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Border
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Text
-import java.util.Locale
 
 @Composable
 fun ScheduleConflictDialog(
@@ -47,47 +46,54 @@ fun ScheduleConflictDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         containerColor = SurfaceCardLight,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = WeatherLevel1Bg,
                     border = BorderStroke(1.dp, WeatherLevel1Border),
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.WarningAmber,
                         contentDescription = null,
                         tint = WeatherLevel1Text,
                         modifier = Modifier
-                            .padding(6.dp)
-                            .size(20.dp)
+                            .padding(8.dp)
+                            .size(24.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Peringatan Jadwal Bentrok",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimaryLight
-                )
+                Column {
+                    Text(
+                        text = "Jadwal Bentrok",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimaryLight
+                    )
+                    Text(
+                        text = "Konflik Waktu Terdeteksi",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = WeatherLevel1Text
+                    )
+                }
             }
         },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Terdapat mata kuliah lain yang aktif pada rentang waktu yang sama:",
+                    text = "Waktu kuliah yang Anda pilih bertabrakan dengan mata kuliah aktif lain di hari yang sama:",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextSecondaryLight
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 conflictingCourses.forEach { course ->
                     val startStr = formatMinutesToTime(course.startTimeMinutes)
                     val endStr = formatMinutesToTime(course.endTimeMinutes)
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = SurfaceHighlightLight,
                         border = BorderStroke(1.dp, OutlineLight),
                         modifier = Modifier
@@ -95,42 +101,46 @@ fun ScheduleConflictDialog(
                             .padding(vertical = 4.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = course.courseName,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleSmall,
                                     color = TextPrimaryLight
                                 )
-                                Text(
-                                    text = "$startStr - $endStr ${if (!course.room.isNullOrBlank()) "• ${course.room}" else ""}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondaryLight
-                                )
+                                if (!course.room.isNullOrBlank()) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = course.room,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TextSecondaryLight
+                                    )
+                                }
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
+
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 color = WeatherLevel1Bg,
                                 border = BorderStroke(1.dp, WeatherLevel1Border)
                             ) {
                                 Text(
-                                    text = "Bentrok",
+                                    text = "$startStr - $endStr",
+                                    style = MaterialTheme.typography.labelSmall,
                                     color = WeatherLevel1Text,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
                         }
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "Apakah Anda tetap ingin menyimpan mata kuliah ini?",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = "Pilih 'Tetap Simpan' jika memang ada dispensasi kelas ganda, atau 'Batal & Sesuaikan' untuk mengubah jam.",
+                    style = MaterialTheme.typography.bodySmall,
                     color = TextSecondaryLight
                 )
             }
@@ -146,26 +156,22 @@ fun ScheduleConflictDialog(
             ) {
                 Text(
                     text = "Tetap Simpan",
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
         },
         dismissButton = {
             OutlinedButton(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(10.dp)
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, OutlineLight)
             ) {
                 Text(
                     text = "Batal & Sesuaikan",
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TextPrimaryLight
                 )
             }
         }
     )
-}
-
-internal fun formatMinutesToTime(minutes: Int): String {
-    val hrs = (minutes / 60) % 24
-    val mins = minutes % 60
-    return String.format(Locale.US, "%02d:%02d", hrs, mins)
 }

@@ -3,6 +3,7 @@ package com.jadwalkuliahku.app.ui.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -26,6 +27,9 @@ import com.jadwalkuliahku.app.ui.courseform.CourseFormScreen
 import com.jadwalkuliahku.app.ui.courseform.CourseFormViewModel
 import com.jadwalkuliahku.app.ui.onboarding.LocationSetupScreen
 import com.jadwalkuliahku.app.ui.onboarding.LocationSetupViewModel
+import com.jadwalkuliahku.app.ui.onboarding.WelcomeScreen
+import com.jadwalkuliahku.app.ui.settings.SettingsScreen
+import com.jadwalkuliahku.app.ui.settings.SettingsViewModel
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
 import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
@@ -37,6 +41,7 @@ import com.jadwalkuliahku.app.ui.weekly.WeeklyScreen
 import com.jadwalkuliahku.app.ui.weekly.WeeklyViewModel
 
 object Destinations {
+    const val WELCOME = "welcome"
     const val LOCATION_SETUP = "location_setup"
     const val MAIN = "main"
     const val COURSE_FORM = "course_form/{courseId}"
@@ -50,20 +55,28 @@ fun AppNavigation(
     modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
-    val startDestination = if (isLocationConfigured) Destinations.MAIN else Destinations.LOCATION_SETUP
+    val startDestination = if (isLocationConfigured) Destinations.MAIN else Destinations.WELCOME
 
     NavHost(
         navController = navController,
         startDestination = startDestination,
         modifier = modifier
     ) {
+        composable(Destinations.WELCOME) {
+            WelcomeScreen(
+                onStartSetup = {
+                    navController.navigate(Destinations.LOCATION_SETUP)
+                }
+            )
+        }
+
         composable(Destinations.LOCATION_SETUP) {
             val viewModel: LocationSetupViewModel = viewModel(factory = LocationSetupViewModel.Factory)
             LocationSetupScreen(
                 viewModel = viewModel,
                 onSetupComplete = {
                     navController.navigate(Destinations.MAIN) {
-                        popUpTo(Destinations.LOCATION_SETUP) { inclusive = true }
+                        popUpTo(0) { inclusive = true }
                     }
                 }
             )
@@ -147,23 +160,52 @@ fun MainTabsScreen(
                         unselectedTextColor = TextMutedLight
                     )
                 )
+
+                NavigationBarItem(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Pengaturan"
+                        )
+                    },
+                    label = { Text("Pengaturan") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = IndigoPrimary,
+                        selectedTextColor = IndigoPrimary,
+                        indicatorColor = SapphireBlue.copy(alpha = 0.15f),
+                        unselectedIconColor = TextMutedLight,
+                        unselectedTextColor = TextMutedLight
+                    )
+                )
             }
         }
     ) { innerPadding ->
-        if (selectedTab == 0) {
-            val todayViewModel: TodayViewModel = viewModel(factory = TodayViewModel.Factory)
-            TodayScreen(
-                viewModel = todayViewModel,
-                onNavigateToCourseForm = onNavigateToCourseForm,
-                modifier = Modifier.padding(innerPadding)
-            )
-        } else {
-            val weeklyViewModel: WeeklyViewModel = viewModel(factory = WeeklyViewModel.Factory)
-            WeeklyScreen(
-                viewModel = weeklyViewModel,
-                onNavigateToCourseForm = onNavigateToCourseForm,
-                modifier = Modifier.padding(innerPadding)
-            )
+        when (selectedTab) {
+            0 -> {
+                val todayViewModel: TodayViewModel = viewModel(factory = TodayViewModel.Factory)
+                TodayScreen(
+                    viewModel = todayViewModel,
+                    onNavigateToCourseForm = onNavigateToCourseForm,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+            1 -> {
+                val weeklyViewModel: WeeklyViewModel = viewModel(factory = WeeklyViewModel.Factory)
+                WeeklyScreen(
+                    viewModel = weeklyViewModel,
+                    onNavigateToCourseForm = onNavigateToCourseForm,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+            else -> {
+                val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
+                SettingsScreen(
+                    viewModel = settingsViewModel,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
         }
     }
 }

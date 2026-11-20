@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Graduation Cap Top -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,34 L28,45 L54,56 L80,45 Z" />
+    <!-- Graduation Cap Base -->
+    <path
+        android:fillColor="#E0F2FE"
+        android:pathData="M38,50 L38,62 C38,66.418 45.163,70 54,70 C62.837,70 70,66.418 70,62 L70,50 L54,57 Z" />
+    <!-- Cap Tassel -->
+    <path
+        android:strokeColor="#FCD34D"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M74,47.5 L78,56 L78,65" />
+    <!-- Cloud Weather Contour -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68,76 C68,73.79 66.21,72 64,72 C63.63,72 63.28,72.05 62.94,72.15 C62.4,70.32 60.71,69 58.7,69 C56.69,69 55,70.32 54.46,72.15 C54.12,72.05 53.77,72 53.4,72 C51.19,72 49.4,73.79 49.4,76 C49.4,78.21 51.19,80 53.4,80 L64,80 C66.21,80 68,78.21 68,76 Z" />
+</vector>

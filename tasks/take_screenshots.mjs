@@ -4,7 +4,7 @@ import { runFigma } from './run_figma.mjs';
 
 const script = `
 const nodes = figma.currentPage.children.filter(c => 
-  c.name.includes('Screen 4') || c.name.includes('Screen 5')
+  c.name.includes('Screen 0') || c.name.includes('Screen 4') || c.name.includes('Screen 5') || c.name.includes('Screen 6') || c.name.includes('User Flow')
 );
 
 const exports = [];

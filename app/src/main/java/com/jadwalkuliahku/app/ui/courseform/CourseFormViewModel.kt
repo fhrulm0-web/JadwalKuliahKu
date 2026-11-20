@@ -101,6 +101,10 @@ class CourseFormViewModel(
         _uiState.update { it.copy(isOfflineClass = isOffline) }
     }
 
+    fun onIsOfflineClassChanged(isOffline: Boolean) {
+        onClassTypeChanged(isOffline)
+    }
+
     fun onActiveChanged(isActive: Boolean) {
         _uiState.update { it.copy(isActive = isActive) }
     }

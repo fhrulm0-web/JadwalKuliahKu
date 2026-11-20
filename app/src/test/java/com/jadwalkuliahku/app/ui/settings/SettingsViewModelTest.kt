@@ -1,0 +1,139 @@
+package com.jadwalkuliahku.app.ui.settings
+
+import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.core.network.OpenMeteoApi
+import com.jadwalkuliahku.app.data.weather.dto.GeocodingResponseDto
+import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusPreferences
+import com.jadwalkuliahku.app.domain.repository.WeatherRepository
+import com.jadwalkuliahku.app.service.notification.NotificationHelper
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+
+    private val campusPreferencesRepository: CampusPreferencesRepository = mockk(relaxed = true)
+    private val weatherRepository: WeatherRepository = mockk(relaxed = true)
+    private val openMeteoApi: OpenMeteoApi = mockk(relaxed = true)
+    private val notificationHelper: NotificationHelper = mockk(relaxed = true)
+
+    private lateinit var viewModel: SettingsViewModel
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(
+            CampusPreferences(
+                campusName = "Universitas Gadjah Mada",
+                latitude = -7.77,
+                longitude = 110.38,
+                travelBufferMinutes = 30,
+                lastManualRefreshMillis = 1000000L
+            )
+        )
+
+        viewModel = SettingsViewModel(
+            campusPreferencesRepository = campusPreferencesRepository,
+            weatherRepository = weatherRepository,
+            openMeteoApi = openMeteoApi,
+            notificationHelper = notificationHelper
+        )
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `initial state loads campus preferences correctly`() = runTest(testDispatcher) {
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals("Universitas Gadjah Mada", state.campusPreferences.campusName)
+        assertEquals(30, state.campusPreferences.travelBufferMinutes)
+        assertTrue(state.lastSyncFormatted.contains("Sinkronisasi Terakhir"))
+    }
+
+    @Test
+    fun `updateTravelBuffer updates repository and sets feedback message`() = runTest(testDispatcher) {
+        viewModel.updateTravelBuffer(45)
+        advanceUntilIdle()
+
+        coVerify { campusPreferencesRepository.updateTravelBuffer(45) }
+        assertEquals("Estimasi perjalanan diubah menjadi 45 menit.", viewModel.uiState.value.feedbackMessage)
+    }
+
+    @Test
+    fun `searchCampus debounces and populates results`() = runTest(testDispatcher) {
+        val mockResults = listOf(
+            GeocodingResultDto(
+                id = 1,
+                name = "Institut Teknologi Bandung",
+                latitude = -6.89,
+                longitude = 107.61,
+                country = "Indonesia",
+                admin1 = "Jawa Barat"
+            )
+        )
+        coEvery { openMeteoApi.searchLocation(query = "ITB") } returns GeocodingResponseDto(results = mockResults)
+
+        viewModel.onSearchQueryChanged("ITB")
+        advanceTimeBy(500)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(1, state.searchResults.size)
+        assertEquals("Institut Teknologi Bandung", state.searchResults.first().name)
+    }
+
+    @Test
+    fun `selectNewCampus updates repository location and triggers sync`() = runTest(testDispatcher) {
+        val selected = GeocodingResultDto(
+            id = 2,
+            name = "Universitas Diponegoro",
+            latitude = -7.0512,
+            longitude = 110.4389,
+            country = "Indonesia"
+        )
+
+        viewModel.selectNewCampus(selected)
+        advanceUntilIdle()
+
+        coVerify { campusPreferencesRepository.updateCampusLocation("Universitas Diponegoro", -7.05, 110.44) }
+        coVerify { weatherRepository.fetchAndCacheForecast(-7.05, 110.44) }
+        assertFalse(viewModel.uiState.value.isChangeLocationDialogVisible)
+    }
+
+    @Test
+    fun `sendTestNotification invokes notificationHelper`() = runTest(testDispatcher) {
+        viewModel.sendTestNotification()
+        advanceUntilIdle()
+
+        verify { notificationHelper.showTestNotification(any(), any()) }
+        assertNotNull(viewModel.uiState.value.feedbackMessage)
+    }
+}

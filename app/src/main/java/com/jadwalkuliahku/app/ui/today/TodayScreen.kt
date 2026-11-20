@@ -1,6 +1,7 @@
 package com.jadwalkuliahku.app.ui.today
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,14 +40,18 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.ui.components.AlertBanner
 import com.jadwalkuliahku.app.ui.components.PermissionBanner
+import com.jadwalkuliahku.app.ui.components.WeatherAlertBottomSheet
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
@@ -66,12 +71,30 @@ fun TodayScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    var showWeatherSheet by remember { mutableStateOf(false) }
+    var selectedWeatherAlert by remember { mutableStateOf<WeatherAlert?>(null) }
+    var selectedCourseName by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(uiState.refreshFeedbackMessage) {
         val msg = uiState.refreshFeedbackMessage
         if (!msg.isNullOrBlank()) {
             snackbarHostState.showSnackbar(msg)
             viewModel.clearFeedbackMessage()
         }
+    }
+
+    if (showWeatherSheet && selectedWeatherAlert != null) {
+        WeatherAlertBottomSheet(
+            alert = selectedWeatherAlert!!,
+            campusName = uiState.campusName,
+            courseName = selectedCourseName,
+            travelBufferMinutes = uiState.travelBufferMinutes,
+            onDismiss = {
+                showWeatherSheet = false
+                selectedWeatherAlert = null
+                selectedCourseName = null
+            }
+        )
     }
 
     Scaffold(
@@ -173,9 +196,21 @@ fun TodayScreen(
                     PermissionBanner()
                 }
 
-                // Overall Weather Alert Banner
+                // Overall Weather Alert Banner (Clickable to open Screen 5B Bottom Sheet)
                 item {
-                    AlertBanner(weatherAlert = uiState.overallAlert)
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                selectedWeatherAlert = uiState.overallAlert
+                                selectedCourseName = null
+                                showWeatherSheet = true
+                            },
+                        shape = RoundedCornerShape(12.dp),
+                        color = androidx.compose.ui.graphics.Color.Transparent
+                    ) {
+                        AlertBanner(weatherAlert = uiState.overallAlert)
+                    }
                 }
 
                 // Section Title: Courses for today
@@ -199,79 +234,106 @@ fun TodayScreen(
                                 text = "${uiState.courses.size} Kuliah",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = TextSecondaryLight,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
                     }
                 }
 
-                // Empty state or list
+                // Empty state or Course list
                 if (uiState.courses.isEmpty()) {
                     item {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = SurfaceCardLight,
-                            border = BorderStroke(1.dp, OutlineLight),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(32.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.CalendarToday,
-                                    contentDescription = null,
-                                    tint = TextMutedLight,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(
-                                    text = "Tidak ada jadwal kuliah hari ini",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = TextPrimaryLight
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "Nikmati waktu istirahat Anda atau tambahkan jadwal kuliah pengganti.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondaryLight
-                                )
-                                Spacer(modifier = Modifier.height(16.dp))
-                                Button(
-                                    onClick = { onNavigateToCourseForm(0) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = IndigoPrimary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Add,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = "Tambah Jadwal Kuliah",
-                                        style = MaterialTheme.typography.labelLarge
-                                    )
-                                }
-                            }
-                        }
+                        TodayEmptyCard(onAddCourseClick = { onNavigateToCourseForm(0) })
                     }
                 } else {
                     items(uiState.courses, key = { it.course.id }) { item ->
                         CourseItemCard(
                             course = item.course,
                             weatherAlert = item.weatherAlert,
-                            onCourseClick = { onNavigateToCourseForm(it.id) }
+                            onCourseClick = { onNavigateToCourseForm(item.course.id) },
+                            onWeatherBadgeClick = { alert, c ->
+                                selectedWeatherAlert = alert
+                                selectedCourseName = c.courseName
+                                showWeatherSheet = true
+                            }
                         )
                     }
                 }
 
                 item { Spacer(modifier = Modifier.height(80.dp)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayEmptyCard(
+    onAddCourseClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = SurfaceCardLight,
+        border = BorderStroke(1.dp, OutlineLight)
+    ) {
+        Column(
+            modifier = Modifier.padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = SurfaceHighlightLight,
+                border = BorderStroke(1.dp, OutlineLight),
+                modifier = Modifier.size(56.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CalendarToday,
+                    contentDescription = null,
+                    tint = TextMutedLight,
+                    modifier = Modifier
+                        .padding(14.dp)
+                        .size(28.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Tidak Ada Kuliah Hari Ini",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimaryLight
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Nikmati hari bebas kuliah Anda atau tambahkan jadwal kuliah pengganti.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextMutedLight,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = onAddCourseClick,
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = IndigoPrimary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "Tambah Jadwal Kuliah",
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
         }
     }
