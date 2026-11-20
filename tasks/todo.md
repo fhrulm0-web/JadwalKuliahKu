@@ -72,12 +72,12 @@
 ### Task 4: CourseRepository and Schedule Conflict Validation UseCase
 **Description:** Implement `CourseRepository` and `ValidateScheduleConflictUseCase` to detect time overlaps for active courses on the same day of the week, plus input validation logic ensuring `endTimeMinutes > startTimeMinutes`.
 **Acceptance criteria:**
-- [ ] `CourseRepository` abstracts `CourseDao` operations and exposes clean domain flows.
-- [ ] `ValidateScheduleConflictUseCase` checks if a target interval `[start, end]` overlaps with any existing active course on the same `dayOfWeek` (excluding self on edit).
-- [ ] Comprehensive unit tests cover non-overlapping intervals, edge-adjacent intervals, partial overlaps, and fully enclosing intervals.
+- [x] `CourseRepository` abstracts `CourseDao` operations and exposes clean domain flows.
+- [x] `ValidateScheduleConflictUseCase` checks if a target interval `[start, end]` overlaps with any existing active course on the same `dayOfWeek` (excluding self on edit).
+- [x] Comprehensive unit tests cover non-overlapping intervals, edge-adjacent intervals, partial overlaps, and fully enclosing intervals.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*ValidateScheduleConflictUseCaseTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*ValidateScheduleConflictUseCaseTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 3
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/model/Course.kt`
@@ -90,8 +90,8 @@
 ---
 
 ## Checkpoint 2: Course Management
-- [ ] Room database operations verified with in-memory tests.
-- [ ] Conflict detection logic passes 100% of test cases including interval boundary edges.
+- [x] Room database operations verified with in-memory tests.
+- [x] Conflict detection logic passes 100% of test cases including interval boundary edges.
 
 ---
 
