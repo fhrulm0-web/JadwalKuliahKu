@@ -123,14 +123,14 @@
 ### Task 6: WeatherRepository, Worst-Case Alert Evaluator UseCase, and Unit Tests
 **Description:** Implement `WeatherRepository` with cache fetching and coordinate rounding, and build `EvaluateWeatherAlertUseCase` that determines Level 2, Level 1, or Level 0 alert status across the course interval `[startTime - buffer, endTime]`, supporting offline class text and > 12h staleness fallback.
 **Acceptance criteria:**
-- [ ] Coordinates are rounded to 2 decimal places before API dispatch.
-- [ ] `EvaluateWeatherAlertUseCase` correctly computes Level 2 (severe), Level 1 (caution), and Level 0 (safe) according to WMO codes, rain probability, wind speed, and precipitation volume.
-- [ ] Format strings for online and offline classes match specifications without decorative emojis.
-- [ ] Stale cache (> 12 hours) returns fallback string `Prakiraan cuaca tidak tersedia (mode offline)`.
-- [ ] Unit tests thoroughly exercise all alert boundary thresholds.
+- [x] Coordinates are rounded to 2 decimal places before API dispatch.
+- [x] `EvaluateWeatherAlertUseCase` correctly computes Level 2 (severe), Level 1 (caution), and Level 0 (safe) according to WMO codes, rain probability, wind speed, and precipitation volume.
+- [x] Format strings for online and offline classes match specifications without decorative emojis.
+- [x] Stale cache (> 12 hours) returns fallback string `Prakiraan cuaca tidak tersedia (mode offline)`.
+- [x] Unit tests thoroughly exercise all alert boundary thresholds.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*EvaluateWeatherAlertUseCaseTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*EvaluateWeatherAlertUseCaseTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 5
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/model/WeatherAlert.kt`

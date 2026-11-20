@@ -12,7 +12,10 @@ import com.jadwalkuliahku.app.core.network.NetworkClient
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.course.CourseRepositoryImpl
 import com.jadwalkuliahku.app.data.weather.WeatherCacheDao
+import com.jadwalkuliahku.app.data.weather.WeatherRepositoryImpl
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
+import com.jadwalkuliahku.app.domain.repository.WeatherRepository
+import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
 import com.jadwalkuliahku.app.domain.usecase.ValidateScheduleConflictUseCase
 
 private val Context.campusDataStore: DataStore<Preferences> by preferencesDataStore(name = "campus_prefs")
@@ -25,6 +28,8 @@ interface AppContainer {
     val validateScheduleConflictUseCase: ValidateScheduleConflictUseCase
     val openMeteoApi: OpenMeteoApi
     val weatherCacheDao: WeatherCacheDao
+    val weatherRepository: WeatherRepository
+    val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -60,5 +65,17 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val weatherCacheDao: WeatherCacheDao by lazy {
         database.weatherCacheDao()
+    }
+
+    override val weatherRepository: WeatherRepository by lazy {
+        WeatherRepositoryImpl(
+            openMeteoApi = openMeteoApi,
+            weatherCacheDao = weatherCacheDao,
+            dispatchers = dispatchers
+        )
+    }
+
+    override val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase by lazy {
+        EvaluateWeatherAlertUseCase()
     }
 }
