@@ -52,13 +52,13 @@
 ### Task 3: Room Database, CourseEntity, and CourseDao
 **Description:** Set up the Room SQLite database (`AppDatabase`) and define `CourseEntity` with table name `courses` along with `CourseDao` covering CRUD operations, queries for all courses, courses by day of week, and active courses.
 **Acceptance criteria:**
-- [ ] `CourseEntity` matches the exact schema defined in `SPEC.md` (`id`, `courseName`, `room`, `dayOfWeek`, `startTimeMinutes`, `endTimeMinutes`, `reminderOffsetMinutes`, `isOfflineClass`, `isActive`).
-- [ ] `CourseDao` provides methods for insert, update, delete, getById, getAllCoursesFlow, getCoursesByDayFlow, and getActiveCourses.
-- [ ] `AppDatabase` builds the Room database with appropriate converters and versioning.
-- [ ] In-memory Room database unit tests verify entity insertion, querying, and updating.
+- [x] `CourseEntity` matches the exact schema defined in `SPEC.md` (`id`, `courseName`, `room`, `dayOfWeek`, `startTimeMinutes`, `endTimeMinutes`, `reminderOffsetMinutes`, `isOfflineClass`, `isActive`).
+- [x] `CourseDao` provides methods for insert, update, delete, getById, getAllCoursesFlow, getCoursesByDayFlow, and getActiveCourses.
+- [x] `AppDatabase` builds the Room database with appropriate converters and versioning.
+- [x] In-memory Room database unit tests verify entity insertion, querying, and updating.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*CourseDaoTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*CourseDaoTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 2
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/database/AppDatabase.kt`
