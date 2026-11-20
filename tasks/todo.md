@@ -145,12 +145,12 @@
 ### Task 7: WorkManager Periodic WeatherSyncWorker and Cache Cooldown Logic
 **Description:** Implement `WeatherSyncWorker` as a CoroutineWorker that reads campus coordinates from DataStore, fetches 48h forecast, stores it in Room, and schedules recurring sync every 3 hours with connected network constraint. Enforce 5-minute cooldown for manual refreshes.
 **Acceptance criteria:**
-- [ ] `WeatherSyncWorker` fetches weather data when coordinates are present and updates `WeatherCacheDao` and last refresh timestamp.
-- [ ] `SyncScheduler` registers a `PeriodicWorkRequest` with a 3-hour interval and `NetworkType.CONNECTED` constraint.
-- [ ] Manual refresh logic respects the 5-minute cooldown threshold.
+- [x] `WeatherSyncWorker` fetches weather data when coordinates are present and updates `WeatherCacheDao` and last refresh timestamp.
+- [x] `SyncScheduler` registers a `PeriodicWorkRequest` with a 3-hour interval and `NetworkType.CONNECTED` constraint.
+- [x] Manual refresh logic respects the 5-minute cooldown threshold.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*WeatherSyncWorkerTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*WeatherSyncWorkerTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 6
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/service/worker/WeatherSyncWorker.kt`
@@ -161,9 +161,9 @@
 ---
 
 ## Checkpoint 3: Weather Engine
-- [ ] Network DTO parsing matches Open-Meteo contract.
-- [ ] Alert evaluation accurately handles all WMO and threshold rules.
-- [ ] Periodic background sync worker configured properly.
+- [x] Network DTO parsing matches Open-Meteo contract.
+- [x] Alert evaluation accurately handles all WMO and threshold rules.
+- [x] Periodic background sync worker configured properly.
 
 ---
 

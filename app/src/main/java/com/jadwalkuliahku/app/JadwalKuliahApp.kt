@@ -11,5 +11,6 @@ class JadwalKuliahApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = DefaultAppContainer(this)
+        container.syncScheduler.schedulePeriodicWeatherSync()
     }
 }

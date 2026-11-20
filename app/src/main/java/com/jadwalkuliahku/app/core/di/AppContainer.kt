@@ -17,6 +17,7 @@ import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
 import com.jadwalkuliahku.app.domain.usecase.ValidateScheduleConflictUseCase
+import com.jadwalkuliahku.app.service.worker.SyncScheduler
 
 private val Context.campusDataStore: DataStore<Preferences> by preferencesDataStore(name = "campus_prefs")
 
@@ -30,6 +31,7 @@ interface AppContainer {
     val weatherCacheDao: WeatherCacheDao
     val weatherRepository: WeatherRepository
     val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase
+    val syncScheduler: SyncScheduler
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -77,5 +79,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase by lazy {
         EvaluateWeatherAlertUseCase()
+    }
+
+    override val syncScheduler: SyncScheduler by lazy {
+        SyncScheduler(
+            context = context,
+            campusPreferencesRepository = campusPreferencesRepository
+        )
     }
 }
