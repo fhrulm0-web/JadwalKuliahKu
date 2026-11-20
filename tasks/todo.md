@@ -191,13 +191,13 @@
 ### Task 9: CourseReminderReceiver and BootCompletedReceiver with staleness handling
 **Description:** Implement `CourseReminderReceiver` to receive alarm broadcasts, load latest cached weather, evaluate weather alert, and present the notification. Implement `BootCompletedReceiver` to reschedule all active course alarms when the device reboots.
 **Acceptance criteria:**
-- [ ] `CourseReminderReceiver` reads course details and weather cache to construct notification title and body.
-- [ ] Notification format complies with clean text styling without emojis.
-- [ ] `BootCompletedReceiver` listens for `android.intent.action.BOOT_COMPLETED` and `android.intent.action.MY_PACKAGE_REPLACED` to reschedule alarms for all active courses.
-- [ ] `AndroidManifest.xml` declares receivers and permissions (`RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`).
+- [x] `CourseReminderReceiver` reads course details and weather cache to construct notification title and body.
+- [x] Notification format complies with clean text styling without emojis.
+- [x] `BootCompletedReceiver` listens for `android.intent.action.BOOT_COMPLETED` and `android.intent.action.MY_PACKAGE_REPLACED` to reschedule alarms for all active courses.
+- [x] `AndroidManifest.xml` declares receivers and permissions (`RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`).
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*ReminderReceiversTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*ReminderReceiversTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 8, Task 6
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/service/alarm/CourseReminderReceiver.kt`
@@ -209,9 +209,9 @@
 ---
 
 ## Checkpoint 4: Alert Scheduler
-- [ ] Exact alarm computation accurately identifies next weekly occurrence.
-- [ ] Notification presentation handles online and offline modes cleanly.
-- [ ] Manifest registration for boot completion and alarm receivers complete.
+- [x] Exact alarm computation accurately identifies next weekly occurrence.
+- [x] Notification presentation handles online and offline modes cleanly.
+- [x] Manifest registration for boot completion and alarm receivers complete.
 
 ---
 

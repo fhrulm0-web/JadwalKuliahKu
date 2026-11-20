@@ -95,3 +95,7 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
+
+tasks.withType<Test> {
+    systemProperty("java.io.tmpdir", "D:/tmp")
+}
