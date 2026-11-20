@@ -317,6 +317,6 @@
 ---
 
 ## Checkpoint 5: Complete Verification
-- [ ] All unit and integration test suites pass cleanly.
-- [ ] Full application builds without errors (`./gradlew assembleDebug`).
-- [ ] Entire user flow (Onboarding -> Today -> Weekly -> Add/Edit Course -> Alarm & Weather Evaluation) verified.
+- [x] All unit and integration test suites pass cleanly.
+- [x] Full application builds without errors (`./gradlew assembleDebug`).
+- [x] Entire user flow (Onboarding -> Today -> Weekly -> Add/Edit Course -> Alarm & Weather Evaluation) verified.
