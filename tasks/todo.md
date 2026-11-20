@@ -23,13 +23,13 @@
 ### Task 2: Core platform architecture, Dispatchers, and Campus DataStore
 **Description:** Implement the base application class `JadwalKuliahApp`, `AppContainer` for manual dependency injection, coroutine dispatchers provider, and `CampusPreferencesRepository` using Jetpack DataStore Preferences for storing campus name, coordinates, travel buffer, and last refresh timestamp.
 **Acceptance criteria:**
-- [ ] `AppDispatchers` interface and implementation provide IO, Default, and Main dispatchers.
-- [ ] `CampusPreferencesRepository` exposes Flow of campus configuration and functions to update location and refresh timestamps.
-- [ ] `AppContainer` initializes the DataStore instance and core utilities.
-- [ ] Unit tests verify DataStore read and write operations.
+- [x] `AppDispatchers` interface and implementation provide IO, Default, and Main dispatchers.
+- [x] `CampusPreferencesRepository` exposes Flow of campus configuration and functions to update location and refresh timestamps.
+- [x] `AppContainer` initializes the DataStore instance and core utilities.
+- [x] Unit tests verify DataStore read and write operations.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*CampusPreferencesRepositoryTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*CampusPreferencesRepositoryTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 1
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/JadwalKuliahApp.kt`
@@ -42,8 +42,8 @@
 ---
 
 ## Checkpoint 1: Core Platform
-- [ ] Core configuration builds cleanly without compilation warnings.
-- [ ] DataStore read and write flows pass all unit tests.
+- [x] Core configuration builds cleanly without compilation warnings.
+- [x] DataStore read and write flows pass all unit tests.
 
 ---
 
