@@ -258,13 +258,13 @@
 ### Task 12: Course Form Screen with TimePicker and Conflict Dialog
 **Description:** Build `CourseFormScreen` and `CourseFormViewModel` for creating and editing courses, enforcing `endTime > startTime` validation, and displaying a schedule conflict dialog when overlapping courses are detected.
 **Acceptance criteria:**
-- [ ] Form contains inputs: Course Name (mandatory), Room (optional), Day of Week, Start Time, End Time, Reminder Offset (default 45 min), and Class Type toggle (Luring / Daring).
-- [ ] Prevents saving if End Time <= Start Time with clear inline error text.
-- [ ] Evaluates conflicts with existing courses and prompts confirmation dialog before saving if a conflict exists.
-- [ ] Saving updates Room database and schedules/reschedules the exact alarm.
+- [x] Form contains inputs: Course Name (mandatory), Room (optional), Day of Week, Start Time, End Time, Reminder Offset (default 45 min), and Class Type toggle (Luring / Daring).
+- [x] Prevents saving if End Time <= Start Time with clear inline error text.
+- [x] Evaluates conflicts with existing courses and prompts confirmation dialog before saving if a conflict exists.
+- [x] Saving updates Room database and schedules/reschedules the exact alarm.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*CourseFormViewModelTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*CourseFormViewModelTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 10, Task 4, Task 8
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/courseform/CourseFormViewModel.kt`
