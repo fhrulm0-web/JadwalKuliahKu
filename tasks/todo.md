@@ -278,13 +278,13 @@
 ### Task 13: Today Screen with Weather Badges, Alert Banners, and Pull-to-Refresh
 **Description:** Implement `TodayScreen` and `TodayViewModel` showing the chronological list of courses for the current day, along with campus name header, last updated weather label, weather badges, alert banners, and pull-to-refresh with 5-minute cooldown.
 **Acceptance criteria:**
-- [ ] Displays courses scheduled for current day of week sorted by `startTimeMinutes`.
-- [ ] Renders empty state message "Tidak ada jadwal kuliah hari ini" when no courses exist.
-- [ ] Displays weather badge and banner according to evaluated worst-case alert level.
-- [ ] Pull-to-refresh triggers manual weather sync if cooldown (5 min) has passed.
+- [x] Displays courses scheduled for current day of week sorted by `startTimeMinutes`.
+- [x] Renders empty state message "Tidak ada jadwal kuliah hari ini" when no courses exist.
+- [x] Displays weather badge and banner according to evaluated worst-case alert level.
+- [x] Pull-to-refresh triggers manual weather sync if cooldown (5 min) has passed.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 10, Task 6, Task 12
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayViewModel.kt`
