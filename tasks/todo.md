@@ -298,13 +298,13 @@
 ### Task 14: Weekly Schedule Screen with Day Tabs and Fast Active Toggle
 **Description:** Implement `WeeklyScreen` and `WeeklyViewModel` displaying full Monday-to-Sunday tabs with course cards and a fast Switch toggle to enable/disable reminder alarms without deleting courses.
 **Acceptance criteria:**
-- [ ] Top day selector tabs allow switching between Monday (1) and Sunday (7).
-- [ ] Each course card contains an active Switch toggle; toggling updates Room and updates/cancels the AlarmManager reminder.
-- [ ] Floating action button (+) navigates to `CourseFormScreen`.
-- [ ] Edit and delete actions available on each course item.
+- [x] Top day selector tabs allow switching between Monday (1) and Sunday (7).
+- [x] Each course card contains an active Switch toggle; toggling updates Room and updates/cancels the AlarmManager reminder.
+- [x] Floating action button (+) navigates to `CourseFormScreen`.
+- [x] Edit and delete actions available on each course item.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*WeeklyViewModelTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*WeeklyViewModelTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 10, Task 4, Task 8
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/weekly/WeeklyViewModel.kt`
