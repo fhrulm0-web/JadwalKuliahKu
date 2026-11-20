@@ -100,14 +100,14 @@
 ### Task 5: Open-Meteo Retrofit client, DTOs, and Weather Cache Entity/Dao
 **Description:** Define Retrofit contracts for Open-Meteo Forecast and Geocoding APIs using `kotlinx.serialization` with `ignoreUnknownKeys = true`, alongside `WeatherCacheEntity` and `WeatherCacheDao` in Room.
 **Acceptance criteria:**
-- [ ] `OpenMeteoApi` defines endpoints `v1/forecast` and `v1/search` with appropriate query parameters.
-- [ ] DTO classes correctly deserialize Open-Meteo JSON responses.
-- [ ] `WeatherCacheEntity` matches table schema (`timestampIso`, `temperatureC`, `precipitationProb`, `precipitationMm`, `windSpeedKmh`, `weatherCode`, `fetchedAtEpochMillis`).
-- [ ] `WeatherCacheDao` provides batch upsert and time-range query methods.
-- [ ] JSON serialization unit test verifies parsing against real Open-Meteo payload fixtures.
+- [x] `OpenMeteoApi` defines endpoints `v1/forecast` and `v1/search` with appropriate query parameters.
+- [x] DTO classes correctly deserialize Open-Meteo JSON responses.
+- [x] `WeatherCacheEntity` matches table schema (`timestampIso`, `temperatureC`, `precipitationProb`, `precipitationMm`, `windSpeedKmh`, `weatherCode`, `fetchedAtEpochMillis`).
+- [x] `WeatherCacheDao` provides batch upsert and time-range query methods.
+- [x] JSON serialization unit test verifies parsing against real Open-Meteo payload fixtures.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*OpenMeteoDtoSerializationTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*OpenMeteoDtoSerializationTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 2, Task 3
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/network/OpenMeteoApi.kt`

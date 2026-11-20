@@ -8,7 +8,10 @@ import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.core.database.AppDatabase
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.core.network.NetworkClient
+import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.course.CourseRepositoryImpl
+import com.jadwalkuliahku.app.data.weather.WeatherCacheDao
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.usecase.ValidateScheduleConflictUseCase
 
@@ -20,6 +23,8 @@ interface AppContainer {
     val database: AppDatabase
     val courseRepository: CourseRepository
     val validateScheduleConflictUseCase: ValidateScheduleConflictUseCase
+    val openMeteoApi: OpenMeteoApi
+    val weatherCacheDao: WeatherCacheDao
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -47,5 +52,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val validateScheduleConflictUseCase: ValidateScheduleConflictUseCase by lazy {
         ValidateScheduleConflictUseCase(courseRepository)
+    }
+
+    override val openMeteoApi: OpenMeteoApi by lazy {
+        NetworkClient.createOpenMeteoApi()
+    }
+
+    override val weatherCacheDao: WeatherCacheDao by lazy {
+        database.weatherCacheDao()
     }
 }

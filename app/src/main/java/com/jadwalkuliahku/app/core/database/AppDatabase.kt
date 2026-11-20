@@ -6,14 +6,20 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.jadwalkuliahku.app.data.course.CourseDao
 import com.jadwalkuliahku.app.data.course.CourseEntity
+import com.jadwalkuliahku.app.data.weather.WeatherCacheDao
+import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 
 @Database(
-    entities = [CourseEntity::class],
+    entities = [
+        CourseEntity::class,
+        WeatherCacheEntity::class
+    ],
     version = 1,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun courseDao(): CourseDao
+    abstract fun weatherCacheDao(): WeatherCacheDao
 
     companion object {
         private const val DATABASE_NAME = "jadwalkuliahku.db"
