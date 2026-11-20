@@ -220,12 +220,12 @@
 ### Task 10: Compose Theme, Design Tokens, and Shared UI Components
 **Description:** Set up Material 3 theme colors, typography, shapes, and reusable components: `WeatherBadge`, `AlertBanner`, `PermissionBanner`, and time picker helper.
 **Acceptance criteria:**
-- [ ] Clean theme styling according with Material 3 guidelines.
-- [ ] `WeatherBadge` renders temperature and rain chance with appropriate color tokens.
-- [ ] `AlertBanner` displays Level 0, Level 1, Level 2 notices clearly with high contrast.
-- [ ] `PermissionBanner` checks `POST_NOTIFICATIONS` and `SCHEDULE_EXACT_ALARM` permissions and provides action buttons directing to settings.
+- [x] Clean theme styling according with Material 3 guidelines.
+- [x] `WeatherBadge` renders temperature and rain chance with appropriate color tokens.
+- [x] `AlertBanner` displays Level 0, Level 1, Level 2 notices clearly with high contrast.
+- [x] `PermissionBanner` checks `POST_NOTIFICATIONS` and `SCHEDULE_EXACT_ALARM` permissions and provides action buttons directing to settings.
 **Verification:**
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 2
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/theme/Color.kt`
