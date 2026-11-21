@@ -1,5 +1,12 @@
 package com.jadwalkuliahku.app.ui.courseform
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +62,22 @@ fun CourseTimeRangeSection(
 ) {
     val durationMinutes = endTimeMinutes - startTimeMinutes
     val isInvalid = durationMinutes <= 0
+
+    val badgeContainerColor by animateColorAsState(
+        targetValue = if (isInvalid) MaterialTheme.colorScheme.errorContainer else SapphireBlue.copy(alpha = 0.12f),
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "badgeContainerColor"
+    )
+    val badgeBorderColor by animateColorAsState(
+        targetValue = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue.copy(alpha = 0.25f),
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "badgeBorderColor"
+    )
+    val badgeTextColor by animateColorAsState(
+        targetValue = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue,
+        animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+        label = "badgeTextColor"
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -135,17 +159,14 @@ fun CourseTimeRangeSection(
                         Spacer(modifier = Modifier.height(4.dp))
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isInvalid) MaterialTheme.colorScheme.errorContainer else SapphireBlue.copy(alpha = 0.12f),
-                            border = BorderStroke(
-                                1.dp,
-                                if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue.copy(alpha = 0.25f)
-                            )
+                            color = badgeContainerColor,
+                            border = BorderStroke(1.dp, badgeBorderColor)
                         ) {
                             Text(
                                 text = if (durationMinutes > 0) formatShortDuration(durationMinutes) else "!",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue,
+                                color = badgeTextColor,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
@@ -200,55 +221,64 @@ fun CourseTimeRangeSection(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // 2. Inline Guidance Banner
-                if (!isInvalid) {
-                    val sksLabel = getAcademicSksLabel(durationMinutes)
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = SurfaceCardLight,
-                        border = BorderStroke(1.dp, OutlineLight),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                AnimatedContent(
+                    targetState = isInvalid,
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing)) togetherWith
+                            fadeOut(animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing))
+                    },
+                    label = "GuidanceBannerTransition"
+                ) { invalid ->
+                    if (!invalid) {
+                        val sksLabel = getAcademicSksLabel(durationMinutes)
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = SurfaceCardLight,
+                            border = BorderStroke(1.dp, OutlineLight),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Check,
-                                contentDescription = null,
-                                tint = TealSecondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Total durasi: ${formatDurationText(durationMinutes)}${if (sksLabel != null) " • $sksLabel" else ""}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondaryLight
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Check,
+                                    contentDescription = null,
+                                    tint = TealSecondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Total durasi: ${formatDurationText(durationMinutes)}${if (sksLabel != null) " • $sksLabel" else ""}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondaryLight
+                                )
+                            }
                         }
-                    }
-                } else {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Jam selesai harus setelah ${formatMinutesToTime(startTimeMinutes)}. Ketuk jam selesai atau pilih preset SKS di bawah.",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Jam selesai harus setelah ${formatMinutesToTime(startTimeMinutes)}. Ketuk jam selesai atau pilih preset SKS di bawah.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }

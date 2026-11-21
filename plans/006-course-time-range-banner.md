@@ -1,6 +1,6 @@
 # 006 — Smooth Transition for Course Time Range Guidance Banner and Timeline Badge
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: db3a229
 - **Severity**: MEDIUM
 - **Category**: State indication & Preventing a jarring change
