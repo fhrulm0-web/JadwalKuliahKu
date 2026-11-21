@@ -260,6 +260,50 @@ class ReminderReceiversTest {
     }
 
     @Test
+    fun courseReminderReceiver_whenWeatherOrNotificationThrows_stillReschedulesAlarm() = runTest(testDispatcher) {
+        val course = Course(
+            id = 30,
+            courseName = "Jaringan Komputer",
+            room = "Lab Jaringan",
+            dayOfWeek = 5,
+            startTimeMinutes = 540,
+            endTimeMinutes = 660,
+            reminderOffsetMinutes = 30,
+            isOfflineClass = true,
+            isActive = true
+        )
+
+        coEvery { courseRepository.getCourseById(30) } returns course
+        coEvery { weatherRepository.getForecastForWindow(any(), any()) } throws RuntimeException("Transient DB/Network failure")
+
+        val receiver = CourseReminderReceiver(
+            injectedCourseRepository = courseRepository,
+            injectedWeatherRepository = weatherRepository,
+            injectedCampusPreferencesRepository = campusPrefsRepository,
+            injectedEvaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            injectedNotificationHelper = notificationHelper,
+            injectedAlarmScheduler = alarmScheduler,
+            injectedDispatchers = testDispatchers
+        )
+
+        val intent = Intent(CourseAlarmScheduler.ACTION_COURSE_REMINDER).apply {
+            putExtra(CourseAlarmScheduler.EXTRA_COURSE_ID, 30)
+        }
+
+        try {
+            receiver.handleCourseReminder(context, intent)
+            testDispatcher.scheduler.advanceUntilIdle()
+        } catch (_: Exception) {
+            // Exceptions within launch may propagate or be handled
+        }
+
+        // Must still reschedule weekly alarm despite failure
+        verify(exactly = 1) {
+            alarmScheduler.scheduleCourseAlarm(eq(course))
+        }
+    }
+
+    @Test
     fun bootCompletedReceiver_reschedulesAllActiveCoursesOnBoot() = runTest(testDispatcher) {
         val activeCourses = listOf(
             Course(id = 1, courseName = "Matematika", dayOfWeek = 1, startTimeMinutes = 480, endTimeMinutes = 600, isActive = true),

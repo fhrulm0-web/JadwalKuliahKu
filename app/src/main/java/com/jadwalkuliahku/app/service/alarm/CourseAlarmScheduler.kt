@@ -70,6 +70,14 @@ class CourseAlarmScheduler(
         pendingIntent.cancel()
     }
 
+    /**
+     * Backward-compatible alias for [cancelCourseAlarm].
+     * Prefer using [cancelCourseAlarm] directly for consistent naming.
+     */
+    @Deprecated(
+        message = "Use cancelCourseAlarm instead for consistent naming across alarm APIs.",
+        replaceWith = ReplaceWith("cancelCourseAlarm(courseId)")
+    )
     fun cancelAlarm(courseId: Int) {
         cancelCourseAlarm(courseId)
     }

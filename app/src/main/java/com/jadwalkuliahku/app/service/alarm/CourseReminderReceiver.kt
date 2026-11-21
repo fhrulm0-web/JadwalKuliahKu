@@ -65,30 +65,32 @@ class CourseReminderReceiver(
                     return@launch
                 }
 
-                val campusPrefs = campusPrefsRepo.campusPreferencesFlow.first()
-                val travelBuffer = campusPrefs.travelBufferMinutes
+                try {
+                    val campusPrefs = campusPrefsRepo.campusPreferencesFlow.first()
+                    val travelBuffer = campusPrefs.travelBufferMinutes
 
-                val today = LocalDate.now()
-                val classStartTime = today.atTime(0, 0).plusMinutes(course.startTimeMinutes.toLong())
-                val windowStart = classStartTime.minusMinutes(travelBuffer.toLong())
-                val windowEnd = today.atTime(0, 0).plusMinutes(course.endTimeMinutes.toLong())
+                    val today = LocalDate.now()
+                    val classStartTime = today.atTime(0, 0).plusMinutes(course.startTimeMinutes.toLong())
+                    val windowStart = classStartTime.minusMinutes(travelBuffer.toLong())
+                    val windowEnd = today.atTime(0, 0).plusMinutes(course.endTimeMinutes.toLong())
 
-                val startIso = String.format(
-                    "%04d-%02d-%02dT%02d:00",
-                    windowStart.year, windowStart.monthValue, windowStart.dayOfMonth, windowStart.hour
-                )
-                val endIso = String.format(
-                    "%04d-%02d-%02dT%02d:59",
-                    windowEnd.year, windowEnd.monthValue, windowEnd.dayOfMonth, windowEnd.hour
-                )
+                    val startIso = String.format(
+                        "%04d-%02d-%02dT%02d:00",
+                        windowStart.year, windowStart.monthValue, windowStart.dayOfMonth, windowStart.hour
+                    )
+                    val endIso = String.format(
+                        "%04d-%02d-%02dT%02d:59",
+                        windowEnd.year, windowEnd.monthValue, windowEnd.dayOfMonth, windowEnd.hour
+                    )
 
-                val cachedForecasts = weatherRepo.getForecastForWindow(startIso, endIso)
-                val weatherAlert = alertUseCase(cachedForecasts, course.isOfflineClass)
+                    val cachedForecasts = weatherRepo.getForecastForWindow(startIso, endIso)
+                    val weatherAlert = alertUseCase(cachedForecasts, course.isOfflineClass)
 
-                notificationHelper.showCourseReminderNotification(course, weatherAlert)
-
-                // Reschedule for next weekly occurrence
-                alarmScheduler.scheduleCourseAlarm(course)
+                    notificationHelper.showCourseReminderNotification(course, weatherAlert)
+                } finally {
+                    // Reschedule for next weekly occurrence even if weather lookup or notification dispatch fails
+                    alarmScheduler.scheduleCourseAlarm(course)
+                }
             } finally {
                 onComplete?.invoke()
             }

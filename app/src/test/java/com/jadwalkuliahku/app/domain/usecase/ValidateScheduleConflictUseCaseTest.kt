@@ -43,6 +43,66 @@ class ValidateScheduleConflictUseCaseTest {
     }
 
     @Test
+    fun invalidTimeRange_whenDayOfWeekLessThan1_returnsInvalid() = runTest {
+        val result = useCase(
+            dayOfWeek = 0,
+            startTimeMinutes = 480,
+            endTimeMinutes = 600
+        )
+        assertTrue(result is ScheduleValidationResult.InvalidTimeRange)
+    }
+
+    @Test
+    fun invalidTimeRange_whenDayOfWeekGreaterThan7_returnsInvalid() = runTest {
+        val result = useCase(
+            dayOfWeek = 8,
+            startTimeMinutes = 480,
+            endTimeMinutes = 600
+        )
+        assertTrue(result is ScheduleValidationResult.InvalidTimeRange)
+    }
+
+    @Test
+    fun invalidTimeRange_whenStartTimeNegative_returnsInvalid() = runTest {
+        val result = useCase(
+            dayOfWeek = 1,
+            startTimeMinutes = -1,
+            endTimeMinutes = 600
+        )
+        assertTrue(result is ScheduleValidationResult.InvalidTimeRange)
+    }
+
+    @Test
+    fun invalidTimeRange_whenStartTimeExceedsMaxDayMinutes_returnsInvalid() = runTest {
+        val result = useCase(
+            dayOfWeek = 1,
+            startTimeMinutes = 1440,
+            endTimeMinutes = 1500
+        )
+        assertTrue(result is ScheduleValidationResult.InvalidTimeRange)
+    }
+
+    @Test
+    fun invalidTimeRange_whenEndTimeLessThan1_returnsInvalid() = runTest {
+        val result = useCase(
+            dayOfWeek = 1,
+            startTimeMinutes = 0,
+            endTimeMinutes = 0
+        )
+        assertTrue(result is ScheduleValidationResult.InvalidTimeRange)
+    }
+
+    @Test
+    fun invalidTimeRange_whenEndTimeExceedsMaxDayMinutes_returnsInvalid() = runTest {
+        val result = useCase(
+            dayOfWeek = 1,
+            startTimeMinutes = 480,
+            endTimeMinutes = 1441
+        )
+        assertTrue(result is ScheduleValidationResult.InvalidTimeRange)
+    }
+
+    @Test
     fun valid_whenNoExistingCourses_returnsValid() = runTest {
         coEvery { courseRepository.getActiveCoursesByDay(1) } returns emptyList()
 

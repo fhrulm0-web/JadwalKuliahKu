@@ -18,6 +18,21 @@ class ValidateScheduleConflictUseCase(
         endTimeMinutes: Int,
         excludeCourseId: Int? = null
     ): ScheduleValidationResult {
+        if (dayOfWeek !in 1..7) {
+            return ScheduleValidationResult.InvalidTimeRange(
+                "Hari kuliah harus antara 1 (Senin) sampai 7 (Minggu)."
+            )
+        }
+        if (startTimeMinutes !in 0..1439) {
+            return ScheduleValidationResult.InvalidTimeRange(
+                "Waktu mulai harus dalam rentang 00:00 sampai 23:59."
+            )
+        }
+        if (endTimeMinutes !in 1..1440) {
+            return ScheduleValidationResult.InvalidTimeRange(
+                "Waktu selesai harus dalam rentang 00:01 sampai 24:00."
+            )
+        }
         if (endTimeMinutes <= startTimeMinutes) {
             return ScheduleValidationResult.InvalidTimeRange(
                 "Waktu selesai harus lebih besar dari waktu mulai."
