@@ -1,6 +1,6 @@
 # 001 — Smooth Permission Banner Dismissal and Collapse
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: db3a229
 - **Severity**: HIGH
 - **Category**: Preventing a jarring change

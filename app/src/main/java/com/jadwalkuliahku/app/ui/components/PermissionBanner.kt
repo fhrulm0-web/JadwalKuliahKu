@@ -1,5 +1,14 @@
 package com.jadwalkuliahku.app.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,9 +50,7 @@ fun PermissionBanner(
     val permissionsState = rememberAppPermissionsState()
     var isDismissed by rememberSaveable { mutableStateOf(false) }
 
-    if (isDismissed || (!permissionsState.isExactAlarmMissing && !permissionsState.isNotificationMissing)) {
-        return
-    }
+    val isVisible = !isDismissed && (permissionsState.isExactAlarmMissing || permissionsState.isNotificationMissing)
 
     val config = when {
         permissionsState.isExactAlarmMissing -> {
@@ -66,81 +73,96 @@ fun PermissionBanner(
 
     val weatherColors = LocalWeatherColors.current
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = weatherColors.level1Bg,
-        border = BorderStroke(1.dp, weatherColors.level1Border)
+    AnimatedVisibility(
+        visible = isVisible,
+        enter = expandVertically(
+            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+        ) + fadeIn(
+            animationSpec = tween(durationMillis = 180, easing = LinearOutSlowInEasing)
+        ),
+        exit = shrinkVertically(
+            animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+        ) + fadeOut(
+            animationSpec = tween(durationMillis = 150, easing = FastOutLinearInEasing)
+        ),
+        modifier = modifier
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = weatherColors.level1Bg,
+            border = BorderStroke(1.dp, weatherColors.level1Border)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.padding(14.dp)
             ) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(
-                        imageVector = config.icon,
-                        contentDescription = null,
-                        tint = weatherColors.level1Text,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = config.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = weatherColors.level1Text
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = config.icon,
+                            contentDescription = null,
+                            tint = weatherColors.level1Text,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = config.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = weatherColors.level1Text
+                        )
+                    }
+
+                    IconButton(
+                        onClick = { isDismissed = true },
+                        modifier = Modifier.size(28.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = "Tutup Peringatan",
+                            tint = weatherColors.level1Text.copy(alpha = 0.7f),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
 
-                IconButton(
-                    onClick = { isDismissed = true },
-                    modifier = Modifier.size(28.dp)
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = config.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = weatherColors.level1Text.copy(alpha = 0.9f)
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Close,
-                        contentDescription = "Tutup Peringatan",
-                        tint = weatherColors.level1Text.copy(alpha = 0.7f),
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = config.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = weatherColors.level1Text.copy(alpha = 0.9f)
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
-                Button(
-                    onClick = config.action,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = weatherColors.level1Text,
-                        contentColor = weatherColors.level1Bg
-                    ),
-                    contentPadding = PaddingValues(
-                        horizontal = 16.dp,
-                        vertical = 8.dp
-                    )
-                ) {
-                    Text(
-                        text = "Buka Pengaturan",
-                        style = MaterialTheme.typography.labelMedium
-                    )
+                    Button(
+                        onClick = config.action,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = weatherColors.level1Text,
+                            contentColor = weatherColors.level1Bg
+                        ),
+                        contentPadding = PaddingValues(
+                            horizontal = 16.dp,
+                            vertical = 8.dp
+                        )
+                    ) {
+                        Text(
+                            text = "Buka Pengaturan",
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
                 }
             }
         }
