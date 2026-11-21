@@ -30,7 +30,6 @@ interface AppContainer {
     val database: AppDatabase
     val courseRepository: CourseRepository
     val validateScheduleConflictUseCase: ValidateScheduleConflictUseCase
-    val openMeteoApi: OpenMeteoApi
     val weatherCacheDao: WeatherCacheDao
     val weatherRepository: WeatherRepository
     val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase
@@ -66,7 +65,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         ValidateScheduleConflictUseCase(courseRepository)
     }
 
-    override val openMeteoApi: OpenMeteoApi by lazy {
+    private val openMeteoApi: OpenMeteoApi by lazy {
         NetworkClient.createOpenMeteoApi()
     }
 

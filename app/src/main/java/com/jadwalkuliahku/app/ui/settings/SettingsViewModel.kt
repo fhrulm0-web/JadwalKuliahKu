@@ -165,13 +165,22 @@ class SettingsViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true) }
             try {
-                weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
-                campusPreferencesRepository.updateLastManualRefresh(now)
-                _uiState.update {
-                    it.copy(
-                        isSyncing = false,
-                        feedbackMessage = "Prakiraan cuaca berhasil diperbarui."
-                    )
+                val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
+                if (result.isSuccess) {
+                    campusPreferencesRepository.updateLastManualRefresh(now)
+                    _uiState.update {
+                        it.copy(
+                            isSyncing = false,
+                            feedbackMessage = "Prakiraan cuaca berhasil diperbarui."
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isSyncing = false,
+                            feedbackMessage = "Gagal menyinkronkan cuaca. Pastikan koneksi internet aktif."
+                        )
+                    }
                 }
             } catch (_: Exception) {
                 _uiState.update {
@@ -204,7 +213,7 @@ class SettingsViewModel(
                 SettingsViewModel(
                     campusPreferencesRepository = container.campusPreferencesRepository,
                     weatherRepository = container.weatherRepository,
-                    openMeteoApi = container.openMeteoApi,
+                    openMeteoApi = com.jadwalkuliahku.app.core.network.NetworkClient.createOpenMeteoApi(),
                     notificationHelper = container.notificationHelper
                 )
             }

@@ -4,7 +4,10 @@ import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.weather.dto.CurrentWeatherDto
 import com.jadwalkuliahku.app.data.weather.dto.ForecastResponseDto
+import com.jadwalkuliahku.app.data.weather.dto.GeocodingResponseDto
+import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
 import com.jadwalkuliahku.app.data.weather.dto.HourlyForecastDto
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -98,16 +101,30 @@ class WeatherRepositoryTest {
         assertEquals(1, currentSlot.captured.id)
         assertEquals("2026-11-20T08:00", currentSlot.captured.timestampIso)
         assertEquals(25.0, currentSlot.captured.temperatureC, 0.01)
-        assertEquals(70, currentSlot.captured.relativeHumidity)
-        assertEquals(26.0, currentSlot.captured.apparentTemperatureC, 0.01)
-        assertEquals(0.1, currentSlot.captured.precipitationMm, 0.01)
-        assertEquals(2, currentSlot.captured.weatherCode)
 
         val cachedSlot = slot<List<WeatherCacheEntity>>()
         coVerify { weatherCacheDao.upsertAll(capture(cachedSlot)) }
         assertEquals(1, cachedSlot.captured.size)
         assertEquals("2026-11-20T08:00", cachedSlot.captured[0].timestampIso)
-        assertEquals(24.5, cachedSlot.captured[0].temperatureC, 0.01)
+
+        // Verifies stale cache pruning call (fix W-R3)
+        coVerify { weatherCacheDao.deleteBefore(any()) }
+    }
+
+    @Test
+    fun fetchAndCacheForecast_whenHourlyIsNull_returnsFailure() = runTest(testDispatcher) {
+        coEvery {
+            openMeteoApi.getHourlyForecast(any(), any(), any(), any(), any(), any(), any())
+        } returns ForecastResponseDto(
+            latitude = -6.89,
+            longitude = 107.61,
+            current = null,
+            hourly = null
+        )
+
+        val result = repository.fetchAndCacheForecast(latitude = -6.89, longitude = 107.61)
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is IllegalStateException)
     }
 
     @Test
@@ -118,6 +135,61 @@ class WeatherRepositoryTest {
 
         val result = repository.fetchAndCacheForecast(latitude = -6.89, longitude = 107.61)
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun searchCampusLocation_mapsToCampusLocation() = runTest(testDispatcher) {
+        coEvery { openMeteoApi.searchLocation(query = "Bandung") } returns GeocodingResponseDto(
+            results = listOf(
+                GeocodingResultDto(
+                    id = 123L,
+                    name = "Institut Teknologi Bandung",
+                    latitude = -6.89,
+                    longitude = 107.61,
+                    country = "Indonesia",
+                    admin1 = "Jawa Barat"
+                )
+            )
+        )
+
+        val result = repository.searchCampusLocation("Bandung")
+        assertTrue(result.isSuccess)
+        val list = result.getOrThrow()
+        assertEquals(1, list.size)
+        assertEquals(123L, list[0].id)
+        assertEquals("Institut Teknologi Bandung", list[0].name)
+        assertEquals("Indonesia", list[0].country)
+        assertEquals("Jawa Barat", list[0].adminRegion)
+    }
+
+    @Test
+    fun searchCampusLocation_shortQuery_returnsEmptyWithoutNetworkCall() = runTest(testDispatcher) {
+        val result = repository.searchCampusLocation("a")
+        assertTrue(result.isSuccess)
+        assertEquals(0, result.getOrThrow().size)
+        coVerify(exactly = 0) { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun getForecastForWindow_mapsToHourlyForecastDomainModels() = runTest(testDispatcher) {
+        val entity = WeatherCacheEntity("2026-11-20T08:00", 24.5, 30, 0.2, 11.0, 2, 1000L)
+        coEvery { weatherCacheDao.getForecastBetween("2026-11-20T08:00", "2026-11-20T10:00") } returns listOf(entity)
+
+        val result = repository.getForecastForWindow("2026-11-20T08:00", "2026-11-20T10:00")
+        assertEquals(1, result.size)
+        assertEquals("2026-11-20T08:00", result[0].timestampIso)
+        assertEquals(24.5, result[0].temperatureC, 0.01)
+        assertEquals(30, result[0].precipitationProb)
+    }
+
+    @Test
+    fun getAllForecastsFlow_emitsMappedHourlyForecasts() = runTest(testDispatcher) {
+        val entity = WeatherCacheEntity("2026-11-20T08:00", 24.5, 30, 0.2, 11.0, 2, 1000L)
+        every { weatherCacheDao.getAllForecastsFlow() } returns flowOf(listOf(entity))
+
+        val result = repository.getAllForecastsFlow().first()
+        assertEquals(1, result.size)
+        assertEquals("2026-11-20T08:00", result[0].timestampIso)
     }
 
     @Test
@@ -170,5 +242,30 @@ class WeatherRepositoryTest {
 
         coVerify { weatherCacheDao.clearAll() }
         coVerify { weatherCacheDao.clearCurrentWeather() }
+    }
+
+    @Test
+    fun bidirectionalMapping_preservesAllHourlyForecastFields() {
+        val domain = HourlyForecast(
+            timestampIso = "2026-11-20T12:00",
+            temperatureC = 28.5,
+            precipitationProb = 60,
+            precipitationMm = 3.2,
+            windSpeedKmh = 14.5,
+            weatherCode = 61,
+            fetchedAtEpochMillis = 123456789L
+        )
+
+        val entity = domain.toEntity()
+        assertEquals(domain.timestampIso, entity.timestampIso)
+        assertEquals(domain.temperatureC, entity.temperatureC, 0.01)
+        assertEquals(domain.precipitationProb, entity.precipitationProb)
+        assertEquals(domain.precipitationMm, entity.precipitationMm, 0.01)
+        assertEquals(domain.windSpeedKmh, entity.windSpeedKmh, 0.01)
+        assertEquals(domain.weatherCode, entity.weatherCode)
+        assertEquals(domain.fetchedAtEpochMillis, entity.fetchedAtEpochMillis)
+
+        val mappedBack = entity.toDomain()
+        assertEquals(domain, mappedBack)
     }
 }

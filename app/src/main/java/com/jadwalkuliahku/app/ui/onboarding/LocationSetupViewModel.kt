@@ -11,6 +11,7 @@ import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +38,7 @@ data class LocationSetupUiState(
 class LocationSetupViewModel(
     private val openMeteoApi: OpenMeteoApi,
     private val campusPreferencesRepository: CampusPreferencesRepository,
+    private val weatherRepository: WeatherRepository,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) : ViewModel() {
 
@@ -120,6 +122,11 @@ class LocationSetupViewModel(
                 longitude = roundedLon
             )
             campusPreferencesRepository.updateTravelBuffer(_uiState.value.travelBufferMinutes)
+            val nowMillis = System.currentTimeMillis()
+            val fetchResult = weatherRepository.fetchAndCacheForecast(roundedLat, roundedLon)
+            if (fetchResult.isSuccess) {
+                campusPreferencesRepository.updateLastManualRefresh(nowMillis)
+            }
             _uiState.update { it.copy(isSaved = true) }
         }
     }
@@ -130,8 +137,9 @@ class LocationSetupViewModel(
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as JadwalKuliahApp
                 val container = app.container
                 LocationSetupViewModel(
-                    openMeteoApi = container.openMeteoApi,
+                    openMeteoApi = com.jadwalkuliahku.app.core.network.NetworkClient.createOpenMeteoApi(),
                     campusPreferencesRepository = container.campusPreferencesRepository,
+                    weatherRepository = container.weatherRepository,
                     dispatchers = container.dispatchers
                 )
             }
