@@ -1,5 +1,6 @@
 package com.jadwalkuliahku.app.ui.settings
 
+import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
@@ -10,6 +11,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -36,6 +38,12 @@ class SettingsViewModelTest {
     private val weatherRepository: WeatherRepository = mockk(relaxed = true)
     private val notificationHelper: NotificationHelper = mockk(relaxed = true)
 
+    private val appDispatchers = object : AppDispatchers {
+        override val main: CoroutineDispatcher = testDispatcher
+        override val io: CoroutineDispatcher = testDispatcher
+        override val default: CoroutineDispatcher = testDispatcher
+    }
+
     private lateinit var viewModel: SettingsViewModel
 
     @Before
@@ -55,7 +63,8 @@ class SettingsViewModelTest {
         viewModel = SettingsViewModel(
             campusPreferencesRepository = campusPreferencesRepository,
             weatherRepository = weatherRepository,
-            notificationHelper = notificationHelper
+            notificationHelper = notificationHelper,
+            dispatchers = appDispatchers
         )
     }
 

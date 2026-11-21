@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,11 +36,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.ui.today.CourseItemCard
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
@@ -48,27 +49,20 @@ import com.jadwalkuliahku.app.ui.theme.SurfaceHighlightLight
 import com.jadwalkuliahku.app.ui.theme.TextMutedLight
 import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
+import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeeklyScreen(
     viewModel: WeeklyViewModel,
     onNavigateToCourseForm: (courseId: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val days = listOf(
-        1 to "Senin",
-        2 to "Selasa",
-        3 to "Rabu",
-        4 to "Kamis",
-        5 to "Jumat",
-        6 to "Sabtu",
-        7 to "Minggu"
-    )
-
-    val currentDayName = days.firstOrNull { it.first == uiState.selectedDayOfWeek }?.second ?: "Hari"
+    val days = IndonesianDayUtils.DAYS
+    val currentDayName = IndonesianDayUtils.getDayName(uiState.selectedDayOfWeek)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -102,6 +96,7 @@ fun WeeklyScreen(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),

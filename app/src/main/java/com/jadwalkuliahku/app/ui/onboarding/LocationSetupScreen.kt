@@ -1,12 +1,9 @@
 package com.jadwalkuliahku.app.ui.onboarding
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccessTime
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.LocationOff
 import androidx.compose.material.icons.outlined.LocationOn
@@ -30,8 +25,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jadwalkuliahku.app.domain.model.CampusLocation
+import com.jadwalkuliahku.app.ui.components.CampusLocationItem
+import com.jadwalkuliahku.app.ui.components.TravelBufferSelector
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
@@ -59,7 +53,7 @@ import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocationSetupScreen(
     viewModel: LocationSetupViewModel,
@@ -355,108 +349,15 @@ fun LocationSetupScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    val bufferOptions = listOf(15, 30, 45, 60)
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        bufferOptions.forEach { minutes ->
-                            val isSelected = uiState.travelBufferMinutes == minutes
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { viewModel.onTravelBufferChanged(minutes) },
-                                label = {
-                                    Text(
-                                        text = "$minutes menit",
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
-                                },
-                                leadingIcon = if (isSelected) {
-                                    {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                } else {
-                                    {
-                                        Icon(
-                                            imageVector = Icons.Outlined.AccessTime,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = IndigoPrimary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary
-                                )
-                            )
-                        }
-                    }
+                    TravelBufferSelector(
+                        selectedBuffer = uiState.travelBufferMinutes,
+                        onSelectBuffer = { viewModel.onTravelBufferChanged(it) }
+                    )
                 }
             }
 
             item {
                 Spacer(modifier = Modifier.height(24.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun CampusLocationItem(
-    location: CampusLocation,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (isSelected) SurfaceHighlightLight else SurfaceCardLight,
-        border = BorderStroke(
-            width = if (isSelected) 1.5.dp else 1.dp,
-            color = if (isSelected) IndigoPrimary else OutlineLight
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.LocationOn,
-                contentDescription = null,
-                tint = if (isSelected) IndigoPrimary else TextMutedLight,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = location.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimaryLight
-                )
-                val region = listOfNotNull(location.adminRegion, location.country).joinToString(", ")
-                if (region.isNotBlank()) {
-                    Text(
-                        text = region,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondaryLight
-                    )
-                }
-            }
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Outlined.Check,
-                    contentDescription = "Dipilih",
-                    tint = IndigoPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
             }
         }
     }

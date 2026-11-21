@@ -6,22 +6,27 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.jadwalkuliahku.app.JadwalKuliahApp
-import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
+import com.jadwalkuliahku.app.core.common.AppDispatchers
+import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.service.notification.NotificationHelper
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.round
 
 data class SettingsUiState(
     val campusPreferences: CampusPreferences = CampusPreferences(),
@@ -34,19 +39,21 @@ data class SettingsUiState(
     val isChangeLocationDialogVisible: Boolean = false
 )
 
+@OptIn(FlowPreview::class)
 class SettingsViewModel(
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val weatherRepository: WeatherRepository,
-    private val notificationHelper: NotificationHelper
+    private val notificationHelper: NotificationHelper,
+    private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
-    private var searchJob: Job? = null
+    private val searchQueryFlow = MutableStateFlow("")
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(dispatchers.default) {
             campusPreferencesRepository.campusPreferencesFlow.collect { prefs ->
                 val syncFormatted = if (prefs.lastManualRefreshMillis > 0L) {
                     val sdf = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID"))
@@ -63,10 +70,20 @@ class SettingsViewModel(
                 }
             }
         }
+
+        viewModelScope.launch(dispatchers.default) {
+            searchQueryFlow
+                .debounce(400L)
+                .distinctUntilChanged()
+                .filter { it.trim().length >= 2 }
+                .collect { debouncedQuery ->
+                    performSearch(debouncedQuery.trim())
+                }
+        }
     }
 
     fun updateTravelBuffer(minutes: Int) {
-        viewModelScope.launch {
+        viewModelScope.launch(dispatchers.io) {
             campusPreferencesRepository.updateTravelBuffer(minutes)
             _uiState.update { it.copy(feedbackMessage = "Estimasi perjalanan diubah menjadi $minutes menit.") }
         }
@@ -80,6 +97,7 @@ class SettingsViewModel(
                 searchResults = emptyList()
             )
         }
+        searchQueryFlow.value = ""
     }
 
     fun dismissChangeLocationDialog() {
@@ -90,39 +108,32 @@ class SettingsViewModel(
                 searchResults = emptyList()
             )
         }
+        searchQueryFlow.value = ""
     }
 
     fun onSearchQueryChanged(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
-        searchJob?.cancel()
-
-        if (query.trim().length < 3) {
-            _uiState.update { it.copy(searchResults = emptyList(), isSearching = false) }
-            return
+        _uiState.update {
+            it.copy(
+                searchQuery = query,
+                searchResults = if (query.trim().length < 2) emptyList() else it.searchResults,
+                isSearching = false
+            )
         }
+        searchQueryFlow.value = query
+    }
 
-        searchJob = viewModelScope.launch {
-            delay(400) // Debounce
-            _uiState.update { it.copy(isSearching = true) }
-            try {
-                val result = weatherRepository.searchCampusLocation(query = query.trim())
-                if (result.isSuccess) {
-                    _uiState.update {
-                        it.copy(
-                            searchResults = result.getOrDefault(emptyList()),
-                            isSearching = false
-                        )
-                    }
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            searchResults = emptyList(),
-                            isSearching = false
-                        )
-                    }
+    private suspend fun performSearch(query: String) {
+        _uiState.update { it.copy(isSearching = true) }
+        try {
+            val result = weatherRepository.searchCampusLocation(query = query)
+            if (result.isSuccess) {
+                _uiState.update {
+                    it.copy(
+                        searchResults = result.getOrDefault(emptyList()),
+                        isSearching = false
+                    )
                 }
-            } catch (e: Exception) {
-                if (e is CancellationException) throw e
+            } else {
                 _uiState.update {
                     it.copy(
                         searchResults = emptyList(),
@@ -130,15 +141,23 @@ class SettingsViewModel(
                     )
                 }
             }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            _uiState.update {
+                it.copy(
+                    searchResults = emptyList(),
+                    isSearching = false
+                )
+            }
         }
     }
 
     fun selectNewCampus(result: CampusLocation) {
         val campusName = result.name
-        val lat = (Math.round(result.latitude * 100.0) / 100.0)
-        val lon = (Math.round(result.longitude * 100.0) / 100.0)
+        val lat = round(result.latitude * 100.0) / 100.0
+        val lon = round(result.longitude * 100.0) / 100.0
 
-        viewModelScope.launch {
+        viewModelScope.launch(dispatchers.io) {
             campusPreferencesRepository.updateCampusLocation(campusName, lat, lon)
             _uiState.update {
                 it.copy(
@@ -171,7 +190,7 @@ class SettingsViewModel(
             return
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(dispatchers.io) {
             _uiState.update { it.copy(isSyncing = true) }
             try {
                 val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
@@ -222,7 +241,8 @@ class SettingsViewModel(
                 SettingsViewModel(
                     campusPreferencesRepository = container.campusPreferencesRepository,
                     weatherRepository = container.weatherRepository,
-                    notificationHelper = container.notificationHelper
+                    notificationHelper = container.notificationHelper,
+                    dispatchers = container.dispatchers
                 )
             }
         }

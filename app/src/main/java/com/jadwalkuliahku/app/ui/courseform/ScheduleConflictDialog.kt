@@ -35,6 +35,7 @@ import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Bg
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Border
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Text
+import com.jadwalkuliahku.app.ui.util.formatMinutesToTime
 
 @Composable
 fun ScheduleConflictDialog(

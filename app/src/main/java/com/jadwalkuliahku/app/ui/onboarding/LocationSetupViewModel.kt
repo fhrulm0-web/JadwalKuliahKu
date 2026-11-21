@@ -70,15 +70,6 @@ class LocationSetupViewModel(
         searchQueryFlow.value = newQuery
     }
 
-    fun searchImmediately(query: String) {
-        val trimmed = query.trim()
-        if (trimmed.length >= 2) {
-            viewModelScope.launch(dispatchers.io) {
-                performSearch(trimmed)
-            }
-        }
-    }
-
     private suspend fun performSearch(query: String) {
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         try {

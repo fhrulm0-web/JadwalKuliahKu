@@ -1,6 +1,8 @@
 package com.jadwalkuliahku.app.ui.navigation
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Settings
@@ -34,7 +36,6 @@ import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
 import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
 import com.jadwalkuliahku.app.ui.theme.TextMutedLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 import com.jadwalkuliahku.app.ui.today.TodayScreen
 import com.jadwalkuliahku.app.ui.today.TodayViewModel
 import com.jadwalkuliahku.app.ui.weekly.WeeklyScreen
@@ -116,6 +117,13 @@ fun MainTabsScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val todayListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
+    val weeklyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
+    val settingsScrollState = rememberSaveable(saver = ScrollState.Saver) { ScrollState(0) }
+
+    val todayViewModel: TodayViewModel = viewModel(factory = TodayViewModel.Factory)
+    val weeklyViewModel: WeeklyViewModel = viewModel(factory = WeeklyViewModel.Factory)
+    val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 
     Scaffold(
         modifier = modifier,
@@ -184,25 +192,25 @@ fun MainTabsScreen(
     ) { innerPadding ->
         when (selectedTab) {
             0 -> {
-                val todayViewModel: TodayViewModel = viewModel(factory = TodayViewModel.Factory)
                 TodayScreen(
                     viewModel = todayViewModel,
                     onNavigateToCourseForm = onNavigateToCourseForm,
+                    listState = todayListState,
                     modifier = Modifier.padding(innerPadding)
                 )
             }
             1 -> {
-                val weeklyViewModel: WeeklyViewModel = viewModel(factory = WeeklyViewModel.Factory)
                 WeeklyScreen(
                     viewModel = weeklyViewModel,
                     onNavigateToCourseForm = onNavigateToCourseForm,
+                    listState = weeklyListState,
                     modifier = Modifier.padding(innerPadding)
                 )
             }
             else -> {
-                val settingsViewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
                 SettingsScreen(
                     viewModel = settingsViewModel,
+                    scrollState = settingsScrollState,
                     modifier = Modifier.padding(innerPadding)
                 )
             }

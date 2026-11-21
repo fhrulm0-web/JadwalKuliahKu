@@ -1,7 +1,6 @@
 package com.jadwalkuliahku.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,11 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
@@ -64,6 +59,13 @@ import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Bg
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Border
 import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Text
 
+private data class WeatherAlertStatusConfig(
+    val bgColor: Color,
+    val borderColor: Color,
+    val textColor: Color,
+    val title: String
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeatherAlertBottomSheet(
@@ -71,7 +73,7 @@ fun WeatherAlertBottomSheet(
     campusName: String,
     courseName: String? = null,
     travelBufferMinutes: Int = 30,
-    hourlyForecasts: List<HourlyForecast> = alert.hourlyForecasts,
+    hourlyForecasts: List<HourlyForecast> = emptyList(),
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -80,17 +82,30 @@ fun WeatherAlertBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = SurfaceCardLight,
+        scrimColor = Color.Black.copy(alpha = 0.45f),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        dragHandle = null,
         modifier = modifier
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 32.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Header Row
+            // Drag handle pill bar
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .width(36.dp)
+                    .height(4.dp),
+                shape = RoundedCornerShape(2.dp),
+                color = OutlineLight
+            ) {}
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Header Row: Title & Close Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -98,72 +113,63 @@ fun WeatherAlertBottomSheet(
             ) {
                 Column {
                     Text(
-                        text = "Prakiraan Cuaca Kuliah",
+                        text = if (!courseName.isNullOrBlank()) "Detail Cuaca Kuliah" else "Detail Cuaca Kampus",
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimaryLight
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = if (!courseName.isNullOrBlank()) "Detail Cuaca: $courseName" else "Analisis Cuaca Hari Ini",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMutedLight
-                    )
+                    if (!courseName.isNullOrBlank()) {
+                        Text(
+                            text = courseName,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = SapphireBlue
+                        )
+                    }
                 }
-
                 IconButton(
                     onClick = onDismiss,
                     modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
-                        contentDescription = "Tutup Detail Cuaca",
-                        tint = TextSecondaryLight
+                        contentDescription = "Tutup",
+                        tint = TextMutedLight
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Subtitle chips row: Campus Location & Travel Buffer
-            Row(
+            // Subtitle / Campus Location Banner
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                shape = RoundedCornerShape(10.dp),
+                color = SurfaceHighlightLight,
+                border = BorderStroke(1.dp, OutlineLight)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = SurfaceHighlightLight,
-                    border = BorderStroke(1.dp, OutlineLight),
-                    modifier = Modifier.weight(1f)
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.LocationOn,
                             contentDescription = null,
                             tint = SapphireBlue,
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = campusName.ifBlank { "Lokasi Kampus" },
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondaryLight,
-                            maxLines = 1
+                            text = campusName.ifBlank { "Kampus Belum Diatur" },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextPrimaryLight
                         )
                     }
-                }
 
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = SurfaceHighlightLight,
-                    border = BorderStroke(1.dp, OutlineLight)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
@@ -183,26 +189,26 @@ fun WeatherAlertBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Alert Status Card
-            val (alertBg, alertBorder, alertText, statusTitle) = when (alert.level) {
-                WeatherAlertLevel.LEVEL_2 -> Quad(
+            val statusConfig = when (alert.level) {
+                WeatherAlertLevel.LEVEL_2 -> WeatherAlertStatusConfig(
                     WeatherLevel2Bg,
                     WeatherLevel2Border,
                     WeatherLevel2Text,
                     "Peringatan - Cuaca Ekstrem / Hujan Badai"
                 )
-                WeatherAlertLevel.LEVEL_1 -> Quad(
+                WeatherAlertLevel.LEVEL_1 -> WeatherAlertStatusConfig(
                     WeatherLevel1Bg,
                     WeatherLevel1Border,
                     WeatherLevel1Text,
                     "Waspada - Potensi Cuaca Mengganggu"
                 )
-                WeatherAlertLevel.LEVEL_0 -> Quad(
+                WeatherAlertLevel.LEVEL_0 -> WeatherAlertStatusConfig(
                     WeatherLevel0Bg,
                     WeatherLevel0Border,
                     WeatherLevel0Text,
                     "Aman - Kondisi Cuaca Kondusif"
                 )
-                WeatherAlertLevel.UNKNOWN -> Quad(
+                WeatherAlertLevel.UNKNOWN -> WeatherAlertStatusConfig(
                     SurfaceHighlightLight,
                     OutlineLight,
                     TextSecondaryLight,
@@ -213,20 +219,20 @@ fun WeatherAlertBottomSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = alertBg,
-                border = BorderStroke(1.dp, alertBorder)
+                color = statusConfig.bgColor,
+                border = BorderStroke(1.dp, statusConfig.borderColor)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = statusTitle,
+                        text = statusConfig.title,
                         style = MaterialTheme.typography.titleSmall,
-                        color = alertText
+                        color = statusConfig.textColor
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = alert.summaryText.ifBlank { "Prakiraan cuaca dalam kondisi normal." },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = alertText.copy(alpha = 0.95f),
+                        color = statusConfig.textColor.copy(alpha = 0.95f),
                         lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
                     )
                 }
@@ -355,130 +361,3 @@ private fun WeatherMetricItem(
         }
     }
 }
-
-private data class PrecipitationBarData(
-    val label: String,
-    val probability: Int
-)
-
-@Composable
-private fun PrecipitationBarChart(
-    hourlyForecasts: List<HourlyForecast>,
-    fallbackProbability: Int,
-    modifier: Modifier = Modifier,
-    currentHourIso: String = ""
-) {
-    val effectiveForecasts = if (currentHourIso.isNotBlank()) {
-        val upcoming = hourlyForecasts.filter { it.timestampIso >= currentHourIso }
-        if (upcoming.isNotEmpty()) upcoming else hourlyForecasts
-    } else {
-        hourlyForecasts
-    }
-
-    val barData: List<PrecipitationBarData> = remember(effectiveForecasts, fallbackProbability) {
-        if (effectiveForecasts.isNotEmpty()) {
-            effectiveForecasts.take(6).map { forecast ->
-                val timeLabel = forecast.timestampIso.substringAfter("T").take(5)
-                PrecipitationBarData(
-                    label = timeLabel,
-                    probability = forecast.precipitationProb.coerceIn(0, 100)
-                )
-            }
-        } else {
-            listOf(
-                PrecipitationBarData("Saat Ini", fallbackProbability.coerceIn(0, 100))
-            )
-        }
-    }
-
-    val dashPathEffect = remember {
-        PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
-    }
-
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = SurfaceHighlightLight,
-        border = BorderStroke(1.dp, OutlineLight)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
-        ) {
-            // Canvas for Bars + Dashed 70% Threshold Line
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            ) {
-                val chartHeight = size.height
-                val chartWidth = size.width
-                val numBars = barData.size
-                val barWidth = minOf(36.dp.toPx(), (chartWidth - 24.dp.toPx()) / (numBars * 1.5f).coerceAtLeast(1f))
-                val totalBarsWidth = barWidth * numBars
-                val spacing = ((chartWidth - totalBarsWidth) / (numBars + 1).coerceAtLeast(1)).coerceAtLeast(8.dp.toPx())
-
-                // Dashed Warning Line at 70%
-                val lineY = chartHeight * (1f - 0.70f)
-                drawLine(
-                    color = Color(0xFFDC2626).copy(alpha = 0.6f),
-                    start = Offset(0f, lineY),
-                    end = Offset(chartWidth, lineY),
-                    strokeWidth = 2.dp.toPx(),
-                    pathEffect = dashPathEffect
-                )
-
-                // Draw Bars
-                barData.forEachIndexed { index, item ->
-                    val x = spacing + index * (barWidth + spacing)
-                    val barHeight = (item.probability / 100f) * chartHeight
-                    val y = chartHeight - barHeight
-
-                    val barColor = when {
-                        item.probability >= 70 -> Color(0xFFDC2626) // Red warning
-                        item.probability >= 40 -> Color(0xFFD97706) // Amber caution
-                        else -> Color(0xFF0284C7)                   // Sapphire safe
-                    }
-
-                    drawRoundRect(
-                        color = barColor,
-                        topLeft = Offset(x, y),
-                        size = Size(barWidth, barHeight),
-                        cornerRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // X-Axis Labels & Probabilities
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceAround
-            ) {
-                barData.forEach { item ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "${item.probability}%",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (item.probability >= 70) Color(0xFFDC2626) else TextPrimaryLight
-                        )
-                        Text(
-                            text = item.label,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextMutedLight
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private data class Quad<A, B, C, D>(
-    val first: A,
-    val second: B,
-    val third: C,
-    val fourth: D
-)

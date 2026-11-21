@@ -86,7 +86,8 @@ class LocationSetupViewModelTest {
             emptyList()
         )
 
-        viewModel.searchImmediately("KampusXYZ123")
+        viewModel.onQueryChanged("KampusXYZ123")
+        advanceTimeBy(450L)
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.searchResults.isEmpty())

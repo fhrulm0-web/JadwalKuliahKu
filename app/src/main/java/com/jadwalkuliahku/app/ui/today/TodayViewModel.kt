@@ -14,6 +14,7 @@ import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
+import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -228,14 +229,7 @@ class TodayViewModel(
     }
 
     private fun formatDateIndonesian(date: LocalDate): String {
-        val days = arrayOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
-        val months = arrayOf(
-            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-        )
-        val dayName = days[date.dayOfWeek.value - 1]
-        val monthName = months[date.monthValue - 1]
-        return "$dayName, ${date.dayOfMonth} $monthName ${date.year}"
+        return IndonesianDayUtils.formatDateFull(date)
     }
 
     private fun formatLastSync(lastSyncMillis: Long): String {

@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.ui.components.WeatherBadge
-import com.jadwalkuliahku.app.ui.courseform.formatMinutesToTime
+import com.jadwalkuliahku.app.ui.util.formatMinutesToTime
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
@@ -104,17 +104,13 @@ fun CourseItemCard(
                         )
                     )
                 } else {
-                    Surface(
+                    WeatherBadge(
+                        weatherAlert = weatherAlert,
+                        isOfflineClass = course.isOfflineClass,
                         modifier = if (weatherAlert != null && onWeatherBadgeClick != null) {
                             Modifier.clickable { onWeatherBadgeClick(weatherAlert, course) }
-                        } else Modifier,
-                        color = androidx.compose.ui.graphics.Color.Transparent
-                    ) {
-                        WeatherBadge(
-                            weatherAlert = weatherAlert,
-                            isOfflineClass = course.isOfflineClass
-                        )
-                    }
+                        } else Modifier
+                    )
                 }
             }
 
