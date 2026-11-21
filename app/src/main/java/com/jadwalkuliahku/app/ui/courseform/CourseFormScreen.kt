@@ -1,5 +1,14 @@
 package com.jadwalkuliahku.app.ui.courseform
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -209,9 +218,21 @@ fun CourseFormScreen(
         ) {
             item { Spacer(modifier = Modifier.height(4.dp)) }
 
-            // Validation error banner if any
-            if (uiState.validationError != null) {
-                item {
+            // Validation error banner with smooth expansion and collapse
+            item {
+                AnimatedVisibility(
+                    visible = uiState.validationError != null,
+                    enter = expandVertically(
+                        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+                    ) + fadeIn(
+                        animationSpec = tween(durationMillis = 180, easing = LinearOutSlowInEasing)
+                    ),
+                    exit = shrinkVertically(
+                        animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+                    ) + fadeOut(
+                        animationSpec = tween(durationMillis = 150, easing = FastOutLinearInEasing)
+                    )
+                ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.errorContainer,

@@ -1,6 +1,6 @@
 # 003 — Animate Course Form Validation Error Banner
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: db3a229
 - **Severity**: HIGH
 - **Category**: Preventing a jarring change
