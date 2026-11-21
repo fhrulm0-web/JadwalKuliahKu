@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
@@ -69,6 +70,7 @@ fun WeatherAlertBottomSheet(
     campusName: String,
     courseName: String? = null,
     travelBufferMinutes: Int = 30,
+    hourlyForecasts: List<WeatherCacheEntity> = alert.hourlyForecasts,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -231,18 +233,23 @@ fun WeatherAlertBottomSheet(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section Title: 4-Hour Precipitation Forecast Chart
+            // Section Title: Precipitation Forecast Chart
+            val chartTitle = if (!courseName.isNullOrBlank()) {
+                "Grafik Peluang Hujan (Sekitar Jam Kuliah)"
+            } else {
+                "Grafik Peluang Hujan (Prakiraan Per Jam)"
+            }
             Text(
-                text = "Grafik Peluang Hujan (4 Jam Sekitar Kuliah)",
+                text = chartTitle,
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimaryLight
             )
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Precipitation Probability Bar Chart
+            // Precipitation Probability Bar Chart with real hourly forecast data
             PrecipitationBarChart(
-                peakProbability = alert.precipitationProb,
-                level = alert.level,
+                hourlyForecasts = hourlyForecasts,
+                fallbackProbability = alert.precipitationProb,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
@@ -343,35 +350,30 @@ private fun WeatherMetricItem(
     }
 }
 
+private data class PrecipitationBarData(
+    val label: String,
+    val probability: Int
+)
+
 @Composable
 private fun PrecipitationBarChart(
-    peakProbability: Int,
-    level: WeatherAlertLevel,
+    hourlyForecasts: List<WeatherCacheEntity>,
+    fallbackProbability: Int,
     modifier: Modifier = Modifier
 ) {
-    // 4 sample time columns around class window
-    val sampleProbabilities = when (level) {
-        WeatherAlertLevel.LEVEL_2 -> listOf(
-            (peakProbability * 0.75).toInt().coerceIn(10, 100),
-            peakProbability.coerceIn(70, 100),
-            (peakProbability * 0.85).toInt().coerceIn(50, 100),
-            (peakProbability * 0.40).toInt().coerceIn(10, 100)
-        )
-        WeatherAlertLevel.LEVEL_1 -> listOf(
-            (peakProbability * 0.60).toInt().coerceIn(10, 80),
-            peakProbability.coerceIn(40, 75),
-            (peakProbability * 0.70).toInt().coerceIn(20, 80),
-            (peakProbability * 0.30).toInt().coerceIn(5, 50)
-        )
-        else -> listOf(
-            (peakProbability * 0.50).toInt().coerceIn(0, 30),
-            peakProbability.coerceIn(0, 35),
-            (peakProbability * 0.40).toInt().coerceIn(0, 30),
-            (peakProbability * 0.20).toInt().coerceIn(0, 20)
+    val barData: List<PrecipitationBarData> = if (hourlyForecasts.isNotEmpty()) {
+        hourlyForecasts.take(6).map { forecast ->
+            val timeLabel = forecast.timestampIso.substringAfter("T").take(5)
+            PrecipitationBarData(
+                label = timeLabel,
+                probability = forecast.precipitationProb.coerceIn(0, 100)
+            )
+        }
+    } else {
+        listOf(
+            PrecipitationBarData("Saat Ini", fallbackProbability.coerceIn(0, 100))
         )
     }
-
-    val labels = listOf("H-1 Jam", "Mulai", "Saat Kuliah", "Selesai")
 
     Surface(
         modifier = modifier,
@@ -392,10 +394,10 @@ private fun PrecipitationBarChart(
             ) {
                 val chartHeight = size.height
                 val chartWidth = size.width
-                val numBars = sampleProbabilities.size
-                val barWidth = 32.dp.toPx()
+                val numBars = barData.size
+                val barWidth = minOf(36.dp.toPx(), (chartWidth - 24.dp.toPx()) / (numBars * 1.5f).coerceAtLeast(1f))
                 val totalBarsWidth = barWidth * numBars
-                val spacing = (chartWidth - totalBarsWidth) / (numBars + 1)
+                val spacing = ((chartWidth - totalBarsWidth) / (numBars + 1).coerceAtLeast(1)).coerceAtLeast(8.dp.toPx())
 
                 // Dashed Warning Line at 70%
                 val lineY = chartHeight * (1f - 0.70f)
@@ -408,15 +410,15 @@ private fun PrecipitationBarChart(
                 )
 
                 // Draw Bars
-                sampleProbabilities.forEachIndexed { index, prob ->
+                barData.forEachIndexed { index, item ->
                     val x = spacing + index * (barWidth + spacing)
-                    val barHeight = (prob / 100f) * chartHeight
+                    val barHeight = (item.probability / 100f) * chartHeight
                     val y = chartHeight - barHeight
 
                     val barColor = when {
-                        prob >= 70 -> Color(0xFFDC2626) // Red warning
-                        prob >= 40 -> Color(0xFFD97706) // Amber caution
-                        else -> Color(0xFF0284C7)       // Sapphire safe
+                        item.probability >= 70 -> Color(0xFFDC2626) // Red warning
+                        item.probability >= 40 -> Color(0xFFD97706) // Amber caution
+                        else -> Color(0xFF0284C7)                   // Sapphire safe
                     }
 
                     drawRoundRect(
@@ -435,15 +437,15 @@ private fun PrecipitationBarChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
-                sampleProbabilities.forEachIndexed { index, prob ->
+                barData.forEach { item ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            text = "$prob%",
+                            text = "${item.probability}%",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (prob >= 70) Color(0xFFDC2626) else TextPrimaryLight
+                            color = if (item.probability >= 70) Color(0xFFDC2626) else TextPrimaryLight
                         )
                         Text(
-                            text = labels[index],
+                            text = item.label,
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMutedLight
                         )

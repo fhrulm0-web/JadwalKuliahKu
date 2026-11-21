@@ -83,10 +83,20 @@ class CourseReminderReceiver(
                         windowEnd.year, windowEnd.monthValue, windowEnd.dayOfMonth, windowEnd.hour
                     )
 
-                    val cachedForecasts = weatherRepo.getForecastForWindow(startIso, endIso)
+                    val cachedForecasts = try {
+                        weatherRepo.getForecastForWindow(startIso, endIso)
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
                     val weatherAlert = alertUseCase(cachedForecasts, course.isOfflineClass)
 
-                    notificationHelper.showCourseReminderNotification(course, weatherAlert)
+                    try {
+                        notificationHelper.showCourseReminderNotification(course, weatherAlert)
+                    } catch (_: Exception) {
+                        // Ignore notification dispatch failure
+                    }
+                } catch (_: Exception) {
+                    // Suppress any other transient errors
                 } finally {
                     // Reschedule for next weekly occurrence even if weather lookup or notification dispatch fails
                     alarmScheduler.scheduleCourseAlarm(course)
