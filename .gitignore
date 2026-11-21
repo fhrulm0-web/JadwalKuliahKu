@@ -22,6 +22,7 @@ out/
 build/
 /*/build/
 **/build/
+gradle/gradle-daemon-jvm.properties
 
 # Local configuration file (Android SDK location, etc.)
 # Critical: local.properties contains host-specific SDK paths
@@ -37,23 +38,15 @@ captures/
 
 # Android Studio & IntelliJ IDEA
 *.iml
-.idea/caches/
-.idea/libraries/
-.idea/modules.xml
-.idea/workspace.xml
-.idea/navEditor.xml
-.idea/assetWizardSettings.xml
-.idea/deploymentTargetSelector.xml
-.idea/compiler.xml
-.idea/jarRepositories.xml
-.idea/misc.xml
-.idea/shelf/
-.idea/inspectionProfiles/
+.idea/
 .shelf/
 
 # VS Code
 .vscode/
 *.code-workspace
+
+# Tasks and temporary screenshots
+tasks/screenshots/
 
 # Secrets & Signing Credentials
 *.keystore
