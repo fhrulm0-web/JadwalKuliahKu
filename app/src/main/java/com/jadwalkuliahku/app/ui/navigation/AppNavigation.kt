@@ -129,7 +129,7 @@ fun MainTabsScreen(
                     icon = {
                         Icon(
                             imageVector = Icons.Outlined.Today,
-                            contentDescription = "Hari Ini"
+                            contentDescription = null
                         )
                     },
                     label = { Text("Hari Ini") },
@@ -148,7 +148,7 @@ fun MainTabsScreen(
                     icon = {
                         Icon(
                             imageVector = Icons.Outlined.CalendarMonth,
-                            contentDescription = "Mingguan"
+                            contentDescription = null
                         )
                     },
                     label = { Text("Mingguan") },
@@ -167,7 +167,7 @@ fun MainTabsScreen(
                     icon = {
                         Icon(
                             imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Pengaturan"
+                            contentDescription = null
                         )
                     },
                     label = { Text("Pengaturan") },
