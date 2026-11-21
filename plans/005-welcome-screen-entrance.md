@@ -1,6 +1,6 @@
 # 005 — Coordinated First-Run Welcome Screen Hero Entrance
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: db3a229
 - **Severity**: MEDIUM
 - **Category**: Delight budget

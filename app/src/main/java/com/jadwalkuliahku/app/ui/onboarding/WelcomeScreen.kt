@@ -1,5 +1,8 @@
 package com.jadwalkuliahku.app.ui.onboarding
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,8 +28,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.jadwalkuliahku.app.ui.components.AppLogo
@@ -44,6 +53,55 @@ fun WelcomeScreen(
     onStartSetup: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        isStarted = true
+    }
+
+    val logoScale by animateFloatAsState(
+        targetValue = if (isStarted) 1f else 0.92f,
+        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+        label = "logoScale"
+    )
+    val logoAlpha by animateFloatAsState(
+        targetValue = if (isStarted) 1f else 0f,
+        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+        label = "logoAlpha"
+    )
+
+    val card1Offset by animateFloatAsState(
+        targetValue = if (isStarted) 0f else 16f,
+        animationSpec = tween(durationMillis = 240, delayMillis = 100, easing = FastOutSlowInEasing),
+        label = "card1Offset"
+    )
+    val card1Alpha by animateFloatAsState(
+        targetValue = if (isStarted) 1f else 0f,
+        animationSpec = tween(durationMillis = 240, delayMillis = 100, easing = FastOutSlowInEasing),
+        label = "card1Alpha"
+    )
+
+    val card2Offset by animateFloatAsState(
+        targetValue = if (isStarted) 0f else 16f,
+        animationSpec = tween(durationMillis = 240, delayMillis = 150, easing = FastOutSlowInEasing),
+        label = "card2Offset"
+    )
+    val card2Alpha by animateFloatAsState(
+        targetValue = if (isStarted) 1f else 0f,
+        animationSpec = tween(durationMillis = 240, delayMillis = 150, easing = FastOutSlowInEasing),
+        label = "card2Alpha"
+    )
+
+    val card3Offset by animateFloatAsState(
+        targetValue = if (isStarted) 0f else 16f,
+        animationSpec = tween(durationMillis = 240, delayMillis = 200, easing = FastOutSlowInEasing),
+        label = "card3Offset"
+    )
+    val card3Alpha by animateFloatAsState(
+        targetValue = if (isStarted) 1f else 0f,
+        animationSpec = tween(durationMillis = 240, delayMillis = 200, easing = FastOutSlowInEasing),
+        label = "card3Alpha"
+    )
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -89,25 +147,39 @@ fun WelcomeScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             // App Logo
-            AppLogo(size = 96.dp)
+            AppLogo(
+                size = 96.dp,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = logoScale
+                    scaleY = logoScale
+                    alpha = logoAlpha
+                }
+            )
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // App Title & Academic Tagline
-            Text(
-                text = "JadwalKuliahKu",
-                style = MaterialTheme.typography.headlineLarge,
-                color = TextPrimaryLight
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer {
+                    alpha = logoAlpha
+                }
+            ) {
+                Text(
+                    text = "JadwalKuliahKu",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = TextPrimaryLight
+                )
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = "Sinkronisasi Cerdas Jadwal Kuliah & Prakiraan Cuaca Kampus",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondaryLight,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-            )
+                Text(
+                    text = "Sinkronisasi Cerdas Jadwal Kuliah & Prakiraan Cuaca Kampus",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondaryLight,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -115,7 +187,11 @@ fun WelcomeScreen(
             FeatureHighlightCard(
                 icon = Icons.Outlined.CalendarMonth,
                 title = "Jadwal Terstruktur",
-                description = "Kelola mata kuliah mingguan dengan mudah dan deteksi bentrok otomatis saat penambahan jadwal."
+                description = "Kelola mata kuliah mingguan dengan mudah dan deteksi bentrok otomatis saat penambahan jadwal.",
+                modifier = Modifier.graphicsLayer {
+                    translationY = card1Offset.dp.toPx()
+                    alpha = card1Alpha
+                }
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -123,7 +199,11 @@ fun WelcomeScreen(
             FeatureHighlightCard(
                 icon = Icons.Outlined.Cloud,
                 title = "Prakiraan Cuaca Kampus",
-                description = "Terhubung dengan Open-Meteo untuk memantau cuaca ekstrem sebelum Anda berangkat kuliah."
+                description = "Terhubung dengan Open-Meteo untuk memantau cuaca ekstrem sebelum Anda berangkat kuliah.",
+                modifier = Modifier.graphicsLayer {
+                    translationY = card2Offset.dp.toPx()
+                    alpha = card2Alpha
+                }
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -131,7 +211,11 @@ fun WelcomeScreen(
             FeatureHighlightCard(
                 icon = Icons.Outlined.Alarm,
                 title = "Pengingat Presisi & Aman",
-                description = "Notifikasi alarm tepat waktu dengan peringatan persiapan saat cuaca buruk diprediksi."
+                description = "Notifikasi alarm tepat waktu dengan peringatan persiapan saat cuaca buruk diprediksi.",
+                modifier = Modifier.graphicsLayer {
+                    translationY = card3Offset.dp.toPx()
+                    alpha = card3Alpha
+                }
             )
 
             Spacer(modifier = Modifier.height(32.dp))
