@@ -42,7 +42,10 @@ class WeatherSyncWorker(
         )
 
         return if (syncResult.isSuccess) {
-            prefsRepo.updateLastManualRefresh(System.currentTimeMillis())
+            val isManual = inputData.getBoolean(KEY_IS_MANUAL, false)
+            if (isManual) {
+                prefsRepo.updateLastManualRefresh(System.currentTimeMillis())
+            }
             Result.success()
         } else {
             if (runAttemptCount < MAX_RUN_ATTEMPTS) {
@@ -55,5 +58,6 @@ class WeatherSyncWorker(
 
     companion object {
         const val MAX_RUN_ATTEMPTS = 3
+        const val KEY_IS_MANUAL = "is_manual"
     }
 }

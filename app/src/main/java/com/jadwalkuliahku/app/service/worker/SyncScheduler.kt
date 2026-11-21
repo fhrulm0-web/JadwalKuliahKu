@@ -2,6 +2,7 @@ package com.jadwalkuliahku.app.service.worker
 
 import android.content.Context
 import androidx.work.Constraints
+import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -49,8 +50,13 @@ class SyncScheduler(
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
+        val inputData = Data.Builder()
+            .putBoolean(WeatherSyncWorker.KEY_IS_MANUAL, true)
+            .build()
+
         val oneTimeRequest = OneTimeWorkRequestBuilder<WeatherSyncWorker>()
             .setConstraints(constraints)
+            .setInputData(inputData)
             .build()
 
         workManager.enqueueUniqueWork(

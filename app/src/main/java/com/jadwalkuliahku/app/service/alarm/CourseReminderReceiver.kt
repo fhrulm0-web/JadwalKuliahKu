@@ -14,6 +14,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.Locale
 
 class CourseReminderReceiver(
     private val injectedCourseRepository: CourseRepository? = null,
@@ -69,16 +71,19 @@ class CourseReminderReceiver(
                     val campusPrefs = campusPrefsRepo.campusPreferencesFlow.first()
                     val travelBuffer = campusPrefs.travelBufferMinutes
 
-                    val today = LocalDate.now()
-                    val classStartTime = today.atTime(0, 0).plusMinutes(course.startTimeMinutes.toLong())
+                    val now = LocalDateTime.now()
+                    val classDate = now.plusMinutes(course.reminderOffsetMinutes.toLong()).toLocalDate()
+                    val classStartTime = classDate.atTime(0, 0).plusMinutes(course.startTimeMinutes.toLong())
                     val windowStart = classStartTime.minusMinutes(travelBuffer.toLong())
-                    val windowEnd = today.atTime(0, 0).plusMinutes(course.endTimeMinutes.toLong())
+                    val windowEnd = classDate.atTime(0, 0).plusMinutes(course.endTimeMinutes.toLong())
 
                     val startIso = String.format(
+                        Locale.US,
                         "%04d-%02d-%02dT%02d:00",
                         windowStart.year, windowStart.monthValue, windowStart.dayOfMonth, windowStart.hour
                     )
                     val endIso = String.format(
+                        Locale.US,
                         "%04d-%02d-%02dT%02d:59",
                         windowEnd.year, windowEnd.monthValue, windowEnd.dayOfMonth, windowEnd.hour
                     )

@@ -6,9 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
-import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
@@ -86,7 +86,7 @@ class ReminderReceiversTest {
         coEvery { courseRepository.getCourseById(10) } returns course
 
         val mockWeather = listOf(
-            WeatherCacheEntity(
+            HourlyForecast(
                 timestampIso = "2026-11-23T08:00",
                 temperatureC = 25.0,
                 precipitationProb = 85,
@@ -149,7 +149,7 @@ class ReminderReceiversTest {
 
         coEvery { courseRepository.getCourseById(15) } returns course
         coEvery { weatherRepository.getForecastForWindow(any(), any()) } returns listOf(
-            WeatherCacheEntity(
+            HourlyForecast(
                 timestampIso = "2026-11-25T10:00",
                 temperatureC = 28.0,
                 precipitationProb = 10,
@@ -301,6 +301,48 @@ class ReminderReceiversTest {
         verify(exactly = 1) {
             alarmScheduler.scheduleCourseAlarm(eq(course))
         }
+    }
+
+    @Test
+    fun courseReminderReceiver_crossMidnightClassDate_queriesTargetDayForecast() = runTest(testDispatcher) {
+        val course = Course(
+            id = 40,
+            courseName = "Praktikum Jaringan",
+            room = "Lab 1",
+            dayOfWeek = 1,
+            startTimeMinutes = 30, // 00:30
+            endTimeMinutes = 120,  // 02:00
+            reminderOffsetMinutes = 45,
+            isOfflineClass = true,
+            isActive = true
+        )
+
+        coEvery { courseRepository.getCourseById(40) } returns course
+        val windowSlotStart = slot<String>()
+        val windowSlotEnd = slot<String>()
+        coEvery {
+            weatherRepository.getForecastForWindow(capture(windowSlotStart), capture(windowSlotEnd))
+        } returns emptyList()
+
+        val receiver = CourseReminderReceiver(
+            injectedCourseRepository = courseRepository,
+            injectedWeatherRepository = weatherRepository,
+            injectedCampusPreferencesRepository = campusPrefsRepository,
+            injectedEvaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            injectedNotificationHelper = notificationHelper,
+            injectedAlarmScheduler = alarmScheduler,
+            injectedDispatchers = testDispatchers
+        )
+
+        val intent = Intent(CourseAlarmScheduler.ACTION_COURSE_REMINDER).apply {
+            putExtra(CourseAlarmScheduler.EXTRA_COURSE_ID, 40)
+        }
+
+        receiver.handleCourseReminder(context, intent)
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertTrue(windowSlotStart.captured.matches(Regex("\\d{4}-\\d{2}-\\d{2}T\\d{2}:00")))
+        assertTrue(windowSlotEnd.captured.matches(Regex("\\d{4}-\\d{2}-\\d{2}T\\d{2}:59")))
     }
 
     @Test

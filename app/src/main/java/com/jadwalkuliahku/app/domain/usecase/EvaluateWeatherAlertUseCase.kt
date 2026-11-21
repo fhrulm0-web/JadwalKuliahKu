@@ -1,7 +1,7 @@
 package com.jadwalkuliahku.app.domain.usecase
 
 import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
-import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
 
@@ -10,8 +10,27 @@ class EvaluateWeatherAlertUseCase {
     private val level2WeatherCodes = setOf(61, 63, 65, 66, 67, 81, 82, 95, 96, 99)
     private val level1WeatherCodes = setOf(45, 48, 51, 53, 55, 80)
 
+    fun calculateAlertLevel(
+        weatherCode: Int,
+        precipitationMm: Double,
+        precipitationProb: Int,
+        windSpeedKmh: Double
+    ): WeatherAlertLevel {
+        return when {
+            weatherCode in level2WeatherCodes || precipitationProb >= 70 || precipitationMm >= 2.0 -> {
+                WeatherAlertLevel.LEVEL_2
+            }
+            weatherCode in level1WeatherCodes || precipitationProb in 40..69 || precipitationMm > 0.0 || windSpeedKmh >= 30.0 -> {
+                WeatherAlertLevel.LEVEL_1
+            }
+            else -> {
+                WeatherAlertLevel.LEVEL_0
+            }
+        }
+    }
+
     operator fun invoke(
-        cachedForecasts: List<WeatherCacheEntity>,
+        cachedForecasts: List<HourlyForecast>,
         isOfflineClass: Boolean,
         currentTimeMillis: Long = System.currentTimeMillis()
     ): WeatherAlert {
@@ -37,10 +56,10 @@ class EvaluateWeatherAlertUseCase {
         }
 
         val worstEntry = cachedForecasts.maxWithOrNull(
-            compareBy<WeatherCacheEntity> { entry ->
-                when {
-                    entry.weatherCode in level2WeatherCodes || entry.precipitationProb >= 70 || entry.precipitationMm >= 2.0 -> 2
-                    entry.weatherCode in level1WeatherCodes || entry.precipitationProb in 40..69 || entry.windSpeedKmh >= 30.0 -> 1
+            compareBy<HourlyForecast> { entry ->
+                when (calculateAlertLevel(entry.weatherCode, entry.precipitationMm, entry.precipitationProb, entry.windSpeedKmh)) {
+                    WeatherAlertLevel.LEVEL_2 -> 2
+                    WeatherAlertLevel.LEVEL_1 -> 1
                     else -> 0
                 }
             }.thenBy { it.precipitationProb }
@@ -48,17 +67,12 @@ class EvaluateWeatherAlertUseCase {
                 .thenBy { it.windSpeedKmh }
         ) ?: cachedForecasts.first()
 
-        val highestLevel = when {
-            worstEntry.weatherCode in level2WeatherCodes || worstEntry.precipitationProb >= 70 || worstEntry.precipitationMm >= 2.0 -> {
-                WeatherAlertLevel.LEVEL_2
-            }
-            worstEntry.weatherCode in level1WeatherCodes || worstEntry.precipitationProb in 40..69 || worstEntry.windSpeedKmh >= 30.0 -> {
-                WeatherAlertLevel.LEVEL_1
-            }
-            else -> {
-                WeatherAlertLevel.LEVEL_0
-            }
-        }
+        val highestLevel = calculateAlertLevel(
+            weatherCode = worstEntry.weatherCode,
+            precipitationMm = worstEntry.precipitationMm,
+            precipitationProb = worstEntry.precipitationProb,
+            windSpeedKmh = worstEntry.windSpeedKmh
+        )
 
         val summaryText = if (!isOfflineClass) {
             "Kelas Daring - Cuaca luar saat ini ${worstEntry.temperatureC.toInt()}C (${worstEntry.precipitationProb}% hujan)."
@@ -94,13 +108,13 @@ class EvaluateWeatherAlertUseCase {
     operator fun invoke(
         currentWeather: CurrentWeatherEntity?,
         currentTimeMillis: Long = System.currentTimeMillis(),
-        hourlyForecasts: List<WeatherCacheEntity> = emptyList()
+        hourlyForecasts: List<HourlyForecast> = emptyList()
     ): WeatherAlert = evaluateCurrentWeather(currentWeather, currentTimeMillis, hourlyForecasts)
 
     fun evaluateCurrentWeather(
         currentWeather: CurrentWeatherEntity?,
         currentTimeMillis: Long = System.currentTimeMillis(),
-        hourlyForecasts: List<WeatherCacheEntity> = emptyList()
+        hourlyForecasts: List<HourlyForecast> = emptyList()
     ): WeatherAlert {
         if (currentWeather == null) {
             return WeatherAlert(
@@ -131,17 +145,12 @@ class EvaluateWeatherAlertUseCase {
             else -> 0
         }
 
-        val level = when {
-            currentWeather.weatherCode in level2WeatherCodes || currentWeather.precipitationMm >= 2.0 || precipProb >= 70 -> {
-                WeatherAlertLevel.LEVEL_2
-            }
-            currentWeather.weatherCode in level1WeatherCodes || currentWeather.precipitationMm > 0.0 || currentWeather.windSpeedKmh >= 30.0 || precipProb in 40..69 -> {
-                WeatherAlertLevel.LEVEL_1
-            }
-            else -> {
-                WeatherAlertLevel.LEVEL_0
-            }
-        }
+        val level = calculateAlertLevel(
+            weatherCode = currentWeather.weatherCode,
+            precipitationMm = currentWeather.precipitationMm,
+            precipitationProb = precipProb,
+            windSpeedKmh = currentWeather.windSpeedKmh
+        )
 
         val summaryText = when (level) {
             WeatherAlertLevel.LEVEL_2 -> {

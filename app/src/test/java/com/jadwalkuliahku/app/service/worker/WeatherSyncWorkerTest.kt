@@ -61,9 +61,10 @@ class WeatherSyncWorkerTest {
     }
 
     @Test
-    fun doWork_withValidCoordinates_fetchesWeatherAndUpdatesTimestamp() = runTest {
+    fun doWork_withValidCoordinatesAndManualSync_fetchesWeatherAndUpdatesTimestamp() = runTest {
         val lat = -6.8915
         val lon = 107.6107
+        every { workerParams.inputData.getBoolean(WeatherSyncWorker.KEY_IS_MANUAL, false) } returns true
         every { prefsRepo.campusPreferencesFlow } returns flowOf(
             CampusPreferences(
                 campusName = "ITB Ganesha",
@@ -87,6 +88,36 @@ class WeatherSyncWorkerTest {
         assertEquals(ListenableWorker.Result.success(), result)
         coVerify(exactly = 1) { weatherRepo.fetchAndCacheForecast(lat, lon) }
         coVerify(exactly = 1) { prefsRepo.updateLastManualRefresh(any()) }
+    }
+
+    @Test
+    fun doWork_withPeriodicSync_doesNotUpdateManualRefreshTimestamp() = runTest {
+        val lat = -6.8915
+        val lon = 107.6107
+        every { workerParams.inputData.getBoolean(WeatherSyncWorker.KEY_IS_MANUAL, false) } returns false
+        every { prefsRepo.campusPreferencesFlow } returns flowOf(
+            CampusPreferences(
+                campusName = "ITB Ganesha",
+                latitude = lat,
+                longitude = lon,
+                travelBufferMinutes = 30,
+                lastManualRefreshMillis = 1000L
+            )
+        )
+        coEvery { weatherRepo.fetchAndCacheForecast(lat, lon) } returns Result.success(Unit)
+
+        val worker = WeatherSyncWorker(
+            appContext = context,
+            workerParams = workerParams,
+            injectedPrefsRepo = prefsRepo,
+            injectedWeatherRepo = weatherRepo
+        )
+
+        val result = worker.doWork()
+
+        assertEquals(ListenableWorker.Result.success(), result)
+        coVerify(exactly = 1) { weatherRepo.fetchAndCacheForecast(lat, lon) }
+        coVerify(exactly = 0) { prefsRepo.updateLastManualRefresh(any()) }
     }
 
     @Test
