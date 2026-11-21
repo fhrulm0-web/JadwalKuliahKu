@@ -131,4 +131,39 @@ class WeatherCacheDaoTest {
         val empty = weatherCacheDao.getAllForecasts()
         assertEquals(0, empty.size)
     }
+
+    @Test
+    fun upsertAndGetCurrentWeather() = runTest {
+        val current = CurrentWeatherEntity(
+            id = 1,
+            timestampIso = "2026-11-20T10:00",
+            temperatureC = 25.5,
+            relativeHumidity = 72,
+            apparentTemperatureC = 26.8,
+            precipitationMm = 0.5,
+            windSpeedKmh = 12.3,
+            weatherCode = 61,
+            fetchedAtEpochMillis = 1700000000000L
+        )
+
+        weatherCacheDao.upsertCurrentWeather(current)
+
+        val fetched = weatherCacheDao.getCurrentWeather()
+        assertNotNull(fetched)
+        assertEquals("2026-11-20T10:00", fetched?.timestampIso)
+        assertEquals(25.5, fetched?.temperatureC ?: 0.0, 0.01)
+        assertEquals(72, fetched?.relativeHumidity)
+        assertEquals(26.8, fetched?.apparentTemperatureC ?: 0.0, 0.01)
+        assertEquals(0.5, fetched?.precipitationMm ?: 0.0, 0.01)
+        assertEquals(12.3, fetched?.windSpeedKmh ?: 0.0, 0.01)
+        assertEquals(61, fetched?.weatherCode)
+
+        val flowValue = weatherCacheDao.getCurrentWeatherFlow().first()
+        assertNotNull(flowValue)
+        assertEquals(25.5, flowValue?.temperatureC ?: 0.0, 0.01)
+
+        weatherCacheDao.clearCurrentWeather()
+        val afterClear = weatherCacheDao.getCurrentWeather()
+        assertNull(afterClear)
+    }
 }

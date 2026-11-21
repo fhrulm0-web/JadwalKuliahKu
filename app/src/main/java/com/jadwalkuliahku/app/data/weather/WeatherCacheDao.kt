@@ -30,4 +30,16 @@ interface WeatherCacheDao {
 
     @Query("DELETE FROM weather_cache")
     suspend fun clearAll()
+
+    @Upsert
+    suspend fun upsertCurrentWeather(entity: CurrentWeatherEntity)
+
+    @Query("SELECT * FROM current_weather_cache WHERE id = 1")
+    fun getCurrentWeatherFlow(): Flow<CurrentWeatherEntity?>
+
+    @Query("SELECT * FROM current_weather_cache WHERE id = 1")
+    suspend fun getCurrentWeather(): CurrentWeatherEntity?
+
+    @Query("DELETE FROM current_weather_cache")
+    suspend fun clearCurrentWeather()
 }

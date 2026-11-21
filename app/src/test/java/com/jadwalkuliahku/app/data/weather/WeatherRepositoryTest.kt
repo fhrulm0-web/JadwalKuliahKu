@@ -2,17 +2,22 @@ package com.jadwalkuliahku.app.data.weather
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
+import com.jadwalkuliahku.app.data.weather.dto.CurrentWeatherDto
 import com.jadwalkuliahku.app.data.weather.dto.ForecastResponseDto
 import com.jadwalkuliahku.app.data.weather.dto.HourlyForecastDto
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -58,11 +63,20 @@ class WeatherRepositoryTest {
             openMeteoApi.getHourlyForecast(
                 latitude = capture(latSlot),
                 longitude = capture(lonSlot),
-                any(), any(), any()
+                any(), any(), any(), any(), any()
             )
         } returns ForecastResponseDto(
             latitude = -6.89,
             longitude = 107.61,
+            current = CurrentWeatherDto(
+                time = "2026-11-20T08:00",
+                temperature2m = 25.0,
+                relativeHumidity2m = 70,
+                apparentTemperature = 26.0,
+                precipitation = 0.1,
+                weatherCode = 2,
+                windSpeed10m = 10.0
+            ),
             hourly = HourlyForecastDto(
                 time = listOf("2026-11-20T08:00"),
                 temperature2m = listOf(24.5),
@@ -79,6 +93,16 @@ class WeatherRepositoryTest {
         assertEquals(-6.89, latSlot.captured, 0.001)
         assertEquals(107.61, lonSlot.captured, 0.001)
 
+        val currentSlot = slot<CurrentWeatherEntity>()
+        coVerify { weatherCacheDao.upsertCurrentWeather(capture(currentSlot)) }
+        assertEquals(1, currentSlot.captured.id)
+        assertEquals("2026-11-20T08:00", currentSlot.captured.timestampIso)
+        assertEquals(25.0, currentSlot.captured.temperatureC, 0.01)
+        assertEquals(70, currentSlot.captured.relativeHumidity)
+        assertEquals(26.0, currentSlot.captured.apparentTemperatureC, 0.01)
+        assertEquals(0.1, currentSlot.captured.precipitationMm, 0.01)
+        assertEquals(2, currentSlot.captured.weatherCode)
+
         val cachedSlot = slot<List<WeatherCacheEntity>>()
         coVerify { weatherCacheDao.upsertAll(capture(cachedSlot)) }
         assertEquals(1, cachedSlot.captured.size)
@@ -89,10 +113,62 @@ class WeatherRepositoryTest {
     @Test
     fun fetchAndCacheForecast_whenApiThrows_returnsFailure() = runTest(testDispatcher) {
         coEvery {
-            openMeteoApi.getHourlyForecast(any(), any(), any(), any(), any())
+            openMeteoApi.getHourlyForecast(any(), any(), any(), any(), any(), any(), any())
         } throws RuntimeException("Network timeout")
 
         val result = repository.fetchAndCacheForecast(latitude = -6.89, longitude = 107.61)
         assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun getCurrentWeatherFlow_delegatesToDao() = runTest(testDispatcher) {
+        val expectedEntity = CurrentWeatherEntity(
+            id = 1,
+            timestampIso = "2026-11-20T08:00",
+            temperatureC = 25.0,
+            relativeHumidity = 70,
+            apparentTemperatureC = 26.0,
+            precipitationMm = 0.0,
+            windSpeedKmh = 10.0,
+            weatherCode = 1,
+            fetchedAtEpochMillis = 1000L
+        )
+
+        every { weatherCacheDao.getCurrentWeatherFlow() } returns flowOf(expectedEntity)
+
+        val result = repository.getCurrentWeatherFlow().first()
+        assertNotNull(result)
+        assertEquals(25.0, result?.temperatureC ?: 0.0, 0.01)
+        assertEquals(70, result?.relativeHumidity)
+    }
+
+    @Test
+    fun getCurrentWeather_delegatesToDao() = runTest(testDispatcher) {
+        val expectedEntity = CurrentWeatherEntity(
+            id = 1,
+            timestampIso = "2026-11-20T08:00",
+            temperatureC = 25.0,
+            relativeHumidity = 70,
+            apparentTemperatureC = 26.0,
+            precipitationMm = 0.0,
+            windSpeedKmh = 10.0,
+            weatherCode = 1,
+            fetchedAtEpochMillis = 1000L
+        )
+
+        coEvery { weatherCacheDao.getCurrentWeather() } returns expectedEntity
+
+        val result = repository.getCurrentWeather()
+        assertNotNull(result)
+        assertEquals(25.0, result?.temperatureC ?: 0.0, 0.01)
+        assertEquals(70, result?.relativeHumidity)
+    }
+
+    @Test
+    fun clearCache_clearsBothForecastAndCurrentWeather() = runTest(testDispatcher) {
+        repository.clearCache()
+
+        coVerify { weatherCacheDao.clearAll() }
+        coVerify { weatherCacheDao.clearCurrentWeather() }
     }
 }

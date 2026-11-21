@@ -26,23 +26,40 @@ class WeatherRepositoryImpl(
                     longitude = roundedLon
                 )
 
-                val hourly = response.hourly ?: return@runCatching
                 val nowMillis = System.currentTimeMillis()
 
-                val entities = hourly.time.mapIndexed { index, timeIso ->
-                    WeatherCacheEntity(
-                        timestampIso = timeIso,
-                        temperatureC = hourly.temperature2m.getOrElse(index) { 0.0 },
-                        precipitationProb = hourly.precipitationProbability.getOrElse(index) { 0 },
-                        precipitationMm = hourly.precipitation.getOrElse(index) { 0.0 },
-                        windSpeedKmh = hourly.windSpeed10m.getOrElse(index) { 0.0 },
-                        weatherCode = hourly.weatherCode.getOrElse(index) { 0 },
+                response.current?.let { currentDto ->
+                    val currentEntity = CurrentWeatherEntity(
+                        id = 1,
+                        timestampIso = currentDto.time,
+                        temperatureC = currentDto.temperature2m,
+                        relativeHumidity = currentDto.relativeHumidity2m,
+                        apparentTemperatureC = currentDto.apparentTemperature,
+                        precipitationMm = currentDto.precipitation,
+                        windSpeedKmh = currentDto.windSpeed10m,
+                        weatherCode = currentDto.weatherCode,
                         fetchedAtEpochMillis = nowMillis
                     )
+                    weatherCacheDao.upsertCurrentWeather(currentEntity)
                 }
 
-                if (entities.isNotEmpty()) {
-                    weatherCacheDao.upsertAll(entities)
+                val hourly = response.hourly
+                if (hourly != null) {
+                    val entities = hourly.time.mapIndexed { index, timeIso ->
+                        WeatherCacheEntity(
+                            timestampIso = timeIso,
+                            temperatureC = hourly.temperature2m.getOrElse(index) { 0.0 },
+                            precipitationProb = hourly.precipitationProbability.getOrElse(index) { 0 },
+                            precipitationMm = hourly.precipitation.getOrElse(index) { 0.0 },
+                            windSpeedKmh = hourly.windSpeed10m.getOrElse(index) { 0.0 },
+                            weatherCode = hourly.weatherCode.getOrElse(index) { 0 },
+                            fetchedAtEpochMillis = nowMillis
+                        )
+                    }
+
+                    if (entities.isNotEmpty()) {
+                        weatherCacheDao.upsertAll(entities)
+                    }
                 }
             }
         }
@@ -68,6 +85,14 @@ class WeatherRepositoryImpl(
             weatherCacheDao.getAllForecasts()
         }
 
+    override fun getCurrentWeatherFlow(): Flow<CurrentWeatherEntity?> =
+        weatherCacheDao.getCurrentWeatherFlow()
+
+    override suspend fun getCurrentWeather(): CurrentWeatherEntity? =
+        withContext(dispatchers.io) {
+            weatherCacheDao.getCurrentWeather()
+        }
+
     override suspend fun getLastFetchedTime(): Long? =
         withContext(dispatchers.io) {
             weatherCacheDao.getLatestFetchedAt()
@@ -76,6 +101,7 @@ class WeatherRepositoryImpl(
     override suspend fun clearCache() =
         withContext(dispatchers.io) {
             weatherCacheDao.clearAll()
+            weatherCacheDao.clearCurrentWeather()
         }
 
     companion object {

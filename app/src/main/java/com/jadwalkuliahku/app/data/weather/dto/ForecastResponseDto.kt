@@ -12,7 +12,20 @@ data class ForecastResponseDto(
     @SerialName("timezone") val timezone: String? = null,
     @SerialName("timezone_abbreviation") val timezoneAbbreviation: String? = null,
     @SerialName("elevation") val elevation: Double? = null,
+    @SerialName("current") val current: CurrentWeatherDto? = null,
     @SerialName("hourly") val hourly: HourlyForecastDto? = null
+)
+
+@Serializable
+data class CurrentWeatherDto(
+    @SerialName("time") val time: String = "",
+    @SerialName("interval") val interval: Int? = null,
+    @SerialName("temperature_2m") val temperature2m: Double = 0.0,
+    @SerialName("relative_humidity_2m") val relativeHumidity2m: Int = 0,
+    @SerialName("apparent_temperature") val apparentTemperature: Double = 0.0,
+    @SerialName("precipitation") val precipitation: Double = 0.0,
+    @SerialName("weather_code") val weatherCode: Int = 0,
+    @SerialName("wind_speed_10m") val windSpeed10m: Double = 0.0
 )
 
 @Serializable

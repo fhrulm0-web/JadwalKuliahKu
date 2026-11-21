@@ -6,15 +6,17 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.jadwalkuliahku.app.data.course.CourseDao
 import com.jadwalkuliahku.app.data.course.CourseEntity
+import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
 import com.jadwalkuliahku.app.data.weather.WeatherCacheDao
 import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 
 @Database(
     entities = [
         CourseEntity::class,
-        WeatherCacheEntity::class
+        WeatherCacheEntity::class,
+        CurrentWeatherEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -33,7 +35,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DATABASE_NAME
-                ).build()
+                )
+                    .fallbackToDestructiveMigration(true)
+                    .build()
                 INSTANCE = instance
                 instance
             }

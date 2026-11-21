@@ -11,9 +11,11 @@ interface OpenMeteoApi {
     suspend fun getHourlyForecast(
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
+        @Query("current") current: String = DEFAULT_CURRENT_PARAMS,
         @Query("hourly") hourly: String = DEFAULT_HOURLY_PARAMS,
         @Query("timezone") timezone: String = DEFAULT_TIMEZONE,
-        @Query("forecast_days") forecastDays: Int = DEFAULT_FORECAST_DAYS
+        @Query("forecast_days") forecastDays: Int = DEFAULT_FORECAST_DAYS,
+        @Query("past_days") pastDays: Int = DEFAULT_PAST_DAYS
     ): ForecastResponseDto
 
     @GET
@@ -28,9 +30,11 @@ interface OpenMeteoApi {
     companion object {
         const val BASE_URL = "https://api.open-meteo.com/"
         const val GEOCODING_BASE_URL = "https://geocoding-api.open-meteo.com/v1/search"
+        const val DEFAULT_CURRENT_PARAMS = "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m"
         const val DEFAULT_HOURLY_PARAMS = "temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m"
         const val DEFAULT_TIMEZONE = "auto"
-        const val DEFAULT_FORECAST_DAYS = 2
+        const val DEFAULT_FORECAST_DAYS = 3
+        const val DEFAULT_PAST_DAYS = 1
         const val DEFAULT_SEARCH_COUNT = 5
         const val DEFAULT_SEARCH_LANGUAGE = "id"
         const val DEFAULT_SEARCH_FORMAT = "json"
