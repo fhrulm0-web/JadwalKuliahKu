@@ -2,6 +2,7 @@ package com.jadwalkuliahku.app.ui.today
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
 import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.model.Course
@@ -67,6 +68,7 @@ class TodayViewModelTest {
                 lastManualRefreshMillis = System.currentTimeMillis()
             )
         )
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
     }
 
     @After
@@ -112,7 +114,8 @@ class TodayViewModelTest {
             temperatureC = 27.0,
             precipitationProb = 20
         )
-        every { evaluateWeatherAlertUseCase.invoke(any(), any(), any()) } returns safeAlert
+        every { evaluateWeatherAlertUseCase.invoke(any<List<WeatherCacheEntity>>(), any(), any()) } returns safeAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns safeAlert
 
         viewModel = TodayViewModel(
             courseRepository = courseRepository,
@@ -147,7 +150,8 @@ class TodayViewModelTest {
             temperatureC = 0.0,
             precipitationProb = 0
         )
-        every { evaluateWeatherAlertUseCase.invoke(any(), any(), any()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.invoke(any<List<WeatherCacheEntity>>(), any(), any()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns offlineAlert
 
         viewModel = TodayViewModel(
             courseRepository = courseRepository,
@@ -170,12 +174,14 @@ class TodayViewModelTest {
     fun `refreshWeather enforces cooldown and updates UI state`() = runTest(testDispatcher) {
         every { courseRepository.getCoursesByDayFlow(1) } returns flowOf(emptyList())
         every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
-        every { evaluateWeatherAlertUseCase.invoke(any(), any(), any()) } returns WeatherAlert(
+        val dummyAlert = WeatherAlert(
             level = WeatherAlertLevel.LEVEL_0,
             summaryText = "Aman",
             temperatureC = 25.0,
             precipitationProb = 10
         )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<WeatherCacheEntity>>(), any(), any()) } returns dummyAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns dummyAlert
 
         // When cooldown is active
         coEvery { syncScheduler.triggerManualSync(any(), any()) } returns false
@@ -206,5 +212,80 @@ class TodayViewModelTest {
         coVerify { weatherRepository.fetchAndCacheForecast(-6.36, 106.82) }
         coVerify { campusPreferencesRepository.updateLastManualRefresh(any()) }
         assertEquals("Prakiraan cuaca berhasil diperbarui.", viewModel.uiState.value.refreshFeedbackMessage)
+    }
+
+    @Test
+    fun `observes current weather from repository for real-time hero banner while preserving course window for courses`() = runTest(testDispatcher) {
+        val eveningCourse = Course(
+            id = 1,
+            courseName = "Sistem Operasi",
+            dayOfWeek = 1,
+            startTimeMinutes = 960, // 16:00
+            endTimeMinutes = 1080 // 18:00
+        )
+
+        val currentRealTimeWeather = CurrentWeatherEntity(
+            id = 1,
+            timestampIso = "2026-11-23T08:00",
+            temperatureC = 27.0,
+            relativeHumidity = 70,
+            apparentTemperatureC = 28.0,
+            precipitationMm = 0.0,
+            windSpeedKmh = 10.0,
+            weatherCode = 1,
+            fetchedAtEpochMillis = System.currentTimeMillis()
+        )
+
+        val eveningForecast = WeatherCacheEntity(
+            timestampIso = "2026-11-23T16:00",
+            temperatureC = 23.0,
+            precipitationProb = 85,
+            precipitationMm = 4.0,
+            windSpeedKmh = 25.0,
+            weatherCode = 95,
+            fetchedAtEpochMillis = System.currentTimeMillis()
+        )
+
+        every { courseRepository.getCoursesByDayFlow(1) } returns flowOf(listOf(eveningCourse))
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(listOf(eveningForecast))
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(currentRealTimeWeather)
+
+        val safeCurrentAlert = WeatherAlert(
+            level = WeatherAlertLevel.LEVEL_0,
+            summaryText = "[Aman] Cuaca saat ini kondusif.",
+            temperatureC = 27.0,
+            precipitationProb = 10
+        )
+        val severeEveningAlert = WeatherAlert(
+            level = WeatherAlertLevel.LEVEL_2,
+            summaryText = "[Peringatan] Potensi hujan lebat/petir saat kuliah.",
+            temperatureC = 23.0,
+            precipitationProb = 85
+        )
+
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(currentRealTimeWeather, any(), any()) } returns safeCurrentAlert
+        every { evaluateWeatherAlertUseCase.invoke(listOf(eveningForecast), any(), any()) } returns severeEveningAlert
+
+        viewModel = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            syncScheduler = syncScheduler,
+            dispatchers = appDispatchers,
+            clock = { fixedZonedDateTime }
+        )
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        // Hero banner MUST reflect real-time current weather (Level 0 Safe)
+        assertEquals(WeatherAlertLevel.LEVEL_0, state.overallAlert?.level)
+        assertEquals("[Aman] Cuaca saat ini kondusif.", state.overallAlert?.summaryText)
+
+        // Course alert MUST preserve course window forecast (Level 2 Severe)
+        assertEquals(1, state.courses.size)
+        assertEquals(WeatherAlertLevel.LEVEL_2, state.courses[0].weatherAlert?.level)
+        assertEquals("[Peringatan] Potensi hujan lebat/petir saat kuliah.", state.courses[0].weatherAlert?.summaryText)
     }
 }

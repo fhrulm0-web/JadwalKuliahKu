@@ -61,6 +61,22 @@ class TodayViewModel(
 
     init {
         observeTodayData()
+        autoFetchIfEmpty()
+    }
+
+    private fun autoFetchIfEmpty() {
+        viewModelScope.launch(dispatchers.io) {
+            val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
+            if (prefs.isConfigured) {
+                val cached = weatherRepository.getAllForecasts()
+                if (cached.isEmpty()) {
+                    val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
+                    if (result.isSuccess) {
+                        campusPreferencesRepository.updateLastManualRefresh(System.currentTimeMillis())
+                    }
+                }
+            }
+        }
     }
 
     private fun observeTodayData() {
@@ -80,8 +96,9 @@ class TodayViewModel(
             combine(
                 campusPreferencesRepository.campusPreferencesFlow,
                 courseRepository.getCoursesByDayFlow(dayOfWeek),
-                weatherRepository.getAllForecastsFlow()
-            ) { prefs, courses, forecasts ->
+                weatherRepository.getAllForecastsFlow(),
+                weatherRepository.getCurrentWeatherFlow()
+            ) { prefs, courses, forecasts, currentWeather ->
                 val sortedCourses = courses.sortedBy { it.startTimeMinutes }
                 val todayIso = now.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
 
@@ -99,24 +116,36 @@ class TodayViewModel(
                     CourseWithWeather(course = course, weatherAlert = alert)
                 }
 
-                val activeCourseAlerts = coursesWithWeather
-                    .filter { it.course.isActive }
-                    .mapNotNull { it.weatherAlert }
+                val todayForecasts = forecasts.filter { it.timestampIso.startsWith(todayIso) }
+                val currentHourIso = String.format(Locale.US, "%sT%02d:00", todayIso, now.hour)
 
-                val overallAlert = if (activeCourseAlerts.isNotEmpty()) {
-                    activeCourseAlerts.maxByOrNull { alert ->
-                        when (alert.level) {
-                            WeatherAlertLevel.LEVEL_2 -> 3
-                            WeatherAlertLevel.LEVEL_1 -> 2
-                            WeatherAlertLevel.LEVEL_0 -> 1
-                            WeatherAlertLevel.UNKNOWN -> 0
-                        }
-                    }
+                val overallAlert = if (currentWeather != null) {
+                    evaluateWeatherAlertUseCase.evaluateCurrentWeather(
+                        currentWeather = currentWeather,
+                        currentTimeMillis = now.toInstant().toEpochMilli(),
+                        hourlyForecasts = todayForecasts
+                    )
                 } else {
-                    val dayStartIso = "${todayIso}T07:00"
-                    val dayEndIso = "${todayIso}T18:00"
-                    val daytimeForecasts = forecasts.filter { it.timestampIso in dayStartIso..dayEndIso }
-                    evaluateWeatherAlertUseCase(daytimeForecasts, isOfflineClass = true)
+                    val currentHourForecasts = forecasts.filter { it.timestampIso.startsWith(currentHourIso) }
+                    if (currentHourForecasts.isNotEmpty()) {
+                        evaluateWeatherAlertUseCase(
+                            cachedForecasts = currentHourForecasts,
+                            isOfflineClass = true,
+                            currentTimeMillis = now.toInstant().toEpochMilli()
+                        )
+                    } else if (todayForecasts.isNotEmpty()) {
+                        evaluateWeatherAlertUseCase(
+                            cachedForecasts = todayForecasts,
+                            isOfflineClass = true,
+                            currentTimeMillis = now.toInstant().toEpochMilli()
+                        )
+                    } else {
+                        evaluateWeatherAlertUseCase(
+                            cachedForecasts = emptyList(),
+                            isOfflineClass = true,
+                            currentTimeMillis = now.toInstant().toEpochMilli()
+                        )
+                    }
                 }
 
                 val lastSyncText = formatLastSync(prefs.lastManualRefreshMillis)
@@ -164,14 +193,30 @@ class TodayViewModel(
             try {
                 val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
                 if (prefs.isConfigured) {
-                    weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
-                    campusPreferencesRepository.updateLastManualRefresh(nowMillis)
-                }
-                _uiState.update {
-                    it.copy(
-                        isRefreshing = false,
-                        refreshFeedbackMessage = "Prakiraan cuaca berhasil diperbarui."
-                    )
+                    val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
+                    if (result.isSuccess) {
+                        campusPreferencesRepository.updateLastManualRefresh(nowMillis)
+                        _uiState.update {
+                            it.copy(
+                                isRefreshing = false,
+                                refreshFeedbackMessage = "Prakiraan cuaca berhasil diperbarui."
+                            )
+                        }
+                    } else {
+                        _uiState.update {
+                            it.copy(
+                                isRefreshing = false,
+                                refreshFeedbackMessage = "Gagal memperbarui cuaca. Periksa koneksi internet."
+                            )
+                        }
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            isRefreshing = false,
+                            refreshFeedbackMessage = "Lokasi kampus belum diatur."
+                        )
+                    }
                 }
             } catch (_: Exception) {
                 _uiState.update {
