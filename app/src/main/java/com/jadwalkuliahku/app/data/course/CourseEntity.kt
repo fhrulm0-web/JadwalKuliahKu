@@ -1,9 +1,16 @@
 package com.jadwalkuliahku.app.data.course
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "courses")
+@Entity(
+    tableName = "courses",
+    indices = [
+        Index(value = ["dayOfWeek", "startTimeMinutes"]),
+        Index(value = ["isActive", "dayOfWeek", "startTimeMinutes"])
+    ]
+)
 data class CourseEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,

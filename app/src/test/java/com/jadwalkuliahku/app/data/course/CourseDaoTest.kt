@@ -15,9 +15,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import android.app.Application
 import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
+@Config(application = Application::class)
 class CourseDaoTest {
 
     private lateinit var database: AppDatabase

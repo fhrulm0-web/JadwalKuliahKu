@@ -7,12 +7,13 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.core.database.AppDatabase
-import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepositoryImpl
 import com.jadwalkuliahku.app.core.network.NetworkClient
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.course.CourseRepositoryImpl
 import com.jadwalkuliahku.app.data.weather.WeatherCacheDao
 import com.jadwalkuliahku.app.data.weather.WeatherRepositoryImpl
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
@@ -44,7 +45,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     }
 
     override val campusPreferencesRepository: CampusPreferencesRepository by lazy {
-        CampusPreferencesRepository(
+        CampusPreferencesRepositoryImpl(
             dataStore = context.campusDataStore,
             dispatchers = dispatchers
         )
