@@ -1,9 +1,7 @@
 package com.jadwalkuliahku.app.ui.settings
 
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
-import com.jadwalkuliahku.app.core.network.OpenMeteoApi
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResponseDto
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.service.notification.NotificationHelper
@@ -36,7 +34,6 @@ class SettingsViewModelTest {
 
     private val campusPreferencesRepository: CampusPreferencesRepository = mockk(relaxed = true)
     private val weatherRepository: WeatherRepository = mockk(relaxed = true)
-    private val openMeteoApi: OpenMeteoApi = mockk(relaxed = true)
     private val notificationHelper: NotificationHelper = mockk(relaxed = true)
 
     private lateinit var viewModel: SettingsViewModel
@@ -58,7 +55,6 @@ class SettingsViewModelTest {
         viewModel = SettingsViewModel(
             campusPreferencesRepository = campusPreferencesRepository,
             weatherRepository = weatherRepository,
-            openMeteoApi = openMeteoApi,
             notificationHelper = notificationHelper
         )
     }
@@ -90,16 +86,16 @@ class SettingsViewModelTest {
     @Test
     fun `searchCampus debounces and populates results`() = runTest(testDispatcher) {
         val mockResults = listOf(
-            GeocodingResultDto(
+            CampusLocation(
                 id = 1,
                 name = "Institut Teknologi Bandung",
                 latitude = -6.89,
                 longitude = 107.61,
                 country = "Indonesia",
-                admin1 = "Jawa Barat"
+                adminRegion = "Jawa Barat"
             )
         )
-        coEvery { openMeteoApi.searchLocation(query = "ITB") } returns GeocodingResponseDto(results = mockResults)
+        coEvery { weatherRepository.searchCampusLocation(query = "ITB") } returns Result.success(mockResults)
 
         viewModel.onSearchQueryChanged("ITB")
         advanceTimeBy(500)
@@ -112,7 +108,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `selectNewCampus updates repository location and triggers sync`() = runTest(testDispatcher) {
-        val selected = GeocodingResultDto(
+        val selected = CampusLocation(
             id = 2,
             name = "Universitas Diponegoro",
             latitude = -7.0512,

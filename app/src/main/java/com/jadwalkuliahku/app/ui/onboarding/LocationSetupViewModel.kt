@@ -9,9 +9,9 @@ import com.jadwalkuliahku.app.JadwalKuliahApp
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
-import com.jadwalkuliahku.app.core.network.OpenMeteoApi
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,8 +25,8 @@ import kotlin.math.round
 
 data class LocationSetupUiState(
     val query: String = "",
-    val searchResults: List<GeocodingResultDto> = emptyList(),
-    val selectedLocation: GeocodingResultDto? = null,
+    val searchResults: List<CampusLocation> = emptyList(),
+    val selectedLocation: CampusLocation? = null,
     val travelBufferMinutes: Int = 30,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
@@ -36,9 +36,8 @@ data class LocationSetupUiState(
 
 @OptIn(FlowPreview::class)
 class LocationSetupViewModel(
-    private val openMeteoApi: OpenMeteoApi,
-    private val campusPreferencesRepository: CampusPreferencesRepository,
     private val weatherRepository: WeatherRepository,
+    private val campusPreferencesRepository: CampusPreferencesRepository,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) : ViewModel() {
 
@@ -83,16 +82,27 @@ class LocationSetupViewModel(
     private suspend fun performSearch(query: String) {
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         try {
-            val response = openMeteoApi.searchLocation(query = query)
-            val results = response.results ?: emptyList()
-            _uiState.update {
-                it.copy(
-                    searchResults = results,
-                    isLoading = false,
-                    hasSearched = true
-                )
+            val result = weatherRepository.searchCampusLocation(query = query)
+            if (result.isSuccess) {
+                val results = result.getOrDefault(emptyList())
+                _uiState.update {
+                    it.copy(
+                        searchResults = results,
+                        isLoading = false,
+                        hasSearched = true
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        hasSearched = true,
+                        errorMessage = "Gagal memuat hasil pencarian lokasi. Periksa koneksi internet."
+                    )
+                }
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             _uiState.update {
                 it.copy(
                     isLoading = false,
@@ -103,7 +113,7 @@ class LocationSetupViewModel(
         }
     }
 
-    fun onLocationSelected(location: GeocodingResultDto) {
+    fun onLocationSelected(location: CampusLocation) {
         _uiState.update { it.copy(selectedLocation = location) }
     }
 
@@ -137,9 +147,8 @@ class LocationSetupViewModel(
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as JadwalKuliahApp
                 val container = app.container
                 LocationSetupViewModel(
-                    openMeteoApi = com.jadwalkuliahku.app.core.network.NetworkClient.createOpenMeteoApi(),
-                    campusPreferencesRepository = container.campusPreferencesRepository,
                     weatherRepository = container.weatherRepository,
+                    campusPreferencesRepository = container.campusPreferencesRepository,
                     dispatchers = container.dispatchers
                 )
             }

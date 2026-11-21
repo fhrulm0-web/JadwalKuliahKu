@@ -47,7 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
@@ -319,7 +319,7 @@ fun LocationSetupScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
-                            val adminDetails = listOfNotNull(selected.admin1, selected.admin2, selected.country)
+                            val adminDetails = listOfNotNull(selected.adminRegion, selected.country)
                                 .joinToString(", ")
                             if (adminDetails.isNotBlank()) {
                                 Text(
@@ -408,7 +408,7 @@ fun LocationSetupScreen(
 
 @Composable
 private fun CampusLocationItem(
-    location: GeocodingResultDto,
+    location: CampusLocation,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -441,7 +441,7 @@ private fun CampusLocationItem(
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimaryLight
                 )
-                val region = listOfNotNull(location.admin1, location.country).joinToString(", ")
+                val region = listOfNotNull(location.adminRegion, location.country).joinToString(", ")
                 if (region.isNotBlank()) {
                     Text(
                         text = region,

@@ -7,11 +7,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.jadwalkuliahku.app.JadwalKuliahApp
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
-import com.jadwalkuliahku.app.core.network.OpenMeteoApi
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.service.notification.NotificationHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +27,7 @@ data class SettingsUiState(
     val campusPreferences: CampusPreferences = CampusPreferences(),
     val isSearching: Boolean = false,
     val searchQuery: String = "",
-    val searchResults: List<GeocodingResultDto> = emptyList(),
+    val searchResults: List<CampusLocation> = emptyList(),
     val isSyncing: Boolean = false,
     val lastSyncFormatted: String = "Belum pernah disinkronkan",
     val feedbackMessage: String? = null,
@@ -37,7 +37,6 @@ data class SettingsUiState(
 class SettingsViewModel(
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val weatherRepository: WeatherRepository,
-    private val openMeteoApi: OpenMeteoApi,
     private val notificationHelper: NotificationHelper
 ) : ViewModel() {
 
@@ -106,14 +105,24 @@ class SettingsViewModel(
             delay(400) // Debounce
             _uiState.update { it.copy(isSearching = true) }
             try {
-                val response = openMeteoApi.searchLocation(query = query.trim())
-                _uiState.update {
-                    it.copy(
-                        searchResults = response.results ?: emptyList(),
-                        isSearching = false
-                    )
+                val result = weatherRepository.searchCampusLocation(query = query.trim())
+                if (result.isSuccess) {
+                    _uiState.update {
+                        it.copy(
+                            searchResults = result.getOrDefault(emptyList()),
+                            isSearching = false
+                        )
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            searchResults = emptyList(),
+                            isSearching = false
+                        )
+                    }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 _uiState.update {
                     it.copy(
                         searchResults = emptyList(),
@@ -124,7 +133,7 @@ class SettingsViewModel(
         }
     }
 
-    fun selectNewCampus(result: GeocodingResultDto) {
+    fun selectNewCampus(result: CampusLocation) {
         val campusName = result.name
         val lat = (Math.round(result.latitude * 100.0) / 100.0)
         val lon = (Math.round(result.longitude * 100.0) / 100.0)
@@ -213,7 +222,6 @@ class SettingsViewModel(
                 SettingsViewModel(
                     campusPreferencesRepository = container.campusPreferencesRepository,
                     weatherRepository = container.weatherRepository,
-                    openMeteoApi = com.jadwalkuliahku.app.core.network.NetworkClient.createOpenMeteoApi(),
                     notificationHelper = container.notificationHelper
                 )
             }

@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -42,7 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
@@ -70,7 +71,7 @@ fun WeatherAlertBottomSheet(
     campusName: String,
     courseName: String? = null,
     travelBufferMinutes: Int = 30,
-    hourlyForecasts: List<WeatherCacheEntity> = alert.hourlyForecasts,
+    hourlyForecasts: List<HourlyForecast> = alert.hourlyForecasts,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -247,9 +248,14 @@ fun WeatherAlertBottomSheet(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Precipitation Probability Bar Chart with real hourly forecast data
+            val currentHourIso = remember {
+                val now = java.time.LocalDateTime.now()
+                String.format(java.util.Locale.US, "%04d-%02d-%02dT%02d:00", now.year, now.monthValue, now.dayOfMonth, now.hour)
+            }
             PrecipitationBarChart(
                 hourlyForecasts = hourlyForecasts,
                 fallbackProbability = alert.precipitationProb,
+                currentHourIso = if (courseName.isNullOrBlank()) currentHourIso else "",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
@@ -357,22 +363,36 @@ private data class PrecipitationBarData(
 
 @Composable
 private fun PrecipitationBarChart(
-    hourlyForecasts: List<WeatherCacheEntity>,
+    hourlyForecasts: List<HourlyForecast>,
     fallbackProbability: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    currentHourIso: String = ""
 ) {
-    val barData: List<PrecipitationBarData> = if (hourlyForecasts.isNotEmpty()) {
-        hourlyForecasts.take(6).map { forecast ->
-            val timeLabel = forecast.timestampIso.substringAfter("T").take(5)
-            PrecipitationBarData(
-                label = timeLabel,
-                probability = forecast.precipitationProb.coerceIn(0, 100)
+    val effectiveForecasts = if (currentHourIso.isNotBlank()) {
+        val upcoming = hourlyForecasts.filter { it.timestampIso >= currentHourIso }
+        if (upcoming.isNotEmpty()) upcoming else hourlyForecasts
+    } else {
+        hourlyForecasts
+    }
+
+    val barData: List<PrecipitationBarData> = remember(effectiveForecasts, fallbackProbability) {
+        if (effectiveForecasts.isNotEmpty()) {
+            effectiveForecasts.take(6).map { forecast ->
+                val timeLabel = forecast.timestampIso.substringAfter("T").take(5)
+                PrecipitationBarData(
+                    label = timeLabel,
+                    probability = forecast.precipitationProb.coerceIn(0, 100)
+                )
+            }
+        } else {
+            listOf(
+                PrecipitationBarData("Saat Ini", fallbackProbability.coerceIn(0, 100))
             )
         }
-    } else {
-        listOf(
-            PrecipitationBarData("Saat Ini", fallbackProbability.coerceIn(0, 100))
-        )
+    }
+
+    val dashPathEffect = remember {
+        PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
     }
 
     Surface(
@@ -406,7 +426,7 @@ private fun PrecipitationBarChart(
                     start = Offset(0f, lineY),
                     end = Offset(chartWidth, lineY),
                     strokeWidth = 2.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+                    pathEffect = dashPathEffect
                 )
 
                 // Draw Bars

@@ -2,9 +2,8 @@ package com.jadwalkuliahku.app.ui.onboarding
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
-import com.jadwalkuliahku.app.core.network.OpenMeteoApi
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResponseDto
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusLocation
+import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -34,8 +33,8 @@ class LocationSetupViewModelTest {
         override val default: CoroutineDispatcher = testDispatcher
     }
 
-    private val openMeteoApi: OpenMeteoApi = mockk()
     private val campusPreferencesRepository: CampusPreferencesRepository = mockk(relaxed = true)
+    private val weatherRepository: WeatherRepository = mockk(relaxed = true)
 
     private lateinit var viewModel: LocationSetupViewModel
 
@@ -43,7 +42,7 @@ class LocationSetupViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         viewModel = LocationSetupViewModel(
-            openMeteoApi = openMeteoApi,
+            weatherRepository = weatherRepository,
             campusPreferencesRepository = campusPreferencesRepository,
             dispatchers = appDispatchers
         )
@@ -56,16 +55,16 @@ class LocationSetupViewModelTest {
 
     @Test
     fun `query changed debounces and fetches locations`() = runTest(testDispatcher) {
-        val dummyResult = GeocodingResultDto(
+        val dummyResult = CampusLocation(
             id = 1L,
             name = "Universitas Indonesia",
             latitude = -6.36214,
             longitude = 106.82498,
-            admin1 = "Jawa Barat",
+            adminRegion = "Jawa Barat",
             country = "Indonesia"
         )
-        coEvery { openMeteoApi.searchLocation(query = "Universitas") } returns GeocodingResponseDto(
-            results = listOf(dummyResult)
+        coEvery { weatherRepository.searchCampusLocation(query = "Universitas") } returns Result.success(
+            listOf(dummyResult)
         )
 
         viewModel.onQueryChanged("Universitas")
@@ -83,8 +82,8 @@ class LocationSetupViewModelTest {
 
     @Test
     fun `empty search result displays empty state correctly`() = runTest(testDispatcher) {
-        coEvery { openMeteoApi.searchLocation(query = "KampusXYZ123") } returns GeocodingResponseDto(
-            results = emptyList()
+        coEvery { weatherRepository.searchCampusLocation(query = "KampusXYZ123") } returns Result.success(
+            emptyList()
         )
 
         viewModel.searchImmediately("KampusXYZ123")
@@ -97,12 +96,12 @@ class LocationSetupViewModelTest {
 
     @Test
     fun `saveCampusLocation rounds coordinates to 2 decimals and updates DataStore`() = runTest(testDispatcher) {
-        val dummyResult = GeocodingResultDto(
+        val dummyResult = CampusLocation(
             id = 10L,
             name = "Institut Teknologi Bandung",
             latitude = -6.89148,
             longitude = 107.61065,
-            admin1 = "Jawa Barat",
+            adminRegion = "Jawa Barat",
             country = "Indonesia"
         )
 
@@ -121,6 +120,9 @@ class LocationSetupViewModelTest {
         }
         coVerify {
             campusPreferencesRepository.updateTravelBuffer(45)
+        }
+        coVerify {
+            weatherRepository.fetchAndCacheForecast(-6.89, 107.61)
         }
         assertTrue(viewModel.uiState.value.isSaved)
     }

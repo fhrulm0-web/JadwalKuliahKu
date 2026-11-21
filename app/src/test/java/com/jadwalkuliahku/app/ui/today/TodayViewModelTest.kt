@@ -3,9 +3,9 @@ package com.jadwalkuliahku.app.ui.today
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
 import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
-import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
@@ -96,7 +96,7 @@ class TodayViewModelTest {
         every { courseRepository.getCoursesByDayFlow(1) } returns flowOf(listOf(course1, course2))
         every { weatherRepository.getAllForecastsFlow() } returns flowOf(
             listOf(
-                WeatherCacheEntity(
+                HourlyForecast(
                     timestampIso = "2026-11-23T08:00",
                     temperatureC = 27.0,
                     precipitationProb = 20,
@@ -114,7 +114,7 @@ class TodayViewModelTest {
             temperatureC = 27.0,
             precipitationProb = 20
         )
-        every { evaluateWeatherAlertUseCase.invoke(any<List<WeatherCacheEntity>>(), any(), any()) } returns safeAlert
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns safeAlert
         every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns safeAlert
 
         viewModel = TodayViewModel(
@@ -150,7 +150,7 @@ class TodayViewModelTest {
             temperatureC = 0.0,
             precipitationProb = 0
         )
-        every { evaluateWeatherAlertUseCase.invoke(any<List<WeatherCacheEntity>>(), any(), any()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns offlineAlert
         every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns offlineAlert
 
         viewModel = TodayViewModel(
@@ -172,6 +172,15 @@ class TodayViewModelTest {
 
     @Test
     fun `refreshWeather enforces cooldown and updates UI state`() = runTest(testDispatcher) {
+        // When cooldown is active (last sync was 1 minute ago)
+        val recentCooldownPrefs = CampusPreferences(
+            campusName = "Universitas Indonesia",
+            latitude = -6.36,
+            longitude = 106.82,
+            travelBufferMinutes = 30,
+            lastManualRefreshMillis = System.currentTimeMillis() - 60_000L
+        )
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(recentCooldownPrefs)
         every { courseRepository.getCoursesByDayFlow(1) } returns flowOf(emptyList())
         every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
         val dummyAlert = WeatherAlert(
@@ -180,18 +189,14 @@ class TodayViewModelTest {
             temperatureC = 25.0,
             precipitationProb = 10
         )
-        every { evaluateWeatherAlertUseCase.invoke(any<List<WeatherCacheEntity>>(), any(), any()) } returns dummyAlert
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns dummyAlert
         every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns dummyAlert
-
-        // When cooldown is active
-        coEvery { syncScheduler.triggerManualSync(any(), any()) } returns false
 
         viewModel = TodayViewModel(
             courseRepository = courseRepository,
             weatherRepository = weatherRepository,
             campusPreferencesRepository = campusPreferencesRepository,
             evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
-            syncScheduler = syncScheduler,
             dispatchers = appDispatchers,
             clock = { fixedZonedDateTime }
         )
@@ -202,8 +207,15 @@ class TodayViewModelTest {
 
         assertEquals("Pembaruan cuaca dibatasi tiap 5 menit.", viewModel.uiState.value.refreshFeedbackMessage)
 
-        // When cooldown passes
-        coEvery { syncScheduler.triggerManualSync(any(), any()) } returns true
+        // When cooldown passes (last sync was 10 minutes ago)
+        val expiredCooldownPrefs = CampusPreferences(
+            campusName = "Universitas Indonesia",
+            latitude = -6.36,
+            longitude = 106.82,
+            travelBufferMinutes = 30,
+            lastManualRefreshMillis = System.currentTimeMillis() - 600_000L
+        )
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(expiredCooldownPrefs)
         coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
 
         viewModel.refreshWeather()
@@ -236,7 +248,7 @@ class TodayViewModelTest {
             fetchedAtEpochMillis = System.currentTimeMillis()
         )
 
-        val eveningForecast = WeatherCacheEntity(
+        val eveningForecast = HourlyForecast(
             timestampIso = "2026-11-23T16:00",
             temperatureC = 23.0,
             precipitationProb = 85,
@@ -264,7 +276,7 @@ class TodayViewModelTest {
         )
 
         every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(currentRealTimeWeather, any(), any()) } returns safeCurrentAlert
-        every { evaluateWeatherAlertUseCase.invoke(listOf(eveningForecast), any(), any()) } returns severeEveningAlert
+        every { evaluateWeatherAlertUseCase.invoke(listOf(eveningForecast), any<Boolean>(), any<Long>()) } returns severeEveningAlert
 
         viewModel = TodayViewModel(
             courseRepository = courseRepository,

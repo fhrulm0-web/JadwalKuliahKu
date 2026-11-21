@@ -51,7 +51,7 @@ class TodayViewModel(
     private val weatherRepository: WeatherRepository,
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase,
-    private val syncScheduler: SyncScheduler,
+    private val syncScheduler: SyncScheduler? = null,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers(),
     private val clock: () -> ZonedDateTime = { ZonedDateTime.now() }
 ) : ViewModel() {
@@ -174,9 +174,19 @@ class TodayViewModel(
     fun refreshWeather() {
         viewModelScope.launch(dispatchers.io) {
             val nowMillis = System.currentTimeMillis()
-            val enqueued = syncScheduler.triggerManualSync(currentTimeMillis = nowMillis)
+            val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
+            if (!prefs.isConfigured) {
+                _uiState.update {
+                    it.copy(
+                        isRefreshing = false,
+                        refreshFeedbackMessage = "Lokasi kampus belum diatur."
+                    )
+                }
+                return@launch
+            }
 
-            if (!enqueued) {
+            val cooldownMs = 5 * 60 * 1000L
+            if ((nowMillis - prefs.lastManualRefreshMillis) < cooldownMs) {
                 _uiState.update {
                     it.copy(refreshFeedbackMessage = "Pembaruan cuaca dibatasi tiap 5 menit.")
                 }
@@ -191,30 +201,20 @@ class TodayViewModel(
             }
 
             try {
-                val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
-                if (prefs.isConfigured) {
-                    val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
-                    if (result.isSuccess) {
-                        campusPreferencesRepository.updateLastManualRefresh(nowMillis)
-                        _uiState.update {
-                            it.copy(
-                                isRefreshing = false,
-                                refreshFeedbackMessage = "Prakiraan cuaca berhasil diperbarui."
-                            )
-                        }
-                    } else {
-                        _uiState.update {
-                            it.copy(
-                                isRefreshing = false,
-                                refreshFeedbackMessage = "Gagal memperbarui cuaca. Periksa koneksi internet."
-                            )
-                        }
+                val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
+                if (result.isSuccess) {
+                    campusPreferencesRepository.updateLastManualRefresh(nowMillis)
+                    _uiState.update {
+                        it.copy(
+                            isRefreshing = false,
+                            refreshFeedbackMessage = "Prakiraan cuaca berhasil diperbarui."
+                        )
                     }
                 } else {
                     _uiState.update {
                         it.copy(
                             isRefreshing = false,
-                            refreshFeedbackMessage = "Lokasi kampus belum diatur."
+                            refreshFeedbackMessage = "Gagal memperbarui cuaca. Periksa koneksi internet."
                         )
                     }
                 }

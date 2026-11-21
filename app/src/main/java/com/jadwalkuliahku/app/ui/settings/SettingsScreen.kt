@@ -11,9 +11,12 @@ import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudSync
@@ -37,12 +41,12 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,25 +69,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.ui.components.AppLogo
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
+import com.jadwalkuliahku.app.ui.theme.SurfaceBgLight
 import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
 import com.jadwalkuliahku.app.ui.theme.SurfaceHighlightLight
+import com.jadwalkuliahku.app.ui.theme.TextDisabledLight
 import com.jadwalkuliahku.app.ui.theme.TextMutedLight
 import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
+import com.jadwalkuliahku.app.ui.theme.WeatherLevel0Bg
+import com.jadwalkuliahku.app.ui.theme.WeatherLevel0Border
+import com.jadwalkuliahku.app.ui.theme.WeatherLevel0Text
+import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Bg
+import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Border
+import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Text
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -147,19 +162,21 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = SurfaceBgLight,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         text = "Pengaturan",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
                         color = TextPrimaryLight
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfaceCardLight
+                    containerColor = SurfaceBgLight
                 )
             )
         }
@@ -169,254 +186,329 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
-            // Card 1: Campus Location Card
-            SettingsGroupCard(
-                icon = Icons.Outlined.LocationOn,
-                title = "Lokasi Kampus",
-                subtitle = "Pusat koordinat prakiraan cuaca kuliah"
-            ) {
+            // Section 1: Lokasi & Perjalanan
+            PreferenceCategoryHeader(title = "LOKASI & KAMPUS")
+            PreferenceGroupCard {
                 val campus = uiState.campusPreferences
-                if (campus.isConfigured) {
-                    Text(
-                        text = campus.campusName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimaryLight
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Koordinat: ${campus.latitude}, ${campus.longitude}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMutedLight
-                    )
-                } else {
-                    Text(
-                        text = "Lokasi kampus belum diatur.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
+                val campusConfigured = campus.isConfigured
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedButton(
-                    onClick = { viewModel.showChangeLocationDialog() },
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, SapphireBlue),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.EditLocation,
-                        contentDescription = null,
-                        tint = SapphireBlue,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Ubah Lokasi Kampus",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = SapphireBlue
-                    )
-                }
-            }
-
-            // Card 2: Travel Buffer Interval
-            SettingsGroupCard(
-                icon = Icons.Outlined.AccessTime,
-                title = "Estimasi Perjalanan",
-                subtitle = "Waktu berangkat sebelum jam kuliah dimulai untuk evaluasi cuaca"
-            ) {
-                val buffers = listOf(15, 30, 45, 60)
-                val currentBuffer = uiState.campusPreferences.travelBufferMinutes
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    buffers.forEach { min ->
-                        val isSelected = currentBuffer == min
-                        FilterChip(
-                            selected = isSelected,
-                            onClick = { viewModel.updateTravelBuffer(min) },
-                            label = {
-                                Text(
-                                    text = "$min mnt",
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            },
-                            leadingIcon = if (isSelected) {
-                                {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                            } else null,
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = IndigoPrimary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                            ),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            // Card 3: Weather Sync & Freshness
-            SettingsGroupCard(
-                icon = Icons.Outlined.CloudSync,
-                title = "Sinkronisasi Cuaca",
-                subtitle = "Pembaruan otomatis tiap 3 jam melalui WorkManager"
-            ) {
-                Text(
-                    text = uiState.lastSyncFormatted,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondaryLight
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Button(
-                    onClick = { viewModel.triggerManualSync(force = false) },
-                    enabled = !uiState.isSyncing,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = IndigoPrimary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (uiState.isSyncing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                PreferenceRow(
+                    icon = Icons.Outlined.LocationOn,
+                    title = if (campusConfigured) campus.campusName else "Lokasi Kampus Belum Diatur",
+                    subtitle = if (campusConfigured) {
+                        "Koordinat: ${campus.latitude}, ${campus.longitude}"
                     } else {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-                    Text(
-                        text = if (uiState.isSyncing) "Menyinkronkan..." else "Sinkronkan Sekarang",
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-            }
+                        "Pilih kampus untuk prakiraan cuaca akurat"
+                    },
+                    trailing = {
+                        OutlinedButton(
+                            onClick = { viewModel.showChangeLocationDialog() },
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, SapphireBlue),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.EditLocation,
+                                contentDescription = null,
+                                tint = SapphireBlue,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Ubah",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = SapphireBlue
+                            )
+                        }
+                    },
+                    onClick = { viewModel.showChangeLocationDialog() }
+                )
 
-            // Card 4: Permissions & Alarm Diagnostics
-            SettingsGroupCard(
-                icon = Icons.Outlined.Notifications,
-                title = "Izin & Pengingat",
-                subtitle = "Status izin sistem untuk keandalan alarm"
-            ) {
-                // Exact Alarm status
-                PermissionStatusRow(
-                    label = "Alarm Presisi (AlarmManager)",
-                    isGranted = isExactAlarmGranted,
-                    onOpenSettings = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                                data = Uri.parse("package:${context.packageName}")
-                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                PreferenceDivider()
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = SurfaceHighlightLight,
+                            border = BorderStroke(1.dp, OutlineLight),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AccessTime,
+                                    contentDescription = null,
+                                    tint = IndigoPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
                             }
-                            context.startActivity(intent)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Estimasi Waktu Perjalanan",
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                                color = TextPrimaryLight
+                            )
+                            Text(
+                                text = "Waktu berangkat sebelum jam kuliah (${campus.travelBufferMinutes} menit)",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondaryLight
+                            )
                         }
                     }
-                )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                // Post Notifications status
-                PermissionStatusRow(
-                    label = "Notifikasi Aplikasi",
-                    isGranted = isNotificationGranted,
-                    onOpenSettings = {
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        }
-                        context.startActivity(intent)
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                OutlinedButton(
-                    onClick = { viewModel.sendTestNotification() },
-                    shape = RoundedCornerShape(10.dp),
-                    border = BorderStroke(1.dp, OutlineLight),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.NotificationsActive,
-                        contentDescription = null,
-                        tint = TextSecondaryLight,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Kirim Notifikasi Pengujian",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = TextPrimaryLight
+                    TravelBufferSelector(
+                        selectedBuffer = campus.travelBufferMinutes,
+                        onSelectBuffer = { viewModel.updateTravelBuffer(it) }
                     )
                 }
             }
 
-            // Card 5: About App & Privacy
-            SettingsGroupCard(
-                icon = Icons.Outlined.Info,
-                title = "Tentang Aplikasi",
-                subtitle = "JadwalKuliahKu MVP v1.0.0"
-            ) {
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section 2: Pengingat & Alarm
+            PreferenceCategoryHeader(title = "PENGINGAT & ALARM")
+            PreferenceGroupCard {
+                // Exact Alarm
+                PreferenceRow(
+                    icon = Icons.Outlined.Alarm,
+                    title = "Alarm Presisi (AlarmManager)",
+                    subtitle = if (isExactAlarmGranted) {
+                        "Aktif • Jadwal kuliah memicu alarm tepat waktu"
+                    } else {
+                        "Belum Aktif • Diperlukan agar alarm tidak tertunda"
+                    },
+                    trailing = {
+                        if (isExactAlarmGranted) {
+                            StatusPill(label = "Aktif", isGranted = true)
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                            data = Uri.parse("package:${context.packageName}")
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                        }
+                                        context.startActivity(intent)
+                                    }
+                                },
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, SapphireBlue),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) {
+                                Text(
+                                    text = "Buka Izin",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = SapphireBlue
+                                )
+                            }
+                        }
+                    }
+                )
+
+                PreferenceDivider()
+
+                // Post Notifications
+                PreferenceRow(
+                    icon = Icons.Outlined.Notifications,
+                    title = "Notifikasi Aplikasi",
+                    subtitle = if (isNotificationGranted) {
+                        "Aktif • Pengingat cuaca & jadwal kuliah diizinkan"
+                    } else {
+                        "Belum Aktif • Pemberitahuan sistem dinonaktifkan"
+                    },
+                    trailing = {
+                        if (isNotificationGranted) {
+                            StatusPill(label = "Aktif", isGranted = true)
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                    }
+                                    context.startActivity(intent)
+                                },
+                                shape = RoundedCornerShape(8.dp),
+                                border = BorderStroke(1.dp, SapphireBlue),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            ) {
+                                Text(
+                                    text = "Buka Izin",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = SapphireBlue
+                                )
+                            }
+                        }
+                    }
+                )
+
+                PreferenceDivider()
+
+                // Send test notification
+                PreferenceRow(
+                    icon = Icons.Outlined.NotificationsActive,
+                    title = "Kirim Notifikasi Uji Coba",
+                    subtitle = "Uji nada dering, getaran, dan saluran notifikasi",
+                    trailing = {
+                        OutlinedButton(
+                            onClick = { viewModel.sendTestNotification() },
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, OutlineLight),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            Text(
+                                text = "Uji Coba",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = IndigoPrimary
+                            )
+                        }
+                    },
+                    onClick = { viewModel.sendTestNotification() }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section 3: Sinkronisasi Cuaca
+            PreferenceCategoryHeader(title = "SINKRONISASI CUACA")
+            PreferenceGroupCard {
+                PreferenceRow(
+                    icon = Icons.Outlined.CloudSync,
+                    title = "Pembaruan Cuaca Otomatis",
+                    subtitle = "${uiState.lastSyncFormatted}\nOtomatis diperbarui tiap 3 jam melalui WorkManager",
+                    trailing = {
+                        Button(
+                            onClick = { viewModel.triggerManualSync(force = false) },
+                            enabled = !uiState.isSyncing,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = IndigoPrimary,
+                                contentColor = Color.White,
+                                disabledContainerColor = SurfaceHighlightLight,
+                                disabledContentColor = TextDisabledLight
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                        ) {
+                            if (uiState.isSyncing) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(14.dp),
+                                    strokeWidth = 2.dp,
+                                    color = Color.White
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Sinkron...",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Sinkronkan",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                                )
+                            }
+                        }
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section 4: Tentang Aplikasi
+            PreferenceCategoryHeader(title = "TENTANG APLIKASI")
+            PreferenceGroupCard {
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppLogo(size = 48.dp)
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column {
+                    AppLogo(size = 40.dp)
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "JadwalKuliahKu",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = TextPrimaryLight
                         )
                         Text(
-                            text = "Versi 1.0.0 - Local-First Native Android",
+                            text = "Versi 1.0.0 • Local-First Native Android",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMutedLight
                         )
                     }
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = SurfaceHighlightLight,
+                        border = BorderStroke(1.dp, OutlineLight)
+                    ) {
+                        Text(
+                            text = "v1.0.0",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            color = TextSecondaryLight,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                PreferenceDivider()
 
-                Text(
-                    text = "Aplikasi ini beroperasi secara lokal (Room SQLite & DataStore Preferences) tanpa pengumpulan data pribadi. Data prakiraan cuaca disediakan oleh Open-Meteo secara aman dan terbuka.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondaryLight,
-                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight
+                PreferenceRow(
+                    icon = Icons.Outlined.Shield,
+                    title = "Privasi & Sumber Data",
+                    subtitle = "Data jadwal tersimpan secara lokal (Room & DataStore) tanpa pelacakan atau analitik pribadi. Cuaca bersumber dari Open-Meteo secara terbuka.",
+                    trailing = null
                 )
             }
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(36.dp))
         }
     }
 }
 
 @Composable
-private fun SettingsGroupCard(
-    icon: ImageVector,
+private fun PreferenceCategoryHeader(
     title: String,
-    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.5.sp
+        ),
+        color = SapphireBlue,
+        modifier = modifier.padding(start = 4.dp, bottom = 8.dp)
+    )
+}
+
+@Composable
+private fun PreferenceGroupCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -426,83 +518,179 @@ private fun SettingsGroupCard(
         color = SurfaceCardLight,
         border = BorderStroke(1.dp, OutlineLight)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = SurfaceHighlightLight,
-                    border = BorderStroke(1.dp, OutlineLight),
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = IndigoPrimary,
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .size(20.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimaryLight
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMutedLight
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
+        Column(modifier = Modifier.fillMaxWidth()) {
             content()
         }
     }
 }
 
 @Composable
-private fun PermissionStatusRow(
-    label: String,
-    isGranted: Boolean,
-    onOpenSettings: () -> Unit
+private fun PreferenceRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
 ) {
+    val clickableModifier = if (onClick != null) {
+        Modifier.clickable(onClick = onClick)
+    } else {
+        Modifier
+    }
+
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        modifier = modifier
+            .fillMaxWidth()
+            .then(clickableModifier)
+            .defaultMinSize(minHeight = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextPrimaryLight
-            )
-            Text(
-                text = if (isGranted) "Aktif / Diizinkan" else "Belum Diaktifkan",
-                style = MaterialTheme.typography.labelSmall,
-                color = if (isGranted) IndigoPrimary else MaterialTheme.colorScheme.error
-            )
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = SurfaceHighlightLight,
+            border = BorderStroke(1.dp, OutlineLight),
+            modifier = Modifier.size(36.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = IndigoPrimary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
 
-        if (!isGranted) {
-            OutlinedButton(
-                onClick = onOpenSettings,
-                shape = RoundedCornerShape(8.dp),
-                border = BorderStroke(1.dp, OutlineLight),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = 12.dp,
-                    vertical = 6.dp
-                )
-            ) {
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = if (trailing != null) 12.dp else 0.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                color = TextPrimaryLight
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Buka Izin",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = IndigoPrimary
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryLight,
+                    lineHeight = 18.sp
                 )
+            }
+        }
+
+        if (trailing != null) {
+            trailing()
+        }
+    }
+}
+
+@Composable
+private fun PreferenceDivider(
+    modifier: Modifier = Modifier
+) {
+    HorizontalDivider(
+        color = OutlineLight,
+        thickness = 1.dp,
+        modifier = modifier.padding(start = 64.dp)
+    )
+}
+
+@Composable
+private fun StatusPill(
+    label: String,
+    isGranted: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val bgColor = if (isGranted) WeatherLevel0Bg else WeatherLevel2Bg
+    val borderColor = if (isGranted) WeatherLevel0Border else WeatherLevel2Border
+    val textColor = if (isGranted) WeatherLevel0Text else WeatherLevel2Text
+
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = bgColor,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = modifier.defaultMinSize(minHeight = 32.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (isGranted) {
+                Icon(
+                    imageVector = Icons.Outlined.Check,
+                    contentDescription = null,
+                    tint = textColor,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = textColor
+            )
+        }
+    }
+}
+
+@Composable
+private fun TravelBufferSelector(
+    selectedBuffer: Int,
+    onSelectBuffer: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val options = listOf(15, 30, 45, 60)
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { min ->
+            val isSelected = selectedBuffer == min
+            val containerColor = if (isSelected) IndigoPrimary else SurfaceHighlightLight
+            val borderColor = if (isSelected) IndigoPrimary else OutlineLight
+            val textColor = if (isSelected) Color.White else TextPrimaryLight
+
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = containerColor,
+                border = BorderStroke(1.dp, borderColor),
+                modifier = Modifier
+                    .weight(1f)
+                    .defaultMinSize(minHeight = 48.dp)
+                    .clickable { onSelectBuffer(min) }
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
+                        Text(
+                            text = "$min mnt",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                            ),
+                            color = textColor
+                        )
+                    }
+                }
             }
         }
     }
@@ -512,14 +700,14 @@ private fun PermissionStatusRow(
 private fun ChangeLocationDialog(
     searchQuery: String,
     isSearching: Boolean,
-    searchResults: List<GeocodingResultDto>,
+    searchResults: List<CampusLocation>,
     onQueryChanged: (String) -> Unit,
-    onSelectCampus: (GeocodingResultDto) -> Unit,
+    onSelectCampus: (CampusLocation) -> Unit,
     onDismiss: () -> Unit
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(16.dp),
             color = SurfaceCardLight,
             border = BorderStroke(1.dp, OutlineLight),
             modifier = Modifier
@@ -534,10 +722,13 @@ private fun ChangeLocationDialog(
                 ) {
                     Text(
                         text = "Pilih Lokasi Kampus Baru",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = TextPrimaryLight
                     )
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = "Tutup",
@@ -567,7 +758,7 @@ private fun ChangeLocationDialog(
                         )
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(10.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = SurfaceHighlightLight,
                         unfocusedContainerColor = SurfaceHighlightLight,
@@ -579,25 +770,31 @@ private fun ChangeLocationDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 if (isSearching) {
-                    Row(
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalArrangement = Arrangement.Center
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(28.dp),
                             strokeWidth = 2.dp,
                             color = SapphireBlue
                         )
                     }
                 } else if (searchQuery.trim().length >= 3 && searchResults.isEmpty()) {
-                    Text(
-                        text = "Tidak ditemukan lokasi yang cocok.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMutedLight,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Tidak ditemukan lokasi yang cocok.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextMutedLight
+                        )
+                    }
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
@@ -605,11 +802,12 @@ private fun ChangeLocationDialog(
                     ) {
                         items(searchResults, key = { it.id }) { result ->
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 color = SurfaceHighlightLight,
                                 border = BorderStroke(1.dp, OutlineLight),
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .clickable { onSelectCampus(result) }
                             ) {
                                 Row(
@@ -620,17 +818,19 @@ private fun ChangeLocationDialog(
                                         imageVector = Icons.Outlined.LocationOn,
                                         contentDescription = null,
                                         tint = SapphireBlue,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = result.name,
-                                            style = MaterialTheme.typography.titleSmall,
+                                            style = MaterialTheme.typography.titleSmall.copy(
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
                                             color = TextPrimaryLight
                                         )
                                         val adminText = listOfNotNull(
-                                            result.admin1,
+                                            result.adminRegion,
                                             result.country
                                         ).joinToString(", ")
                                         if (adminText.isNotBlank()) {
