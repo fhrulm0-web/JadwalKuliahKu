@@ -23,19 +23,22 @@ All 5 core screen surfaces, supplementary empty states, collision dialogs, and b
 
 ---
 
-## 2. Figma Master Architecture & Frame Inventory
+## 2. Figma Master Architecture & Frame Inventory (Synchronized Indonesian Baseline)
 
-| Surface | Frame Name | Node ID | Position | Dimensions | Visual Golden Asset |
+| Surface | Frame Name (Figma) | Node ID | Position | Dimensions | Visual Golden Asset |
 |---|---|---|---|---|---|
-| Design System Library | `Design System & Component Library` | `8:687` | `x: 0, y: 0` | 480 × 2137 dp | [DESIGN.md](file:///D:/projekClient/JadwalKuliahKu/DESIGN.md) |
-| Screen 1 | `Screen 1 - Setup Lokasi Kampus` | `8:2117` | `x: 500, y: 0` | 393 × 852 dp | [screen_1_location_setup.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_1_location_setup.png) |
-| Screen 2 | `Screen 2 - Today Schedule (Hari Ini)` | `8:3221` | `x: 1000, y: 0` | 393 × 852 dp | [screen_2_today_schedule.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_2_today_schedule.png) |
-| Screen 2 Empty State | `Screen 2 - Today Empty State (Tanpa Kuliah)` | `8:3355` | `x: 1000, y: 900` | 393 × 852 dp | [screen_2_today_empty.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_2_today_empty.png) |
-| Screen 3 | `Screen 3 - Weekly Schedule (Jadwal Mingguan)` | `8:3430` | `x: 1500, y: 0` | 393 × 852 dp | [screen_3_weekly_schedule.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_3_weekly_schedule.png) |
-| Screen 3 Empty Day | `Screen 3 - Weekly Empty Day (Rabu - Tanpa Kuliah)` | `8:3587` | `x: 1500, y: 900` | 393 × 852 dp | [screen_3_weekly_empty.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_3_weekly_empty.png) |
-| Screen 4 | `Screen 4 - Course Form Screen (Tambah Mata Kuliah)` | `8:3979` | `x: 2000, y: 0` | 393 × 852 dp | [screen_4_course_form.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_4_course_form.png) |
-| Screen 5A | `Screen 5A - Schedule Conflict Warning Dialog` | `8:4099` | `x: 2500, y: 0` | 393 × 852 dp | [screen_5a_conflict_dialog.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_5a_conflict_dialog.png) |
-| Screen 5B (Polished) | `Screen 5B - Weather Alert Detail Bottom Sheet` | `12:4631` | `x: 2950, y: 0` | 393 × 852 dp | [screen_5b_weather_sheet.png](file:///D:/projekClient/JadwalKuliahKu/docs/screen_5b_weather_sheet.png) |
+| Design System Library | `Sistem Desain & Pustaka Komponen` | `29:1841` | `x: 0, y: 0` | 480 × 2137 dp | [DESIGN.md](file:///D:/projekClient/JadwalKuliahKu/DESIGN.md) |
+| Screen 0 (Welcome) | `Layar 0 - Layar Sambutan & Selamat Datang` | `29:2` | `x: 500, y: 900` | 393 × 852 dp | [layar_0_sambutan.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_0_sambutan.png) |
+| Screen 1 (Location Setup) | `Layar 1 - Setup Lokasi Kampus` | `29:976` | `x: 500, y: 0` | 393 × 852 dp | [layar_1_setup_lokasi.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_1_setup_lokasi.png) |
+| Screen 2 (Today Schedule) | `Layar 2 - Jadwal Kuliah Hari Ini` | `29:1032` | `x: 1000, y: 0` | 393 × 852 dp | [layar_2_hari_ini.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_2_hari_ini.png) |
+| Screen 2 Empty State | `Layar 2 - Hari Bebas Kuliah (Empty State)` | `29:1166` | `x: 1000, y: 900` | 393 × 852 dp | [layar_2_hari_bebas.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_2_hari_bebas.png) |
+| Screen 3 (Weekly Schedule) | `Layar 3 - Jadwal Kuliah Mingguan` | `29:1229` | `x: 1500, y: 0` | 393 × 852 dp | [layar_3_mingguan.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_3_mingguan.png) |
+| Screen 3 Empty Day | `Layar 3 - Hari Tanpa Kuliah (Rabu)` | `29:1349` | `x: 1500, y: 900` | 393 × 852 dp | [layar_3_rabu_kosong.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_3_rabu_kosong.png) |
+| Screen 4 (Course Form) | `Layar 4 - Formulir Mata Kuliah (Tambah & Edit)` | `29:1417` | `x: 2000, y: 0` | 393 × 852 dp | [layar_4_formulir_kuliah.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_4_formulir_kuliah.png) |
+| Screen 5A (Conflict Dialog) | `Layar 5A - Dialog Peringatan Bentrok Jadwal` | `29:1543` | `x: 2500, y: 0` | 393 × 852 dp | [layar_5a_dialog_bentrok.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_5a_dialog_bentrok.png) |
+| Screen 5B (Weather Sheet) | `Layar 5B - Lembar Detail Cuaca Perkuliahan` | `29:1565` | `x: 2950, y: 0` | 393 × 852 dp | [layar_5b_detail_cuaca.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_5b_detail_cuaca.png) |
+| Screen 6 (Settings) | `Layar 6 - Pengaturan Aplikasi` | `29:1629` | `x: 3450, y: 0` | 393 × 852 dp | [layar_6_pengaturan.png](file:///D:/projekClient/JadwalKuliahKu/docs/layar_6_pengaturan.png) |
+| User Navigation Flow | `Alur Pengguna & Arsitektur Navigasi Layar` | `29:1771` | `x: 500, y: -480` | 3343 × 420 dp | [alur_pengguna_navigasi.png](file:///D:/projekClient/JadwalKuliahKu/docs/alur_pengguna_navigasi.png) |
 
 ---
 

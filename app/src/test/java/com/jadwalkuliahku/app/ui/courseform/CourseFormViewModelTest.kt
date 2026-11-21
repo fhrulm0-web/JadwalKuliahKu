@@ -155,4 +155,20 @@ class CourseFormViewModelTest {
         }
         assertTrue(viewModel.uiState.value.isSaved)
     }
+
+    @Test
+    fun `applyDurationPreset updates endTimeMinutes accurately based on startTimeMinutes`() = runTest(testDispatcher) {
+        viewModel.onStartTimeChanged(480) // 08:00
+        viewModel.applyDurationPreset(100) // 2 SKS = 100 minutes
+
+        assertEquals(580, viewModel.uiState.value.endTimeMinutes) // 09:40
+    }
+
+    @Test
+    fun `applyDurationPreset caps endTimeMinutes at 1439 if overflow occurs`() = runTest(testDispatcher) {
+        viewModel.onStartTimeChanged(1380) // 23:00
+        viewModel.applyDurationPreset(100) // 100 minutes would be 1480 -> capped at 1439
+
+        assertEquals(1439, viewModel.uiState.value.endTimeMinutes)
+    }
 }

@@ -91,30 +91,28 @@ All type sizes map to Material 3 standard typographic roles:
 ## 5. Reusable Component Inventory (Figma)
 
 All components are authored in Figma under the Master Frame:
-- **Master Frame Node ID**: `8:687`
-- **Master Frame Name**: `Design System & Component Library`
+- **Master Frame Node ID**: `29:1841`
+- **Master Frame Name**: `Sistem Desain & Pustaka Komponen`
 - **Position & Dimensions**: `x: 0, y: 0`, `width: 480px`, `height: 2137px`
 
-### Component Registry
-| Component Name | Node ID | Size (W x H) | Description |
-|---|---|---|---|
-| `Buttons/Primary` | `8:783` | 432 x 48dp | Filled button (`#1E3A8A`), radius 12dp, text white Label Large |
-| `Buttons/Outlined` | `8:785` | 432 x 48dp | Outlined button, 1.5dp stroke (`#CBD5E1`), radius 12dp, text primary |
-| `Chips/DayTab-Senin-Active` | `8:788` | 86 x 32dp | Active day tab chip (`#1E3A8A`), radius 18dp, text white |
-| `Chips/DayTab-Selasa-Inactive` | `8:790` | 93 x 34dp | Inactive day tab chip, white fill, 1dp stroke (`#CBD5E1`) |
-| `Chips/DayTab-Rabu-Inactive` | `8:792` | 84 x 34dp | Inactive day tab chip |
-| `Chips/DayTab-Kamis-Inactive` | `8:794` | 88 x 34dp | Inactive day tab chip |
-| `Badges/Weather-Level0-Safe` | `8:800` | 192 x 27dp | Emerald pill (`#ECFDF5`), border `#A7F3D0`, text `#065F46` |
-| `Badges/Weather-Level1-Caution` | `8:802` | 207 x 27dp | Amber pill (`#FFFBEB`), border `#FDE68A`, text `#92400E` |
-| `Badges/Weather-Level2-Warning` | `8:804` | 241 x 27dp | Rose pill (`#FEF2F2`), border `#FECACA`, text `#991B1B` |
-| `Badges/Mode-Online` | `8:807` | 95 x 27dp | Indigo pill (`#EFF6FF`), border `#BFDBFE`, text `#1E40AF` |
-| `Badges/Mode-Offline` | `8:809` | 90 x 27dp | Slate pill (`#F1F5F9`), border `#E2E8F0`, text `#475569` |
-| `Banners/Alert-Level2` | `8:815` | 432 x 76dp | Warning banner (`#FEF2F2`), border `#FECACA`, text `#991B1B` |
-| `Banners/Alert-Level1` | `8:818` | 432 x 76dp | Caution banner (`#FFFBEB`), border `#FDE68A`, text `#92400E` |
-| `Banners/Alert-Level0` | `8:821` | 432 x 76dp | Safe banner (`#ECFDF5`), border `#A7F3D0`, text `#065F46` |
-| `Banners/Permission-ExactAlarm` | `8:824` | 432 x 60dp | System permission alert banner with integrated "Aktifkan" button |
-| `Navigation/Bottom-Bar` | `8:833` | 432 x 72dp | M3 Bottom navigation bar with 3 tabs and clean vector icons |
-| `Cards/Course-Item` | `8:858` | 432 x 136dp | Course card template with time badge, switch toggle, and weather pill |
+### Component Registry (Indonesian Localization)
+| Component Name | Node Name (Figma) | Role / Usage |
+|---|---|---|
+| `Buttons/Primary` | `Tombol/Utama (Primary)` | Filled button (`#1E3A8A`), radius 12dp, text white Label Large |
+| `Buttons/Outlined` | `Tombol/Garis-Luar (Outlined)` | Outlined button, 1.5dp stroke (`#CBD5E1`), radius 8dp, text primary |
+| `Buttons/FAB` | `Tombol/Aksi-Mengambang (FAB)` | Floating action button (56x56dp), radius 16dp, `#1E3A8A` |
+| `Chips/DayTab-Active` | `Chip/Hari-Aktif` | Active day tab chip (`#1E3A8A`), radius 18dp, text white |
+| `Chips/DayTab-Inactive` | `Chip/Hari-Inaktif` | Inactive day tab chip, white fill, 1dp stroke (`#CBD5E1`) |
+| `Badges/Weather-Safe` | `Lencana/Cuaca-Kondusif (Level 0)` | Emerald pill (`#ECFDF5`), border `#A7F3D0`, text `#065F46` |
+| `Badges/Weather-Caution` | `Lencana/Cuaca-Waspada (Level 1)` | Amber pill (`#FFFBEB`), border `#FDE68A`, text `#92400E` |
+| `Badges/Weather-Warning` | `Lencana/Cuaca-Peringatan (Level 2)` | Rose pill (`#FEF2F2`), border `#FECACA`, text `#991B1B` |
+| `Badges/Mode-Online` | `Lencana/Kelas-Daring` | Indigo pill (`#EFF6FF`), border `#BFDBFE`, text `#1E40AF` |
+| `Banners/Alert-Warning` | `Spanduk/Peringatan-Cuaca-Ekstrem` | Warning banner (`#FEF2F2`), border `#FECACA`, text `#991B1B` |
+| `Banners/Alert-Caution` | `Spanduk/Waspada-Cuaca` | Caution banner (`#FFFBEB`), border `#FDE68A`, text `#92400E` |
+| `Banners/Alert-Safe` | `Spanduk/Cuaca-Kondusif` | Safe banner (`#ECFDF5`), border `#A7F3D0`, text `#065F46` |
+| `Banners/Permission-ExactAlarm` | `Spanduk/Izin-Alarm-Presisi` | Permission warning banner with integrated "Aktifkan" button |
+| `Navigation/Bottom-Bar` | `Bilah Navigasi Bawah (3 Menu)` | M3 Bottom navigation bar with 3 tabs and clean vector icons |
+| `Cards/Course-Item` | `Kartu Kuliah (Today & Weekly)` | Course card template with time badge, switch toggle / weather pill |
 
 ---
 
@@ -123,13 +121,19 @@ All components are authored in Figma under the Master Frame:
 1. **Screen Frame Specs**:
    - Modern Android baseline: **393 x 852 dp**.
    - Margin: **16dp** left and right padding for main content containers.
-   - Screen coordinates:
-     * Design System Library: `x: 0, y: 0`
-     * Screen 1 (Onboarding / Campus Setup): `x: 500, y: 0`
-     * Screen 2 (Today Schedule): `x: 1000, y: 0`
-     * Screen 3 (Weekly Schedule): `x: 1500, y: 0`
-     * Screen 4 (Course Form): `x: 2000, y: 0`
-     * Screen 5 (Modals & Bottom Sheets): `x: 2500, y: 0`
+   - Synchronized Master Frames (Bahasa Indonesia):
+     * Sistem Desain: `Sistem Desain & Pustaka Komponen` (`29:1841`, `x: 0, y: 0`)
+     * Layar 0: `Layar 0 - Layar Sambutan & Selamat Datang` (`29:2`, `x: 500, y: 900`)
+     * Layar 1: `Layar 1 - Setup Lokasi Kampus` (`29:976`, `x: 500, y: 0`)
+     * Layar 2: `Layar 2 - Jadwal Kuliah Hari Ini` (`29:1032`, `x: 1000, y: 0`)
+     * Layar 2 Empty: `Layar 2 - Hari Bebas Kuliah (Empty State)` (`29:1166`, `x: 1000, y: 900`)
+     * Layar 3: `Layar 3 - Jadwal Kuliah Mingguan` (`29:1229`, `x: 1500, y: 0`)
+     * Layar 3 Empty: `Layar 3 - Hari Tanpa Kuliah (Rabu)` (`29:1349`, `x: 1500, y: 900`)
+     * Layar 4: `Layar 4 - Formulir Mata Kuliah (Tambah & Edit)` (`29:1417`, `x: 2000, y: 0`)
+     * Layar 5A: `Layar 5A - Dialog Peringatan Bentrok Jadwal` (`29:1543`, `x: 2500, y: 0`)
+     * Layar 5B: `Layar 5B - Lembar Detail Cuaca Perkuliahan` (`29:1565`, `x: 2950, y: 0`)
+     * Layar 6: `Layar 6 - Pengaturan Aplikasi` (`29:1629`, `x: 3450, y: 0`)
+     * Alur Pengguna: `Alur Pengguna & Arsitektur Navigasi Layar` (`29:1771`, `x: 500, y: -480`)
 
 2. **Touch Targets**:
    - Every clickable action, button, toggle, and tab MUST guarantee a minimum touch target area of **48 x 48 dp**.

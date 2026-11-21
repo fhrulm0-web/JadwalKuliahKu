@@ -93,6 +93,11 @@ class CourseFormViewModel(
         _uiState.update { it.copy(endTimeMinutes = minutes, validationError = null) }
     }
 
+    fun applyDurationPreset(durationMinutes: Int) {
+        val newEndTime = (_uiState.value.startTimeMinutes + durationMinutes).coerceAtMost(1439)
+        _uiState.update { it.copy(endTimeMinutes = newEndTime, validationError = null) }
+    }
+
     fun onReminderOffsetChanged(offset: Int) {
         _uiState.update { it.copy(reminderOffsetMinutes = offset) }
     }
