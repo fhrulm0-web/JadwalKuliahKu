@@ -23,8 +23,7 @@ import java.time.LocalDate
 data class WeeklyUiState(
     val selectedDayOfWeek: Int = 1, // 1 = Monday ... 7 = Sunday
     val courses: List<Course> = emptyList(),
-    val coursesCountByDay: Map<Int, Int> = emptyMap(),
-    val isLoading: Boolean = false
+    val coursesCountByDay: Map<Int, Int> = emptyMap()
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -56,11 +55,11 @@ class WeeklyViewModel(
     private fun observeCoursesForSelectedDay() {
         viewModelScope.launch(dispatchers.default) {
             _selectedDay.flatMapLatest { day ->
-                _uiState.update { it.copy(selectedDayOfWeek = day, isLoading = true) }
+                _uiState.update { it.copy(selectedDayOfWeek = day) }
                 courseRepository.getCoursesByDayFlow(day)
             }.collect { dayCourses ->
                 val sorted = dayCourses.sortedBy { it.startTimeMinutes }
-                _uiState.update { it.copy(courses = sorted, isLoading = false) }
+                _uiState.update { it.copy(courses = sorted) }
             }
         }
     }
@@ -79,15 +78,8 @@ class WeeklyViewModel(
             if (isActive) {
                 courseAlarmScheduler.scheduleCourseAlarm(updatedCourse)
             } else {
-                courseAlarmScheduler.cancelAlarm(updatedCourse.id)
+                courseAlarmScheduler.cancelCourseAlarm(updatedCourse.id)
             }
-        }
-    }
-
-    fun deleteCourse(courseId: Int) {
-        viewModelScope.launch(dispatchers.io) {
-            courseAlarmScheduler.cancelAlarm(courseId)
-            courseRepository.deleteCourseById(courseId)
         }
     }
 

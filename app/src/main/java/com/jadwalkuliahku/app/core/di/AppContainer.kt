@@ -27,10 +27,8 @@ private val Context.campusDataStore: DataStore<Preferences> by preferencesDataSt
 interface AppContainer {
     val dispatchers: AppDispatchers
     val campusPreferencesRepository: CampusPreferencesRepository
-    val database: AppDatabase
     val courseRepository: CourseRepository
     val validateScheduleConflictUseCase: ValidateScheduleConflictUseCase
-    val weatherCacheDao: WeatherCacheDao
     val weatherRepository: WeatherRepository
     val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase
     val syncScheduler: SyncScheduler
@@ -50,7 +48,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         )
     }
 
-    override val database: AppDatabase by lazy {
+    private val database: AppDatabase by lazy {
         AppDatabase.getDatabase(context)
     }
 
@@ -69,7 +67,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         NetworkClient.createOpenMeteoApi()
     }
 
-    override val weatherCacheDao: WeatherCacheDao by lazy {
+    private val weatherCacheDao: WeatherCacheDao by lazy {
         database.weatherCacheDao()
     }
 

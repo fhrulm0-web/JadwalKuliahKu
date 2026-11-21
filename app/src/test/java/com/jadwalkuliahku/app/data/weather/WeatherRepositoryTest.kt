@@ -193,6 +193,14 @@ class WeatherRepositoryTest {
     }
 
     @Test
+    fun hasForecasts_delegatesToDao() = runTest(testDispatcher) {
+        coEvery { weatherCacheDao.hasForecasts() } returns true
+        val result = repository.hasForecasts()
+        assertTrue(result)
+        coVerify(exactly = 1) { weatherCacheDao.hasForecasts() }
+    }
+
+    @Test
     fun getCurrentWeatherFlow_delegatesToDao() = runTest(testDispatcher) {
         val expectedEntity = CurrentWeatherEntity(
             id = 1,
@@ -245,8 +253,8 @@ class WeatherRepositoryTest {
     }
 
     @Test
-    fun bidirectionalMapping_preservesAllHourlyForecastFields() {
-        val domain = HourlyForecast(
+    fun entityToDomain_preservesAllHourlyForecastFields() {
+        val entity = WeatherCacheEntity(
             timestampIso = "2026-11-20T12:00",
             temperatureC = 28.5,
             precipitationProb = 60,
@@ -256,16 +264,13 @@ class WeatherRepositoryTest {
             fetchedAtEpochMillis = 123456789L
         )
 
-        val entity = domain.toEntity()
-        assertEquals(domain.timestampIso, entity.timestampIso)
-        assertEquals(domain.temperatureC, entity.temperatureC, 0.01)
-        assertEquals(domain.precipitationProb, entity.precipitationProb)
-        assertEquals(domain.precipitationMm, entity.precipitationMm, 0.01)
-        assertEquals(domain.windSpeedKmh, entity.windSpeedKmh, 0.01)
-        assertEquals(domain.weatherCode, entity.weatherCode)
-        assertEquals(domain.fetchedAtEpochMillis, entity.fetchedAtEpochMillis)
-
-        val mappedBack = entity.toDomain()
-        assertEquals(domain, mappedBack)
+        val domain = entity.toDomain()
+        assertEquals(entity.timestampIso, domain.timestampIso)
+        assertEquals(entity.temperatureC, domain.temperatureC, 0.01)
+        assertEquals(entity.precipitationProb, domain.precipitationProb)
+        assertEquals(entity.precipitationMm, domain.precipitationMm, 0.01)
+        assertEquals(entity.windSpeedKmh, domain.windSpeedKmh, 0.01)
+        assertEquals(entity.weatherCode, domain.weatherCode)
+        assertEquals(entity.fetchedAtEpochMillis, domain.fetchedAtEpochMillis)
     }
 }

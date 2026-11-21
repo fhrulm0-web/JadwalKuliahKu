@@ -126,7 +126,7 @@ class WeeklyViewModelTest {
         advanceUntilIdle()
 
         coVerify { courseRepository.updateCourse(match { it.id == 10 && !it.isActive }) }
-        coVerify { courseAlarmScheduler.cancelAlarm(10) }
+        coVerify { courseAlarmScheduler.cancelCourseAlarm(10) }
 
         // Enable active
         viewModel.toggleCourseActive(course, true)

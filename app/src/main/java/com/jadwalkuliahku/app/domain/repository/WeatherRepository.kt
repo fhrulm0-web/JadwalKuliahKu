@@ -1,7 +1,7 @@
 package com.jadwalkuliahku.app.domain.repository
 
-import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
 import com.jadwalkuliahku.app.domain.model.CampusLocation
+import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import kotlinx.coroutines.flow.Flow
 
@@ -11,8 +11,8 @@ interface WeatherRepository {
     suspend fun getForecastForWindow(startIso: String, endIso: String): List<HourlyForecast>
     fun getAllForecastsFlow(): Flow<List<HourlyForecast>>
     suspend fun getAllForecasts(): List<HourlyForecast>
-    fun getCurrentWeatherFlow(): Flow<CurrentWeatherEntity?>
-    suspend fun getCurrentWeather(): CurrentWeatherEntity?
-    suspend fun getLastFetchedTime(): Long?
+    suspend fun hasForecasts(): Boolean
+    fun getCurrentWeatherFlow(): Flow<CurrentWeather?>
+    suspend fun getCurrentWeather(): CurrentWeather?
     suspend fun clearCache()
 }

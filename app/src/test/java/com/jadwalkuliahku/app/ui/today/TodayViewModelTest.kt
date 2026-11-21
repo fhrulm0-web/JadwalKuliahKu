@@ -1,17 +1,16 @@
 package com.jadwalkuliahku.app.ui.today
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
-import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
-import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
-import com.jadwalkuliahku.app.service.worker.SyncScheduler
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -48,7 +47,6 @@ class TodayViewModelTest {
     private val weatherRepository: WeatherRepository = mockk(relaxed = true)
     private val campusPreferencesRepository: CampusPreferencesRepository = mockk(relaxed = true)
     private val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase = mockk()
-    private val syncScheduler: SyncScheduler = mockk(relaxed = true)
 
     // Fixed Monday 2026-11-23 08:00
     private val fixedZonedDateTime = ZonedDateTime.of(2026, 11, 23, 8, 0, 0, 0, ZoneId.of("Asia/Jakarta"))
@@ -69,6 +67,7 @@ class TodayViewModelTest {
             )
         )
         every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
+        coEvery { weatherRepository.hasForecasts() } returns true
     }
 
     @After
@@ -122,7 +121,6 @@ class TodayViewModelTest {
             weatherRepository = weatherRepository,
             campusPreferencesRepository = campusPreferencesRepository,
             evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
-            syncScheduler = syncScheduler,
             dispatchers = appDispatchers,
             clock = { fixedZonedDateTime }
         )
@@ -158,7 +156,6 @@ class TodayViewModelTest {
             weatherRepository = weatherRepository,
             campusPreferencesRepository = campusPreferencesRepository,
             evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
-            syncScheduler = syncScheduler,
             dispatchers = appDispatchers,
             clock = { fixedZonedDateTime }
         )
@@ -236,8 +233,7 @@ class TodayViewModelTest {
             endTimeMinutes = 1080 // 18:00
         )
 
-        val currentRealTimeWeather = CurrentWeatherEntity(
-            id = 1,
+        val currentRealTimeWeather = CurrentWeather(
             timestampIso = "2026-11-23T08:00",
             temperatureC = 27.0,
             relativeHumidity = 70,
@@ -283,7 +279,6 @@ class TodayViewModelTest {
             weatherRepository = weatherRepository,
             campusPreferencesRepository = campusPreferencesRepository,
             evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
-            syncScheduler = syncScheduler,
             dispatchers = appDispatchers,
             clock = { fixedZonedDateTime }
         )

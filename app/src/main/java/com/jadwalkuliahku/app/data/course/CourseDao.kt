@@ -1,7 +1,6 @@
 package com.jadwalkuliahku.app.data.course
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
@@ -14,9 +13,6 @@ interface CourseDao {
 
     @Update
     suspend fun updateCourse(course: CourseEntity)
-
-    @Delete
-    suspend fun deleteCourse(course: CourseEntity)
 
     @Query("DELETE FROM courses WHERE id = :id")
     suspend fun deleteCourseById(id: Int): Int

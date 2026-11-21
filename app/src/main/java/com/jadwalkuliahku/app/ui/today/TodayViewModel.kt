@@ -8,14 +8,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.jadwalkuliahku.app.JadwalKuliahApp
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
-import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
-import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
-import com.jadwalkuliahku.app.service.worker.SyncScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,14 +34,12 @@ data class CourseWithWeather(
 data class TodayUiState(
     val campusName: String = "",
     val currentDateText: String = "",
-    val dayOfWeek: Int = 1,
     val travelBufferMinutes: Int = 30,
     val courses: List<CourseWithWeather> = emptyList(),
     val overallAlert: WeatherAlert? = null,
     val isRefreshing: Boolean = false,
     val refreshFeedbackMessage: String? = null,
-    val lastSyncText: String = "",
-    val isLoading: Boolean = false
+    val lastSyncText: String = ""
 )
 
 class TodayViewModel(
@@ -51,7 +47,6 @@ class TodayViewModel(
     private val weatherRepository: WeatherRepository,
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase,
-    private val syncScheduler: SyncScheduler? = null,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers(),
     private val clock: () -> ZonedDateTime = { ZonedDateTime.now() }
 ) : ViewModel() {
@@ -68,8 +63,7 @@ class TodayViewModel(
         viewModelScope.launch(dispatchers.io) {
             val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
             if (prefs.isConfigured) {
-                val cached = weatherRepository.getAllForecasts()
-                if (cached.isEmpty()) {
+                if (!weatherRepository.hasForecasts()) {
                     val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
                     if (result.isSuccess) {
                         campusPreferencesRepository.updateLastManualRefresh(System.currentTimeMillis())
@@ -81,26 +75,28 @@ class TodayViewModel(
 
     private fun observeTodayData() {
         viewModelScope.launch(dispatchers.default) {
-            val now = clock()
-            val dayOfWeek = now.dayOfWeek.value
-            val dateText = formatDateIndonesian(now.toLocalDate())
+            val initialNow = clock()
+            val initialDateText = formatDateIndonesian(initialNow.toLocalDate())
 
             _uiState.update {
                 it.copy(
-                    currentDateText = dateText,
-                    dayOfWeek = dayOfWeek,
-                    isLoading = true
+                    currentDateText = initialDateText
                 )
             }
 
             combine(
                 campusPreferencesRepository.campusPreferencesFlow,
-                courseRepository.getCoursesByDayFlow(dayOfWeek),
+                courseRepository.getCoursesByDayFlow(initialNow.dayOfWeek.value),
                 weatherRepository.getAllForecastsFlow(),
                 weatherRepository.getCurrentWeatherFlow()
             ) { prefs, courses, forecasts, currentWeather ->
+                val now = clock()
+                val dayOfWeek = now.dayOfWeek.value
+                val currentDate = now.toLocalDate()
+                val todayIso = currentDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+                val dateText = formatDateIndonesian(currentDate)
+
                 val sortedCourses = courses.sortedBy { it.startTimeMinutes }
-                val todayIso = now.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE)
 
                 val coursesWithWeather = sortedCourses.map { course ->
                     val buffer = prefs.travelBufferMinutes
@@ -153,12 +149,10 @@ class TodayViewModel(
                 TodayUiState(
                     campusName = prefs.campusName,
                     currentDateText = dateText,
-                    dayOfWeek = dayOfWeek,
                     travelBufferMinutes = prefs.travelBufferMinutes,
                     courses = coursesWithWeather,
                     overallAlert = overallAlert,
-                    lastSyncText = lastSyncText,
-                    isLoading = false
+                    lastSyncText = lastSyncText
                 )
             }.collect { newState ->
                 _uiState.update { current ->
@@ -264,7 +258,6 @@ class TodayViewModel(
                     weatherRepository = container.weatherRepository,
                     campusPreferencesRepository = container.campusPreferencesRepository,
                     evaluateWeatherAlertUseCase = container.evaluateWeatherAlertUseCase,
-                    syncScheduler = container.syncScheduler,
                     dispatchers = container.dispatchers
                 )
             }

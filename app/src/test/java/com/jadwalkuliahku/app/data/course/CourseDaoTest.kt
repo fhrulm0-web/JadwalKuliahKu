@@ -1,5 +1,6 @@
 package com.jadwalkuliahku.app.data.course
 
+import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -16,7 +17,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import android.app.Application
 import java.io.IOException
 
 @RunWith(AndroidJUnit4::class)
@@ -96,26 +96,6 @@ class CourseDaoTest {
         assertEquals("Algoritma dan Pemrograman Lanjut", retrieved?.courseName)
         assertEquals("Ruang 201", retrieved?.room)
         assertEquals(false, retrieved?.isActive)
-    }
-
-    @Test
-    fun deleteCourseRemovesEntry() = runTest {
-        val course = CourseEntity(
-            courseName = "Kalkulus",
-            room = "Ruang 301",
-            dayOfWeek = 3,
-            startTimeMinutes = 600,
-            endTimeMinutes = 720,
-            isOfflineClass = false,
-            isActive = true
-        )
-        val id = courseDao.insertCourse(course).toInt()
-        val fetched = courseDao.getCourseById(id)
-        assertNotNull(fetched)
-
-        courseDao.deleteCourse(fetched!!)
-        val afterDelete = courseDao.getCourseById(id)
-        assertNull(afterDelete)
     }
 
     @Test

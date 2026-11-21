@@ -38,7 +38,9 @@ class WeatherCacheDaoTest {
     }
 
     @Test
-    fun upsertAllAndGetByTimestamp() = runTest {
+    fun upsertAllAndHasForecasts() = runTest {
+        assertEquals(false, weatherCacheDao.hasForecasts())
+
         val entries = listOf(
             WeatherCacheEntity(
                 timestampIso = "2026-11-20T08:00",
@@ -61,17 +63,14 @@ class WeatherCacheDaoTest {
         )
 
         weatherCacheDao.upsertAll(entries)
+        assertEquals(true, weatherCacheDao.hasForecasts())
 
-        val fetched = weatherCacheDao.getByTimestamp("2026-11-20T08:00")
-        assertNotNull(fetched)
-        assertEquals(24.5, fetched?.temperatureC ?: 0.0, 0.01)
-        assertEquals(20, fetched?.precipitationProb)
-        assertEquals(1, fetched?.weatherCode)
-
-        val fetchedSecond = weatherCacheDao.getByTimestamp("2026-11-20T09:00")
-        assertNotNull(fetchedSecond)
-        assertEquals(26.0, fetchedSecond?.temperatureC ?: 0.0, 0.01)
-        assertEquals(50, fetchedSecond?.precipitationProb)
+        val all = weatherCacheDao.getAllForecasts()
+        assertEquals(2, all.size)
+        assertEquals("2026-11-20T08:00", all[0].timestampIso)
+        assertEquals(24.5, all[0].temperatureC, 0.01)
+        assertEquals(20, all[0].precipitationProb)
+        assertEquals(1, all[0].weatherCode)
     }
 
     @Test
@@ -105,11 +104,12 @@ class WeatherCacheDaoTest {
         )
         weatherCacheDao.upsertAll(updated)
 
-        val fetched = weatherCacheDao.getByTimestamp("2026-11-20T08:00")
-        assertNotNull(fetched)
-        assertEquals(24.0, fetched?.temperatureC ?: 0.0, 0.01)
-        assertEquals(75, fetched?.precipitationProb)
-        assertEquals(2000L, fetched?.fetchedAtEpochMillis)
+        val all = weatherCacheDao.getAllForecasts()
+        assertEquals(1, all.size)
+        val fetched = all[0]
+        assertEquals(24.0, fetched.temperatureC, 0.01)
+        assertEquals(75, fetched.precipitationProb)
+        assertEquals(2000L, fetched.fetchedAtEpochMillis)
     }
 
     @Test

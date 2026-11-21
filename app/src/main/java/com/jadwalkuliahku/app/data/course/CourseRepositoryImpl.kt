@@ -48,11 +48,6 @@ class CourseRepositoryImpl(
             courseDao.updateCourse(course.toEntity())
         }
 
-    override suspend fun deleteCourse(course: Course) =
-        withContext(dispatchers.io) {
-            courseDao.deleteCourse(course.toEntity())
-        }
-
     override suspend fun deleteCourseById(id: Int) =
         withContext(dispatchers.io) {
             courseDao.deleteCourseById(id)

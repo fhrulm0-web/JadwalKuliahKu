@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.jadwalkuliahku.app.JadwalKuliahApp
 import com.jadwalkuliahku.app.core.common.AppDispatchers
-import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
@@ -13,7 +13,6 @@ import com.jadwalkuliahku.app.service.notification.NotificationHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.Locale
 
@@ -39,12 +38,12 @@ class CourseReminderReceiver(
         intent: Intent,
         onComplete: (() -> Unit)? = null
     ) {
-        if (intent.action != ACTION_COURSE_REMINDER && intent.action != CourseAlarmScheduler.ACTION_COURSE_REMINDER) {
+        if (intent.action != CourseAlarmScheduler.ACTION_COURSE_REMINDER) {
             onComplete?.invoke()
             return
         }
 
-        val courseId = intent.getIntExtra(EXTRA_COURSE_ID, -1)
+        val courseId = intent.getIntExtra(CourseAlarmScheduler.EXTRA_COURSE_ID, -1)
         if (courseId == -1) {
             onComplete?.invoke()
             return
@@ -110,10 +109,5 @@ class CourseReminderReceiver(
                 onComplete?.invoke()
             }
         }
-    }
-
-    companion object {
-        const val ACTION_COURSE_REMINDER = "com.jadwalkuliahku.app.ACTION_COURSE_REMINDER"
-        const val EXTRA_COURSE_ID = "extra_course_id"
     }
 }

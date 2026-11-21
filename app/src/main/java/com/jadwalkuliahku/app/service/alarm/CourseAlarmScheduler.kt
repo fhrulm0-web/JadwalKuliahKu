@@ -70,18 +70,6 @@ class CourseAlarmScheduler(
         pendingIntent.cancel()
     }
 
-    /**
-     * Backward-compatible alias for [cancelCourseAlarm].
-     * Prefer using [cancelCourseAlarm] directly for consistent naming.
-     */
-    @Deprecated(
-        message = "Use cancelCourseAlarm instead for consistent naming across alarm APIs.",
-        replaceWith = ReplaceWith("cancelCourseAlarm(courseId)")
-    )
-    fun cancelAlarm(courseId: Int) {
-        cancelCourseAlarm(courseId)
-    }
-
     fun calculateNextTriggerMillis(
         dayOfWeek: Int,
         startTimeMinutes: Int,
@@ -111,14 +99,7 @@ class CourseAlarmScheduler(
             }
         }
 
-        val firstCandidateDate = nowDate.plusDays(
-            ((dayOfWeek - nowDate.dayOfWeek.value + 7) % 7).toLong()
-        )
-        val fallbackTime = firstCandidateDate.atTime(
-            startTimeMinutes / 60,
-            startTimeMinutes % 60
-        ).atZone(now.zone).minusMinutes(reminderOffsetMinutes.toLong())
-        return fallbackTime.plusWeeks(1).toInstant().toEpochMilli()
+        error("Unreachable trigger calculation for dayOfWeek: $dayOfWeek")
     }
 
     private fun createPendingIntent(courseId: Int): PendingIntent {

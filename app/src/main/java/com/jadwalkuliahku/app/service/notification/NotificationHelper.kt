@@ -93,10 +93,6 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-    fun cancelNotification(notificationId: Int) {
-        notificationManager.cancel(notificationId)
-    }
-
     companion object {
         const val CHANNEL_ID = "course_reminders"
         const val CHANNEL_NAME = "Jadwal Kuliah Reminders"

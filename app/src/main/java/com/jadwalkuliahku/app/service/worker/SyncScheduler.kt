@@ -9,7 +9,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 

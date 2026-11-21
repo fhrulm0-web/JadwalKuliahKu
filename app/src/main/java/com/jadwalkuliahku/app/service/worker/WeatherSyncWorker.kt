@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.jadwalkuliahku.app.JadwalKuliahApp
-import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepository
+import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import kotlinx.coroutines.flow.first
 

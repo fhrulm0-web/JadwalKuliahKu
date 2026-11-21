@@ -4,6 +4,7 @@ import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
 import com.jadwalkuliahku.app.domain.model.CampusLocation
+import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import kotlinx.coroutines.flow.Flow
@@ -104,17 +105,19 @@ class WeatherRepositoryImpl(
             weatherCacheDao.getAllForecasts().map { it.toDomain() }
         }
 
-    override fun getCurrentWeatherFlow(): Flow<CurrentWeatherEntity?> =
-        weatherCacheDao.getCurrentWeatherFlow()
-
-    override suspend fun getCurrentWeather(): CurrentWeatherEntity? =
+    override suspend fun hasForecasts(): Boolean =
         withContext(dispatchers.io) {
-            weatherCacheDao.getCurrentWeather()
+            weatherCacheDao.hasForecasts()
         }
 
-    override suspend fun getLastFetchedTime(): Long? =
+    override fun getCurrentWeatherFlow(): Flow<CurrentWeather?> =
+        weatherCacheDao.getCurrentWeatherFlow()
+            .map { it?.toDomain() }
+            .flowOn(dispatchers.io)
+
+    override suspend fun getCurrentWeather(): CurrentWeather? =
         withContext(dispatchers.io) {
-            weatherCacheDao.getLatestFetchedAt()
+            weatherCacheDao.getCurrentWeather()?.toDomain()
         }
 
     override suspend fun clearCache() =
@@ -133,16 +136,6 @@ class WeatherRepositoryImpl(
 }
 
 fun WeatherCacheEntity.toDomain(): HourlyForecast = HourlyForecast(
-    timestampIso = timestampIso,
-    temperatureC = temperatureC,
-    precipitationProb = precipitationProb,
-    precipitationMm = precipitationMm,
-    windSpeedKmh = windSpeedKmh,
-    weatherCode = weatherCode,
-    fetchedAtEpochMillis = fetchedAtEpochMillis
-)
-
-fun HourlyForecast.toEntity(): WeatherCacheEntity = WeatherCacheEntity(
     timestampIso = timestampIso,
     temperatureC = temperatureC,
     precipitationProb = precipitationProb,

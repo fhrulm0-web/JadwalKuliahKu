@@ -10,8 +10,8 @@ interface WeatherCacheDao {
     @Upsert
     suspend fun upsertAll(entities: List<WeatherCacheEntity>)
 
-    @Query("SELECT * FROM weather_cache WHERE timestampIso = :timestamp")
-    suspend fun getByTimestamp(timestamp: String): WeatherCacheEntity?
+    @Query("SELECT EXISTS(SELECT 1 FROM weather_cache)")
+    suspend fun hasForecasts(): Boolean
 
     @Query("SELECT * FROM weather_cache WHERE timestampIso >= :startIso AND timestampIso <= :endIso ORDER BY timestampIso ASC")
     suspend fun getForecastBetween(startIso: String, endIso: String): List<WeatherCacheEntity>
@@ -21,9 +21,6 @@ interface WeatherCacheDao {
 
     @Query("SELECT * FROM weather_cache ORDER BY timestampIso ASC")
     suspend fun getAllForecasts(): List<WeatherCacheEntity>
-
-    @Query("SELECT MAX(fetchedAtEpochMillis) FROM weather_cache")
-    suspend fun getLatestFetchedAt(): Long?
 
     @Query("DELETE FROM weather_cache WHERE timestampIso < :beforeIso")
     suspend fun deleteBefore(beforeIso: String)

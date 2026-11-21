@@ -33,8 +33,7 @@ data class CourseFormUiState(
     val conflictingCourses: List<Course> = emptyList(),
     val showConflictDialog: Boolean = false,
     val isSaved: Boolean = false,
-    val isDeleted: Boolean = false,
-    val isLoading: Boolean = false
+    val isDeleted: Boolean = false
 )
 
 class CourseFormViewModel(
@@ -50,7 +49,6 @@ class CourseFormViewModel(
     fun loadCourse(courseId: Int) {
         if (courseId <= 0) return
         viewModelScope.launch(dispatchers.io) {
-            _uiState.update { it.copy(isLoading = true) }
             val course = courseRepository.getCourseById(courseId)
             if (course != null) {
                 _uiState.update {
@@ -63,12 +61,9 @@ class CourseFormViewModel(
                         endTimeMinutes = course.endTimeMinutes,
                         reminderOffsetMinutes = course.reminderOffsetMinutes,
                         isOfflineClass = course.isOfflineClass,
-                        isActive = course.isActive,
-                        isLoading = false
+                        isActive = course.isActive
                     )
                 }
-            } else {
-                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
@@ -104,10 +99,6 @@ class CourseFormViewModel(
 
     fun onClassTypeChanged(isOffline: Boolean) {
         _uiState.update { it.copy(isOfflineClass = isOffline) }
-    }
-
-    fun onIsOfflineClassChanged(isOffline: Boolean) {
-        onClassTypeChanged(isOffline)
     }
 
     fun onActiveChanged(isActive: Boolean) {
@@ -169,7 +160,7 @@ class CourseFormViewModel(
         val courseId = _uiState.value.courseId
         if (courseId > 0) {
             viewModelScope.launch(dispatchers.io) {
-                courseAlarmScheduler.cancelAlarm(courseId)
+                courseAlarmScheduler.cancelCourseAlarm(courseId)
                 courseRepository.deleteCourseById(courseId)
                 _uiState.update { it.copy(isDeleted = true) }
             }
@@ -202,7 +193,7 @@ class CourseFormViewModel(
             if (savedCourse.isActive) {
                 courseAlarmScheduler.scheduleCourseAlarm(savedCourse)
             } else {
-                courseAlarmScheduler.cancelAlarm(savedCourse.id)
+                courseAlarmScheduler.cancelCourseAlarm(savedCourse.id)
             }
 
             _uiState.update { it.copy(isSaved = true) }

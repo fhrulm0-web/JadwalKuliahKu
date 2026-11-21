@@ -1,6 +1,6 @@
 package com.jadwalkuliahku.app.domain.usecase
 
-import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
+import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
 import org.junit.Assert.assertEquals
@@ -316,8 +316,7 @@ class EvaluateWeatherAlertUseCaseTest {
     @Test
     fun evaluateCurrentWeather_withStaleCurrentWeather_returnsUnknownFallback() {
         val staleTime = baseEpoch - (13 * 60 * 60 * 1000L)
-        val currentWeather = CurrentWeatherEntity(
-            id = 1,
+        val currentWeather = CurrentWeather(
             timestampIso = "2026-11-20T08:00",
             temperatureC = 25.0,
             relativeHumidity = 80,
@@ -339,8 +338,7 @@ class EvaluateWeatherAlertUseCaseTest {
 
     @Test
     fun evaluateCurrentWeather_level2Thunderstorm_returnsLevel2RealtimeSummary() {
-        val currentWeather = CurrentWeatherEntity(
-            id = 1,
+        val currentWeather = CurrentWeather(
             timestampIso = "2026-11-20T08:00",
             temperatureC = 22.0,
             relativeHumidity = 90,
@@ -363,8 +361,7 @@ class EvaluateWeatherAlertUseCaseTest {
 
     @Test
     fun evaluateCurrentWeather_level1DrizzleOrWind_returnsLevel1RealtimeSummary() {
-        val currentWeather = CurrentWeatherEntity(
-            id = 1,
+        val currentWeather = CurrentWeather(
             timestampIso = "2026-11-20T08:00",
             temperatureC = 24.0,
             relativeHumidity = 85,
@@ -386,8 +383,7 @@ class EvaluateWeatherAlertUseCaseTest {
 
     @Test
     fun evaluateCurrentWeather_level0ClearWeather_returnsLevel0RealtimeSummary() {
-        val currentWeather = CurrentWeatherEntity(
-            id = 1,
+        val currentWeather = CurrentWeather(
             timestampIso = "2026-11-20T08:00",
             temperatureC = 28.0,
             relativeHumidity = 65,
@@ -409,8 +405,7 @@ class EvaluateWeatherAlertUseCaseTest {
 
     @Test
     fun evaluateCurrentWeather_withHourlyForecasts_usesMatchingHourPrecipProbAndAttachesForecasts() {
-        val currentWeather = CurrentWeatherEntity(
-            id = 1,
+        val currentWeather = CurrentWeather(
             timestampIso = "2026-11-20T08:15",
             temperatureC = 26.0,
             relativeHumidity = 70,

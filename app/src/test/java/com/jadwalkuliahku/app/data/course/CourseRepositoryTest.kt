@@ -154,17 +154,6 @@ class CourseRepositoryTest {
     }
 
     @Test
-    fun deleteCourse_mapsDomainToEntityAndDelegatesToDao() = runTest(testDispatcher) {
-        val entitySlot = slot<CourseEntity>()
-        coEvery { courseDao.deleteCourse(capture(entitySlot)) } returns Unit
-
-        repository.deleteCourse(sampleCourse)
-
-        assertEquals(sampleEntity, entitySlot.captured)
-        coVerify(exactly = 1) { courseDao.deleteCourse(any()) }
-    }
-
-    @Test
     fun deleteCourseById_delegatesToDao() = runTest(testDispatcher) {
         coEvery { courseDao.deleteCourseById(1) } returns 1
 

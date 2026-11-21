@@ -43,7 +43,7 @@ class CampusPreferencesRepositoryTest {
             override val default = testDispatcher
             override val main = testDispatcher
         }
-        repository = CampusPreferencesRepository(testDataStore, dispatchers)
+        repository = CampusPreferencesRepositoryImpl(testDataStore, dispatchers)
     }
 
     @Test

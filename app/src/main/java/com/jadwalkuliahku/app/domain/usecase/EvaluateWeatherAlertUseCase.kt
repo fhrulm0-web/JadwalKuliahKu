@@ -1,6 +1,6 @@
 package com.jadwalkuliahku.app.domain.usecase
 
-import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
+import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
@@ -106,13 +106,13 @@ class EvaluateWeatherAlertUseCase {
     }
 
     operator fun invoke(
-        currentWeather: CurrentWeatherEntity?,
+        currentWeather: CurrentWeather?,
         currentTimeMillis: Long = System.currentTimeMillis(),
         hourlyForecasts: List<HourlyForecast> = emptyList()
     ): WeatherAlert = evaluateCurrentWeather(currentWeather, currentTimeMillis, hourlyForecasts)
 
     fun evaluateCurrentWeather(
-        currentWeather: CurrentWeatherEntity?,
+        currentWeather: CurrentWeather?,
         currentTimeMillis: Long = System.currentTimeMillis(),
         hourlyForecasts: List<HourlyForecast> = emptyList()
     ): WeatherAlert {
