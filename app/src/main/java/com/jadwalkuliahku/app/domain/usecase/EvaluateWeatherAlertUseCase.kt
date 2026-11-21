@@ -1,5 +1,6 @@
 package com.jadwalkuliahku.app.domain.usecase
 
+import com.jadwalkuliahku.app.data.weather.CurrentWeatherEntity
 import com.jadwalkuliahku.app.data.weather.WeatherCacheEntity
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
@@ -19,7 +20,8 @@ class EvaluateWeatherAlertUseCase {
                 level = WeatherAlertLevel.UNKNOWN,
                 summaryText = FALLBACK_OFFLINE_TEXT,
                 temperatureC = 0.0,
-                precipitationProb = 0
+                precipitationProb = 0,
+                hourlyForecasts = cachedForecasts
             )
         }
 
@@ -29,7 +31,8 @@ class EvaluateWeatherAlertUseCase {
                 level = WeatherAlertLevel.UNKNOWN,
                 summaryText = FALLBACK_OFFLINE_TEXT,
                 temperatureC = 0.0,
-                precipitationProb = 0
+                precipitationProb = 0,
+                hourlyForecasts = cachedForecasts
             )
         }
 
@@ -80,7 +83,90 @@ class EvaluateWeatherAlertUseCase {
             level = highestLevel,
             summaryText = summaryText,
             temperatureC = worstEntry.temperatureC,
-            precipitationProb = worstEntry.precipitationProb
+            precipitationProb = worstEntry.precipitationProb,
+            hourlyForecasts = cachedForecasts,
+            weatherCode = worstEntry.weatherCode,
+            windSpeedKmh = worstEntry.windSpeedKmh,
+            precipitationMm = worstEntry.precipitationMm
+        )
+    }
+
+    operator fun invoke(
+        currentWeather: CurrentWeatherEntity?,
+        currentTimeMillis: Long = System.currentTimeMillis(),
+        hourlyForecasts: List<WeatherCacheEntity> = emptyList()
+    ): WeatherAlert = evaluateCurrentWeather(currentWeather, currentTimeMillis, hourlyForecasts)
+
+    fun evaluateCurrentWeather(
+        currentWeather: CurrentWeatherEntity?,
+        currentTimeMillis: Long = System.currentTimeMillis(),
+        hourlyForecasts: List<WeatherCacheEntity> = emptyList()
+    ): WeatherAlert {
+        if (currentWeather == null) {
+            return WeatherAlert(
+                level = WeatherAlertLevel.UNKNOWN,
+                summaryText = FALLBACK_OFFLINE_TEXT,
+                temperatureC = 0.0,
+                precipitationProb = 0,
+                hourlyForecasts = hourlyForecasts
+            )
+        }
+
+        if ((currentTimeMillis - currentWeather.fetchedAtEpochMillis) > STALENESS_THRESHOLD_MILLIS) {
+            return WeatherAlert(
+                level = WeatherAlertLevel.UNKNOWN,
+                summaryText = FALLBACK_OFFLINE_TEXT,
+                temperatureC = 0.0,
+                precipitationProb = 0,
+                hourlyForecasts = hourlyForecasts
+            )
+        }
+
+        val matchingHour = hourlyForecasts.find {
+            it.timestampIso.take(13) == currentWeather.timestampIso.take(13)
+        }
+        val precipProb = matchingHour?.precipitationProb ?: when {
+            currentWeather.precipitationMm >= 2.0 -> 80
+            currentWeather.precipitationMm > 0.0 -> 50
+            else -> 0
+        }
+
+        val level = when {
+            currentWeather.weatherCode in level2WeatherCodes || currentWeather.precipitationMm >= 2.0 || precipProb >= 70 -> {
+                WeatherAlertLevel.LEVEL_2
+            }
+            currentWeather.weatherCode in level1WeatherCodes || currentWeather.precipitationMm > 0.0 || currentWeather.windSpeedKmh >= 30.0 || precipProb in 40..69 -> {
+                WeatherAlertLevel.LEVEL_1
+            }
+            else -> {
+                WeatherAlertLevel.LEVEL_0
+            }
+        }
+
+        val summaryText = when (level) {
+            WeatherAlertLevel.LEVEL_2 -> {
+                "[Peringatan] Cuaca saat ini: Hujan lebat/badai (${currentWeather.temperatureC.toInt()}C). Siapkan perlengkapan hujan."
+            }
+            WeatherAlertLevel.LEVEL_1 -> {
+                "[Waspada] Cuaca saat ini: Berpotensi gerimis/berangin (${currentWeather.temperatureC.toInt()}C, angin ${currentWeather.windSpeedKmh.toInt()} km/j). Siapkan payung."
+            }
+            WeatherAlertLevel.LEVEL_0 -> {
+                "[Aman] Cuaca saat ini kondusif (${currentWeather.temperatureC.toInt()}C, angin ${currentWeather.windSpeedKmh.toInt()} km/j). Nyaman untuk beraktivitas."
+            }
+            WeatherAlertLevel.UNKNOWN -> {
+                FALLBACK_OFFLINE_TEXT
+            }
+        }
+
+        return WeatherAlert(
+            level = level,
+            summaryText = summaryText,
+            temperatureC = currentWeather.temperatureC,
+            precipitationProb = precipProb,
+            hourlyForecasts = hourlyForecasts,
+            weatherCode = currentWeather.weatherCode,
+            windSpeedKmh = currentWeather.windSpeedKmh,
+            precipitationMm = currentWeather.precipitationMm
         )
     }
 
