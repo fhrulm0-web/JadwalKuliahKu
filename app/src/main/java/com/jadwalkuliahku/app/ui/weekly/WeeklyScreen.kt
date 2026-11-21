@@ -2,6 +2,8 @@ package com.jadwalkuliahku.app.ui.weekly
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -247,7 +249,16 @@ fun WeeklyScreen(
                         }
                     } else {
                         items(uiState.courses, key = { it.id }) { course ->
-                            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 16.dp)
+                                    .animateItem(
+                                        placementSpec = spring(
+                                            stiffness = Spring.StiffnessMediumLow,
+                                            dampingRatio = Spring.DampingRatioNoBouncy
+                                        )
+                                    )
+                            ) {
                                 CourseItemCard(
                                     course = course,
                                     showActiveToggle = true,

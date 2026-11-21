@@ -1,5 +1,7 @@
 package com.jadwalkuliahku.app.ui.today
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -258,7 +260,13 @@ fun TodayScreen(
                                 selectedWeatherAlert = alert
                                 selectedCourseName = c.courseName
                                 showWeatherSheet = true
-                            }
+                            },
+                            modifier = Modifier.animateItem(
+                                placementSpec = spring(
+                                    stiffness = Spring.StiffnessMediumLow,
+                                    dampingRatio = Spring.DampingRatioNoBouncy
+                                )
+                            )
                         )
                     }
                 }

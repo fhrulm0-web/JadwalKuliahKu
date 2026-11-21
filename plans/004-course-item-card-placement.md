@@ -1,6 +1,6 @@
 # 004 — Add Spatial Placement Animation to Course Cards in LazyColumn
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: db3a229
 - **Severity**: LOW
 - **Category**: Teleporting state
