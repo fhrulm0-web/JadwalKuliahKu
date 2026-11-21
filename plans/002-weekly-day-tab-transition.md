@@ -1,6 +1,6 @@
 # 002 — Add Crossfade Transition on Weekly Day Tab Switch
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: db3a229
 - **Severity**: MEDIUM
 - **Category**: Teleporting state
