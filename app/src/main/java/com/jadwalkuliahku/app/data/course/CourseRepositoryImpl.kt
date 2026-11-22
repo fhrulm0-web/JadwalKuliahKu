@@ -53,6 +53,11 @@ class CourseRepositoryImpl(
             courseDao.deleteCourseById(id)
             Unit
         }
+
+    override suspend fun deleteAllCourses(): Int =
+        withContext(dispatchers.io) {
+            courseDao.deleteAllCourses()
+        }
 }
 
 fun CourseEntity.toDomain(): Course = Course(

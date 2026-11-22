@@ -17,6 +17,9 @@ interface CourseDao {
     @Query("DELETE FROM courses WHERE id = :id")
     suspend fun deleteCourseById(id: Int): Int
 
+    @Query("DELETE FROM courses")
+    suspend fun deleteAllCourses(): Int
+
     @Query("SELECT * FROM courses WHERE id = :id")
     suspend fun getCourseById(id: Int): CourseEntity?
 

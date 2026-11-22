@@ -526,12 +526,12 @@
 ## Task 26: CourseDao and CourseRepository Bulk Deletion Methods
 **Description:** Implement `deleteAllCourses()` in `CourseDao` (`@Query("DELETE FROM courses")`) and expose it through `CourseRepository` / `CourseRepositoryImpl` with comprehensive in-memory Room and MockK unit tests.
 **Acceptance criteria:**
-- [ ] `CourseDao.deleteAllCourses(): Int` deletes all rows and returns the deleted row count.
-- [ ] `CourseRepository.deleteAllCourses(): Int` delegates to DAO on `dispatchers.io`.
-- [ ] Unit tests in `CourseDaoTest` and `CourseRepositoryTest` pass.
+- [x] `CourseDao.deleteAllCourses(): Int` deletes all rows and returns the deleted row count.
+- [x] `CourseRepository.deleteAllCourses(): Int` delegates to DAO on `dispatchers.io`.
+- [x] Unit tests in `CourseDaoTest` and `CourseRepositoryTest` pass.
 **Verification:**
-- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *CourseDaoTest* --tests *CourseRepositoryTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *CourseDaoTest* --tests *CourseRepositoryTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/data/course/CourseDao.kt`

@@ -117,6 +117,34 @@ class CourseDaoTest {
     }
 
     @Test
+    fun deleteAllCoursesRemovesAllEntries() = runTest {
+        val course1 = CourseEntity(
+            courseName = "Fisika Dasar",
+            room = "Lab Fisika",
+            dayOfWeek = 1,
+            startTimeMinutes = 480,
+            endTimeMinutes = 600,
+            isOfflineClass = true
+        )
+        val course2 = CourseEntity(
+            courseName = "Kimia Dasar",
+            room = "Lab Kimia",
+            dayOfWeek = 2,
+            startTimeMinutes = 480,
+            endTimeMinutes = 600,
+            isOfflineClass = true
+        )
+        courseDao.insertCourse(course1)
+        courseDao.insertCourse(course2)
+
+        val deletedCount = courseDao.deleteAllCourses()
+        assertEquals(2, deletedCount)
+
+        val remaining = courseDao.getAllCoursesFlow().first()
+        assertTrue(remaining.isEmpty())
+    }
+
+    @Test
     fun getCoursesByDayFlowFiltersAndSortsCorrectly() = runTest {
         val course1 = CourseEntity(
             courseName = "Basis Data",

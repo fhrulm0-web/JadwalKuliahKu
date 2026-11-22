@@ -12,4 +12,5 @@ interface CourseRepository {
     suspend fun insertCourse(course: Course): Long
     suspend fun updateCourse(course: Course)
     suspend fun deleteCourseById(id: Int)
+    suspend fun deleteAllCourses(): Int
 }

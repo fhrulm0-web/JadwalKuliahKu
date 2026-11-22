@@ -163,6 +163,16 @@ class CourseRepositoryTest {
     }
 
     @Test
+    fun deleteAllCourses_delegatesToDao() = runTest(testDispatcher) {
+        coEvery { courseDao.deleteAllCourses() } returns 5
+
+        val result = repository.deleteAllCourses()
+
+        assertEquals(5, result)
+        coVerify(exactly = 1) { courseDao.deleteAllCourses() }
+    }
+
+    @Test
     fun toDomainAndToEntity_bidirectionalMappingIntegrity() {
         val entity = CourseEntity(
             id = 5,
