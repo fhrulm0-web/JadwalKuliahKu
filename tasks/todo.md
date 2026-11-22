@@ -596,3 +596,113 @@
 - [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
 - [x] Application builds without error (`./gradlew assembleDebug`).
 - [x] Graphify knowledge graph updated (`graphify update .`).
+
+---
+
+# Versatile Campus Location & GPS System Overhaul
+
+## Task 30: Photon Geocoding API, DTOs, and NetworkClient Integration
+**Description:** Define Retrofit interface `PhotonGeocodingApi` and Kotlinx Serialization DTO models (`PhotonResponseDto`, `PhotonFeatureDto`, `PhotonPropertiesDto`, `PhotonGeometryDto`) targeting `https://photon.komoot.io/` for OpenStreetMap-powered POI campus discovery. Wire into `NetworkClient` and `AppContainer`.
+**Acceptance criteria:**
+- [ ] DTOs properly parse GeoJSON responses containing Point coordinates and properties (name, street, district, city, state, country).
+- [ ] `PhotonGeocodingApi` defined with `@GET("api/")` supporting `q`, `limit`, and `lang`.
+- [ ] `NetworkClient` creates `PhotonGeocodingApi` instance.
+- [ ] `PhotonDtoSerializationTest` passes with sample Indonesian university GeoJSON payloads.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*PhotonDtoSerializationTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/core/network/PhotonGeocodingApi.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/network/NetworkClient.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/di/AppContainer.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/data/weather/PhotonDtoSerializationTest.kt`
+**Estimated scope:** Small (4 files)
+
+## Task 31: Smart Coordinate, Google Maps Link Parser, and Photon Integration in LocationSearchHelper
+**Description:** Overhaul `LocationSearchHelper` to integrate `PhotonGeocodingApi` as primary POI provider, add support for parsing Google Maps share URLs and raw coordinates, and remove all 8 hard-coded preset campuses.
+**Acceptance criteria:**
+- [ ] Google Maps URLs (`https://maps.app.goo.gl/...`, `https://www.google.com/maps?q=lat,lon`) and coordinate strings (`lat, lon`) parsed directly into `CampusLocation`.
+- [ ] Photon POI search queries executed and mapped to `CampusLocation` with detailed administrative hierarchy.
+- [ ] All 8 hard-coded `PRESET_CAMPUSES` removed from codebase.
+- [ ] Graceful fallback to Open-Meteo and Android Geocoder when offline or query yields no POI.
+- [ ] Unit tests in `LocationSearchHelperTest` pass.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*LocationSearchHelperTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 30
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/core/location/LocationSearchHelper.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/core/location/LocationSearchHelperTest.kt`
+**Estimated scope:** Medium (2 files)
+
+## Task 32: DeviceLocationProvider for Hardware GPS / Network Location Detection
+**Description:** Implement `DeviceLocationProvider` using standard Android `LocationManager` to provide suspendable one-shot current location coordinates (`Pair<Double, Double>?`), and declare `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` in `AndroidManifest.xml`.
+**Acceptance criteria:**
+- [ ] `AndroidManifest.xml` declares `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`.
+- [ ] `DeviceLocationProvider` retrieves last known or fresh location via GPS/Network provider without requiring GMS Play Services.
+- [ ] Unit tests in `DeviceLocationProviderTest` verify provider behavior and permission checks.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*DeviceLocationProviderTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/AndroidManifest.xml`
+- `app/src/main/java/com/jadwalkuliahku/app/core/location/DeviceLocationProvider.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/di/AppContainer.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/core/location/DeviceLocationProviderTest.kt`
+**Estimated scope:** Small (4 files)
+
+## Task 33: Campus Renaming & Custom Labeling in CampusPreferences
+**Description:** Ensure `CampusPreferences` and `CampusPreferencesRepository` support updating custom campus display name independently of geocoder raw query, keeping lat/lon intact, and verifying DataStore persistence.
+**Acceptance criteria:**
+- [ ] Custom campus name can be updated without resetting coordinates or weather cache.
+- [ ] Unit tests in `CampusPreferencesRepositoryTest` verify custom naming flow.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*CampusPreferencesRepositoryTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/repository/CampusPreferencesRepository.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/datastore/CampusPreferencesRepositoryImpl.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/core/datastore/CampusPreferencesRepositoryTest.kt`
+**Estimated scope:** Small (3 files)
+
+## Task 34: Overhaul LocationSetupScreen & LocationSetupViewModel with GPS One-Tap & Custom Renaming
+**Description:** Redesign onboarding `LocationSetupScreen` and `LocationSetupViewModel` to add a one-tap "Gunakan Lokasi Saat Ini (GPS)" button with Compose runtime permission launcher, and an editable "Nama Kampus" confirmation card before saving.
+**Acceptance criteria:**
+- [ ] One-tap GPS button triggers runtime permission request and populates coordinates and detected area.
+- [ ] Selected location displays an editable text field for "Nama Kampus" so the student can customize their campus name.
+- [ ] Photon POI results displayed with rich address badges.
+- [ ] Unit tests in `LocationSetupViewModelTest` pass.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*LocationSetupViewModelTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Tasks 31, 32, 33
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupScreen.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModelTest.kt`
+**Estimated scope:** Medium (3 files)
+
+## Task 35: Overhaul ChangeLocationDialog in SettingsScreen with GPS One-Tap & Custom Renaming
+**Description:** Update `ChangeLocationDialog` and `SettingsViewModel` in the Settings screen to provide the same one-tap GPS button, Photon POI suggestions, and custom campus name editor.
+**Acceptance criteria:**
+- [ ] "Gunakan Lokasi Saat Ini (GPS)" available in settings dialog.
+- [ ] Photon POI search results available in settings.
+- [ ] Custom campus name editable before saving new location.
+- [ ] Unit tests in `SettingsViewModelTest` pass.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*SettingsViewModelTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 34
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/ChangeLocationDialog.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/SettingsViewModel.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/settings/SettingsViewModelTest.kt`
+**Estimated scope:** Medium (3 files)
+
+## Checkpoint 11: Complete Versatile Campus Location & GPS Verification Gate
+- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [ ] Graphify knowledge graph updated (`graphify update .`).
