@@ -3,8 +3,8 @@ package com.jadwalkuliahku.app.ui.settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,12 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.EditLocation
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -148,80 +148,68 @@ fun SettingsScreen(
         ) {
             Spacer(modifier = Modifier.height(4.dp))
 
-            // Section 1: Lokasi & Kampus
-            PreferenceCategoryHeader(title = "LOKASI & KAMPUS")
-            PreferenceGroupCard {
+            // Section 1: Kampus & Cuaca
+            SettingsCategoryHeader(title = "KAMPUS & CUACA")
+            SettingsGroupCard {
                 val campus = uiState.campusPreferences
                 val campusConfigured = campus.isConfigured
 
-                PreferenceRow(
+                // Row 1: Lokasi Kampus
+                SettingsRow(
                     icon = Icons.Outlined.LocationOn,
                     title = if (campusConfigured) campus.campusName else "Lokasi Kampus Belum Diatur",
                     subtitle = if (campusConfigured) {
-                        "Koordinat: ${campus.latitude}, ${campus.longitude}"
+                        "${campus.latitude}°, ${campus.longitude}°"
                     } else {
                         "Pilih kampus untuk prakiraan cuaca akurat"
                     },
                     trailing = {
-                        OutlinedButton(
-                            onClick = { viewModel.showChangeLocationDialog() },
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, SapphireBlue),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.EditLocation,
-                                contentDescription = null,
-                                tint = SapphireBlue,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = "Ubah",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
                                 color = SapphireBlue
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = SapphireBlue,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     },
                     onClick = { viewModel.showChangeLocationDialog() }
                 )
 
-                PreferenceDivider()
+                SettingsDivider()
 
+                // Row 2: Estimasi Waktu Perjalanan
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = SurfaceHighlightLight,
-                            border = BorderStroke(1.dp, OutlineLight),
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Outlined.AccessTime,
-                                    contentDescription = null,
-                                    tint = IndigoPrimary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.AccessTime,
+                            contentDescription = null,
+                            tint = IndigoPrimary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Estimasi Waktu Perjalanan",
                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                                 color = TextPrimaryLight
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Waktu berangkat sebelum jam kuliah (${campus.travelBufferMinutes} menit)",
+                                text = "Pengingat alarm dipicu ${campus.travelBufferMinutes} menit sebelum kuliah dimulai",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondaryLight
                             )
@@ -235,110 +223,14 @@ fun SettingsScreen(
                         onSelectBuffer = { viewModel.updateTravelBuffer(it) }
                     )
                 }
-            }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                SettingsDivider()
 
-            // Section 2: Pengingat & Alarm
-            PreferenceCategoryHeader(title = "PENGINGAT & ALARM")
-            PreferenceGroupCard {
-                // Exact Alarm
-                PreferenceRow(
-                    icon = Icons.Outlined.Alarm,
-                    title = "Alarm Presisi (AlarmManager)",
-                    subtitle = if (permissionsState.isExactAlarmGranted) {
-                        "Aktif • Jadwal kuliah memicu alarm tepat waktu"
-                    } else {
-                        "Belum Aktif • Diperlukan agar alarm tidak tertunda"
-                    },
-                    trailing = {
-                        if (permissionsState.isExactAlarmGranted) {
-                            StatusPill(label = "Aktif", isGranted = true)
-                        } else {
-                            OutlinedButton(
-                                onClick = { permissionsState.openExactAlarmSettings() },
-                                shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, SapphireBlue),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Text(
-                                    text = "Buka Izin",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = SapphireBlue
-                                )
-                            }
-                        }
-                    }
-                )
-
-                PreferenceDivider()
-
-                // Post Notifications
-                PreferenceRow(
-                    icon = Icons.Outlined.Notifications,
-                    title = "Notifikasi Aplikasi",
-                    subtitle = if (permissionsState.isNotificationGranted) {
-                        "Aktif • Pengingat cuaca & jadwal kuliah diizinkan"
-                    } else {
-                        "Belum Aktif • Pemberitahuan sistem dinonaktifkan"
-                    },
-                    trailing = {
-                        if (permissionsState.isNotificationGranted) {
-                            StatusPill(label = "Aktif", isGranted = true)
-                        } else {
-                            OutlinedButton(
-                                onClick = { permissionsState.openNotificationSettings() },
-                                shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, SapphireBlue),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                            ) {
-                                Text(
-                                    text = "Buka Izin",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = SapphireBlue
-                                )
-                            }
-                        }
-                    }
-                )
-
-                PreferenceDivider()
-
-                // Send test notification
-                PreferenceRow(
-                    icon = Icons.Outlined.NotificationsActive,
-                    title = "Kirim Notifikasi Uji Coba",
-                    subtitle = "Uji nada dering, getaran, dan saluran notifikasi",
-                    trailing = {
-                        OutlinedButton(
-                            onClick = { viewModel.sendTestNotification() },
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, OutlineLight),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
-                        ) {
-                            Text(
-                                text = "Uji Coba",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = IndigoPrimary
-                            )
-                        }
-                    },
-                    onClick = { viewModel.sendTestNotification() }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Section 3: Sinkronisasi Cuaca
-            PreferenceCategoryHeader(title = "SINKRONISASI CUACA")
-            PreferenceGroupCard {
-                PreferenceRow(
+                // Row 3: Pembaruan Cuaca Otomatis
+                SettingsRow(
                     icon = Icons.Outlined.CloudSync,
                     title = "Pembaruan Cuaca Otomatis",
-                    subtitle = "${uiState.lastSyncFormatted}\nOtomatis diperbarui tiap 3 jam melalui WorkManager",
+                    subtitle = "${uiState.lastSyncFormatted}\nOtomatis per 3 jam melalui WorkManager",
                     trailing = {
                         Button(
                             onClick = { viewModel.triggerManualSync(force = false) },
@@ -351,7 +243,7 @@ fun SettingsScreen(
                                 disabledContentColor = TextDisabledLight
                             ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                            modifier = Modifier.defaultMinSize(minHeight = 40.dp)
                         ) {
                             if (uiState.isSyncing) {
                                 CircularProgressIndicator(
@@ -383,14 +275,82 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Section: Manajemen Data & Semester
-            PreferenceCategoryHeader(title = "MANAJEMEN DATA & SEMESTER")
-            PreferenceGroupCard {
-                PreferenceRow(
+            // Section 2: Notifikasi & Alarm
+            SettingsCategoryHeader(title = "NOTIFIKASI & ALARM")
+            SettingsGroupCard {
+                // Exact Alarm
+                SettingsRow(
+                    icon = Icons.Outlined.Alarm,
+                    title = "Alarm Presisi (AlarmManager)",
+                    subtitle = if (permissionsState.isExactAlarmGranted) {
+                        "Aktif • Jadwal kuliah memicu alarm tepat waktu"
+                    } else {
+                        "Belum Aktif • Diperlukan agar alarm tidak tertunda"
+                    },
+                    trailing = {
+                        if (permissionsState.isExactAlarmGranted) {
+                            SettingsStatusPill(label = "Aktif", isGranted = true)
+                        } else {
+                            SettingsActionButton(
+                                label = "Buka Izin",
+                                onClick = { permissionsState.openExactAlarmSettings() }
+                            )
+                        }
+                    }
+                )
+
+                SettingsDivider()
+
+                // Post Notifications
+                SettingsRow(
+                    icon = Icons.Outlined.Notifications,
+                    title = "Notifikasi Aplikasi",
+                    subtitle = if (permissionsState.isNotificationGranted) {
+                        "Aktif • Pengingat cuaca & jadwal kuliah diizinkan"
+                    } else {
+                        "Belum Aktif • Pemberitahuan sistem dinonaktifkan"
+                    },
+                    trailing = {
+                        if (permissionsState.isNotificationGranted) {
+                            SettingsStatusPill(label = "Aktif", isGranted = true)
+                        } else {
+                            SettingsActionButton(
+                                label = "Buka Izin",
+                                onClick = { permissionsState.openNotificationSettings() }
+                            )
+                        }
+                    }
+                )
+
+                SettingsDivider()
+
+                // Send test notification
+                SettingsRow(
+                    icon = Icons.Outlined.NotificationsActive,
+                    title = "Kirim Notifikasi Uji Coba",
+                    subtitle = "Verifikasi nada dering, getaran, dan saluran notifikasi",
+                    trailing = {
+                        SettingsActionButton(
+                            label = "Uji Coba",
+                            onClick = { viewModel.sendTestNotification() },
+                            color = IndigoPrimary
+                        )
+                    },
+                    onClick = { viewModel.sendTestNotification() }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section 3: Manajemen Data
+            SettingsCategoryHeader(title = "MANAJEMEN DATA")
+            SettingsGroupCard {
+                SettingsRow(
                     icon = Icons.Outlined.DeleteSweep,
+                    iconTint = if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error else TextMutedLight,
                     title = "Reset Jadwal Kuliah (Semester Baru)",
                     subtitle = if (uiState.totalCourseCount > 0) {
-                        "Tersimpan ${uiState.totalCourseCount} mata kuliah. Hapus semua jadwal sekaligus saat pergantian semester."
+                        "Tersimpan ${uiState.totalCourseCount} mata kuliah. Hapus semua data saat pergantian semester."
                     } else {
                         "Tidak ada mata kuliah yang tersimpan."
                     },
@@ -398,7 +358,7 @@ fun SettingsScreen(
                         OutlinedButton(
                             onClick = { viewModel.showDeleteAllDialog() },
                             enabled = uiState.totalCourseCount > 0,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(8.dp),
                             border = BorderStroke(
                                 1.dp,
                                 if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) else OutlineLight
@@ -407,7 +367,8 @@ fun SettingsScreen(
                                 contentColor = MaterialTheme.colorScheme.error,
                                 disabledContentColor = TextDisabledLight
                             ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 40.dp)
                         ) {
                             Text(
                                 text = "Hapus Semua",
@@ -421,15 +382,15 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Section 4: Tentang Aplikasi
-            PreferenceCategoryHeader(title = "TENTANG APLIKASI")
-            PreferenceGroupCard {
+            SettingsCategoryHeader(title = "TENTANG APLIKASI")
+            SettingsGroupCard {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AppLogo(size = 40.dp)
+                    AppLogo(size = 36.dp)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -438,7 +399,7 @@ fun SettingsScreen(
                             color = TextPrimaryLight
                         )
                         Text(
-                            text = "Versi 1.0.0 • Local-First Native Android",
+                            text = "Versi 1.0.0 • Local-First Architecture",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMutedLight
                         )
@@ -457,12 +418,12 @@ fun SettingsScreen(
                     }
                 }
 
-                PreferenceDivider()
+                SettingsDivider()
 
-                PreferenceRow(
+                SettingsRow(
                     icon = Icons.Outlined.Shield,
                     title = "Privasi & Sumber Data",
-                    subtitle = "Data jadwal tersimpan secara lokal (Room & DataStore) tanpa pelacakan atau analitik pribadi. Cuaca bersumber dari Open-Meteo secara terbuka.",
+                    subtitle = "Data jadwal tersimpan 100% lokal di perangkat (Room & DataStore) tanpa pelacakan atau analitik pribadi. Cuaca bersumber dari Open-Meteo secara terbuka.",
                     trailing = null
                 )
             }
@@ -473,25 +434,25 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun PreferenceCategoryHeader(
+private fun SettingsCategoryHeader(
     title: String,
     modifier: Modifier = Modifier
 ) {
     Text(
         text = title,
-        style = MaterialTheme.typography.labelMedium.copy(
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.5.sp
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.8.sp
         ),
-        color = SapphireBlue,
+        color = TextSecondaryLight,
         modifier = modifier.padding(start = 4.dp, bottom = 8.dp)
     )
 }
 
 @Composable
-private fun PreferenceGroupCard(
+private fun SettingsGroupCard(
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -506,10 +467,11 @@ private fun PreferenceGroupCard(
 }
 
 @Composable
-private fun PreferenceRow(
+private fun SettingsRow(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    iconTint: Color = IndigoPrimary,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -525,26 +487,17 @@ private fun PreferenceRow(
             .fillMaxWidth()
             .then(clickableModifier)
             .defaultMinSize(minHeight = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = SurfaceHighlightLight,
-            border = BorderStroke(1.dp, OutlineLight),
-            modifier = Modifier.size(36.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = IndigoPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(22.dp)
+        )
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(16.dp))
 
         Column(
             modifier = Modifier
@@ -574,18 +527,18 @@ private fun PreferenceRow(
 }
 
 @Composable
-private fun PreferenceDivider(
+private fun SettingsDivider(
     modifier: Modifier = Modifier
 ) {
     HorizontalDivider(
         color = OutlineLight,
         thickness = 1.dp,
-        modifier = modifier.padding(start = 64.dp)
+        modifier = modifier.padding(start = 54.dp)
     )
 }
 
 @Composable
-private fun StatusPill(
+private fun SettingsStatusPill(
     label: String,
     isGranted: Boolean,
     modifier: Modifier = Modifier
@@ -595,13 +548,13 @@ private fun StatusPill(
     val textColor = if (isGranted) WeatherLevel0Text else WeatherLevel2Text
 
     Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(6.dp),
         color = bgColor,
         border = BorderStroke(1.dp, borderColor),
-        modifier = modifier.defaultMinSize(minHeight = 32.dp)
+        modifier = modifier.defaultMinSize(minHeight = 28.dp)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isGranted) {
@@ -609,7 +562,7 @@ private fun StatusPill(
                     imageVector = Icons.Outlined.Check,
                     contentDescription = null,
                     tint = textColor,
-                    modifier = Modifier.size(14.dp)
+                    modifier = Modifier.size(13.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
             }
@@ -619,5 +572,27 @@ private fun StatusPill(
                 color = textColor
             )
         }
+    }
+}
+
+@Composable
+private fun SettingsActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = SapphireBlue
+) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, color),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        modifier = modifier.defaultMinSize(minHeight = 36.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = color
+        )
     }
 }

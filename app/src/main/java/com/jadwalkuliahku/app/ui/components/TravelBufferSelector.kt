@@ -1,7 +1,6 @@
 package com.jadwalkuliahku.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -49,17 +48,17 @@ fun TravelBufferSelector(
             val textColor = if (isSelected) Color.White else TextPrimaryLight
 
             Surface(
+                onClick = { onSelectBuffer(min) },
                 shape = RoundedCornerShape(8.dp),
                 color = containerColor,
                 border = BorderStroke(1.dp, borderColor),
                 modifier = Modifier
                     .weight(1f)
-                    .defaultMinSize(minHeight = 48.dp)
-                    .clickable { onSelectBuffer(min) }
+                    .defaultMinSize(minHeight = 44.dp)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(vertical = 12.dp)
+                    modifier = Modifier.padding(vertical = 10.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isSelected) {
@@ -67,14 +66,14 @@ fun TravelBufferSelector(
                                 imageVector = Icons.Outlined.Check,
                                 contentDescription = null,
                                 tint = Color.White,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(13.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                         }
                         Text(
                             text = "$min mnt",
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                             ),
                             color = textColor
                         )
