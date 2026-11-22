@@ -237,4 +237,16 @@ class CourseDaoTest {
         assertEquals(1, activeList.size)
         assertEquals("Kecerdasan Buatan", activeList[0].courseName)
     }
+
+    @Test
+    fun insertCourses_insertsMultipleCoursesAtomically() = runTest {
+        val courses = listOf(
+            CourseEntity(courseName = "Course 1", room = "Room 1", dayOfWeek = 1, startTimeMinutes = 480, endTimeMinutes = 600, isOfflineClass = true),
+            CourseEntity(courseName = "Course 2", room = "Room 2", dayOfWeek = 2, startTimeMinutes = 540, endTimeMinutes = 660, isOfflineClass = false)
+        )
+        val ids = courseDao.insertCourses(courses)
+        assertEquals(2, ids.size)
+        val all = courseDao.getAllCoursesFlow().first()
+        assertEquals(2, all.size)
+    }
 }

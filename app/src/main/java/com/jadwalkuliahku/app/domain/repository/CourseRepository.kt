@@ -10,6 +10,7 @@ interface CourseRepository {
     suspend fun getActiveCourses(): List<Course>
     suspend fun getActiveCoursesByDay(dayOfWeek: Int): List<Course>
     suspend fun insertCourse(course: Course): Long
+    suspend fun insertCourses(courses: List<Course>): List<Long>
     suspend fun updateCourse(course: Course)
     suspend fun deleteCourseById(id: Int)
     suspend fun deleteAllCourses(): Int

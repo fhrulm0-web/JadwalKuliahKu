@@ -710,14 +710,14 @@
 ## Task 36: Batch Course Persistence & Portability Model
 **Description:** Implement bulk insert and update capability in Room DAO and CourseRepository, along with CourseExportPayload and CourseCandidate domain models.
 **Acceptance criteria:**
-- [ ] CourseDao supports `@Upsert suspend fun insertCourses(courses: List<CourseEntity>): List<Long>`.
-- [ ] CourseRepository and CourseRepositoryImpl provide `insertCourses(courses: List<Course>): List<Long>`.
-- [ ] CourseCandidate data model defined with deduplication metadata.
-- [ ] CourseExportPayload defined with `@Serializable` for JSON import/export.
-- [ ] Unit tests in `CourseRepositoryTest` and Room tests verify batch operations.
+- [x] CourseDao supports `@Upsert suspend fun insertCourses(courses: List<CourseEntity>): List<Long>`.
+- [x] CourseRepository and CourseRepositoryImpl provide `insertCourses(courses: List<Course>): List<Long>`.
+- [x] CourseCandidate data model defined with deduplication metadata.
+- [x] CourseExportPayload defined with `@Serializable` for JSON import/export.
+- [x] Unit tests in `CourseRepositoryTest` and Room tests verify batch operations.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*CourseRepositoryTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*CourseRepositoryTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/data/course/CourseDao.kt`

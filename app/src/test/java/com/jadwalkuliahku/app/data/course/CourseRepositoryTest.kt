@@ -200,4 +200,22 @@ class CourseRepositoryTest {
         val mappedBackEntity = domain.toEntity()
         assertEquals(entity, mappedBackEntity)
     }
+
+    @Test
+    fun insertCourses_delegatesToDaoWithMappedEntities() = runTest(testDispatcher) {
+        val domainCourses = listOf(
+            sampleCourse.copy(id = 0, courseName = "Course 1"),
+            sampleCourse.copy(id = 0, courseName = "Course 2")
+        )
+        coEvery { courseDao.insertCourses(any()) } returns listOf(10L, 11L)
+
+        val resultIds = repository.insertCourses(domainCourses)
+
+        assertEquals(listOf(10L, 11L), resultIds)
+        coVerify(exactly = 1) {
+            courseDao.insertCourses(match<List<CourseEntity>> {
+                it.size == 2 && it[0].courseName == "Course 1" && it[1].courseName == "Course 2"
+            })
+        }
+    }
 }

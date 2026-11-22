@@ -43,6 +43,11 @@ class CourseRepositoryImpl(
             courseDao.insertCourse(course.toEntity())
         }
 
+    override suspend fun insertCourses(courses: List<Course>): List<Long> =
+        withContext(dispatchers.io) {
+            courseDao.insertCourses(courses.map { it.toEntity() })
+        }
+
     override suspend fun updateCourse(course: Course) =
         withContext(dispatchers.io) {
             courseDao.updateCourse(course.toEntity())

@@ -11,6 +11,9 @@ interface CourseDao {
     @Upsert
     suspend fun insertCourse(course: CourseEntity): Long
 
+    @Upsert
+    suspend fun insertCourses(courses: List<CourseEntity>): List<Long>
+
     @Update
     suspend fun updateCourse(course: CourseEntity)
 
