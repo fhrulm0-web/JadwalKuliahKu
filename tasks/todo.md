@@ -442,15 +442,15 @@
 ## Task 22: Create RelativeTimeFormatter Utility and Unit Tests
 **Description:** Extract timestamp delta formatting into an isolated, pure utility class `com.jadwalkuliahku.app.ui.util.RelativeTimeFormatter` to cleanly format time elapsed since last sync.
 **Acceptance criteria:**
-- [ ] `lastSyncMillis <= 0L` returns `"Belum sinkron"`.
-- [ ] `diffMinutes < 1` returns `"Pembaruan: Baru saja"`.
-- [ ] `1 <= diffMinutes < 60` returns `"Pembaruan: $diffMinutes mnt lalu"`.
-- [ ] `60 <= diffMinutes < 1440` returns `"Pembaruan: ${diffMinutes / 60} jam lalu"`.
-- [ ] `diffMinutes >= 1440` returns `"Pembaruan: > 1 hari lalu"`.
-- [ ] Unit test suite in `RelativeTimeFormatterTest` passes across boundary conditions.
+- [x] `lastSyncMillis <= 0L` returns `"Belum sinkron"`.
+- [x] `diffMinutes < 1` returns `"Pembaruan: Baru saja"`.
+- [x] `1 <= diffMinutes < 60` returns `"Pembaruan: $diffMinutes mnt lalu"`.
+- [x] `60 <= diffMinutes < 1440` returns `"Pembaruan: ${diffMinutes / 60} jam lalu"`.
+- [x] `diffMinutes >= 1440` returns `"Pembaruan: > 1 hari lalu"`.
+- [x] Unit test suite in `RelativeTimeFormatterTest` passes across boundary conditions.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*RelativeTimeFormatterTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*RelativeTimeFormatterTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/util/RelativeTimeFormatter.kt`
