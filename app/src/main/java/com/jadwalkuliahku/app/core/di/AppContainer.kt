@@ -11,6 +11,7 @@ import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepositoryImpl
 import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.core.network.NetworkClient
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
+import com.jadwalkuliahku.app.core.network.PhotonGeocodingApi
 import com.jadwalkuliahku.app.data.course.CourseRepositoryImpl
 import com.jadwalkuliahku.app.data.weather.WeatherCacheDao
 import com.jadwalkuliahku.app.data.weather.WeatherRepositoryImpl
@@ -38,6 +39,7 @@ interface AppContainer {
     val courseAlarmScheduler: CourseAlarmScheduler
     val locationSearchHelper: LocationSearchHelper
     val deleteAllCoursesUseCase: DeleteAllCoursesUseCase
+    val photonGeocodingApi: PhotonGeocodingApi
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -76,6 +78,10 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     private val openMeteoApi: OpenMeteoApi by lazy {
         NetworkClient.createOpenMeteoApi()
+    }
+
+    override val photonGeocodingApi: PhotonGeocodingApi by lazy {
+        NetworkClient.createPhotonGeocodingApi()
     }
 
     private val weatherCacheDao: WeatherCacheDao by lazy {

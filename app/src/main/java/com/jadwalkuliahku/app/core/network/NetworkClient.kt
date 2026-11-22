@@ -44,4 +44,17 @@ object NetworkClient {
             .build()
         return retrofit.create(OpenMeteoApi::class.java)
     }
+
+    fun createPhotonGeocodingApi(
+        okHttpClient: OkHttpClient = createOkHttpClient(),
+        baseUrl: String = PhotonGeocodingApi.BASE_URL
+    ): PhotonGeocodingApi {
+        val contentType = "application/json".toMediaType()
+        val retrofit = Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .client(okHttpClient)
+            .addConverterFactory(json.asConverterFactory(contentType))
+            .build()
+        return retrofit.create(PhotonGeocodingApi::class.java)
+    }
 }

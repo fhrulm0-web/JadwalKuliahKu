@@ -604,13 +604,13 @@
 ## Task 30: Photon Geocoding API, DTOs, and NetworkClient Integration
 **Description:** Define Retrofit interface `PhotonGeocodingApi` and Kotlinx Serialization DTO models (`PhotonResponseDto`, `PhotonFeatureDto`, `PhotonPropertiesDto`, `PhotonGeometryDto`) targeting `https://photon.komoot.io/` for OpenStreetMap-powered POI campus discovery. Wire into `NetworkClient` and `AppContainer`.
 **Acceptance criteria:**
-- [ ] DTOs properly parse GeoJSON responses containing Point coordinates and properties (name, street, district, city, state, country).
-- [ ] `PhotonGeocodingApi` defined with `@GET("api/")` supporting `q`, `limit`, and `lang`.
-- [ ] `NetworkClient` creates `PhotonGeocodingApi` instance.
-- [ ] `PhotonDtoSerializationTest` passes with sample Indonesian university GeoJSON payloads.
+- [x] DTOs properly parse GeoJSON responses containing Point coordinates and properties (name, street, district, city, state, country).
+- [x] `PhotonGeocodingApi` defined with `@GET("api/")` supporting `q`, `limit`, and `lang`.
+- [x] `NetworkClient` creates `PhotonGeocodingApi` instance.
+- [x] `PhotonDtoSerializationTest` passes with sample Indonesian university GeoJSON payloads.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*PhotonDtoSerializationTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*PhotonDtoSerializationTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/network/PhotonGeocodingApi.kt`
