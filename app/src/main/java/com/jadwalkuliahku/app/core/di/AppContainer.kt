@@ -17,6 +17,7 @@ import com.jadwalkuliahku.app.data.weather.WeatherRepositoryImpl
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
+import com.jadwalkuliahku.app.domain.usecase.DeleteAllCoursesUseCase
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
 import com.jadwalkuliahku.app.domain.usecase.ValidateScheduleConflictUseCase
 import com.jadwalkuliahku.app.service.alarm.CourseAlarmScheduler
@@ -36,6 +37,7 @@ interface AppContainer {
     val notificationHelper: NotificationHelper
     val courseAlarmScheduler: CourseAlarmScheduler
     val locationSearchHelper: LocationSearchHelper
+    val deleteAllCoursesUseCase: DeleteAllCoursesUseCase
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -63,6 +65,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val validateScheduleConflictUseCase: ValidateScheduleConflictUseCase by lazy {
         ValidateScheduleConflictUseCase(courseRepository)
+    }
+
+    override val deleteAllCoursesUseCase: DeleteAllCoursesUseCase by lazy {
+        DeleteAllCoursesUseCase(
+            courseRepository = courseRepository,
+            courseAlarmScheduler = courseAlarmScheduler
+        )
     }
 
     private val openMeteoApi: OpenMeteoApi by lazy {
