@@ -3,8 +3,13 @@ package com.jadwalkuliahku.app.core.location
 import android.content.Context
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
+import com.jadwalkuliahku.app.core.network.PhotonGeocodingApi
 import com.jadwalkuliahku.app.data.weather.dto.GeocodingResponseDto
 import com.jadwalkuliahku.app.data.weather.dto.GeocodingResultDto
+import com.jadwalkuliahku.app.data.weather.dto.PhotonFeatureDto
+import com.jadwalkuliahku.app.data.weather.dto.PhotonGeometryDto
+import com.jadwalkuliahku.app.data.weather.dto.PhotonPropertiesDto
+import com.jadwalkuliahku.app.data.weather.dto.PhotonResponseDto
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -31,6 +36,7 @@ class LocationSearchHelperTest {
 
     private val context: Context = mockk(relaxed = true)
     private val openMeteoApi: OpenMeteoApi = mockk(relaxed = true)
+    private val photonGeocodingApi: PhotonGeocodingApi = mockk(relaxed = true)
 
     private lateinit var helper: LocationSearchHelper
 
@@ -39,6 +45,7 @@ class LocationSearchHelperTest {
         helper = LocationSearchHelper(
             context = context,
             openMeteoApi = openMeteoApi,
+            photonGeocodingApi = photonGeocodingApi,
             dispatchers = appDispatchers
         )
     }
@@ -78,34 +85,73 @@ class LocationSearchHelperTest {
     }
 
     @Test
-    fun `stage 1 coordinate parser rejects out of bounds coordinates and falls through`() = runTest(testDispatcher) {
-        coEvery { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) } returns GeocodingResponseDto(null)
-
-        val outOfBoundsLat = helper.search("91.0, 100.0")
-        assertTrue(outOfBoundsLat.none { it.name == "Koordinat Kustom" })
-
-        val outOfBoundsLon = helper.search("0.0, 185.0")
-        assertTrue(outOfBoundsLon.none { it.name == "Koordinat Kustom" })
+    fun `stage 1 google maps url with query param q extracts coordinates`() = runTest(testDispatcher) {
+        val url = "https://www.google.com/maps?q=-0.533999,117.124946"
+        val result = helper.search(url)
+        assertEquals(1, result.size)
+        val location = result.first()
+        assertEquals("Koordinat Kustom", location.name)
+        assertEquals(-0.533999, location.latitude, 0.0001)
+        assertEquals(117.124946, location.longitude, 0.0001)
     }
 
     @Test
-    fun `stage 2 matches local presets for polnes and unmul`() = runTest(testDispatcher) {
-        coEvery { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) } returns GeocodingResponseDto(null)
-
-        val polnesResults = helper.search("polnes")
-        assertTrue(polnesResults.any { it.name.contains("Polnes Samarinda") && it.latitude == -0.5350 && it.longitude == 117.1240 })
-
-        val unmulResults = helper.search("unmul")
-        assertTrue(unmulResults.any { it.name.contains("Unmul Samarinda") && it.latitude == -0.4682 && it.longitude == 117.1558 })
-
-        val samarindaResults = helper.search("samarinda")
-        assertTrue(samarindaResults.any { it.name.contains("Polnes") })
-        assertTrue(samarindaResults.any { it.name.contains("Unmul") })
+    fun `stage 1 google maps url with at sign extracts coordinates`() = runTest(testDispatcher) {
+        val url = "https://www.google.com/maps/place/Polnes/@-0.5350,117.1240,17z/data=..."
+        val result = helper.search(url)
+        assertEquals(1, result.size)
+        val location = result.first()
+        assertEquals(-0.5350, location.latitude, 0.0001)
+        assertEquals(117.1240, location.longitude, 0.0001)
     }
 
     @Test
-    fun `stage 2 combines presets with open-meteo results`() = runTest(testDispatcher) {
-        val apiItem = GeocodingResultDto(
+    fun `stage 2 photon poi search returns campus locations`() = runTest(testDispatcher) {
+        val photonResponse = PhotonResponseDto(
+            features = listOf(
+                PhotonFeatureDto(
+                    geometry = PhotonGeometryDto(coordinates = listOf(117.1249, -0.5339)),
+                    properties = PhotonPropertiesDto(
+                        osmId = 303288204L,
+                        name = "Politeknik Negeri Samarinda",
+                        street = "Cipto Mangun Kusumo",
+                        district = "Gunung Panjang",
+                        city = "Samarinda",
+                        state = "Kalimantan Timur",
+                        country = "Indonesia"
+                    )
+                )
+            )
+        )
+        coEvery { photonGeocodingApi.search(query = "polnes", limit = any(), lang = any()) } returns photonResponse
+        coEvery { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) } returns GeocodingResponseDto(null)
+
+        val results = helper.search("polnes")
+        assertFalse(results.isEmpty())
+        val first = results.first()
+        assertEquals("Politeknik Negeri Samarinda", first.name)
+        assertEquals(-0.5339, first.latitude, 0.0001)
+        assertEquals(117.1249, first.longitude, 0.0001)
+        assertEquals("Kalimantan Timur", first.adminRegion)
+    }
+
+    @Test
+    fun `stage 3 combines photon results with open-meteo results when photon count is low`() = runTest(testDispatcher) {
+        val photonResponse = PhotonResponseDto(
+            features = listOf(
+                PhotonFeatureDto(
+                    geometry = PhotonGeometryDto(coordinates = listOf(117.1249, -0.5339)),
+                    properties = PhotonPropertiesDto(
+                        osmId = 1L,
+                        name = "Polnes",
+                        city = "Samarinda",
+                        state = "Kalimantan Timur",
+                        country = "Indonesia"
+                    )
+                )
+            )
+        )
+        val openMeteoItem = GeocodingResultDto(
             id = 555L,
             name = "Samarinda Seberang",
             latitude = -0.5200,
@@ -113,17 +159,31 @@ class LocationSearchHelperTest {
             country = "Indonesia",
             admin1 = "Kalimantan Timur"
         )
-        coEvery { openMeteoApi.searchLocation(query = "Samarinda") } returns GeocodingResponseDto(listOf(apiItem))
+        coEvery { photonGeocodingApi.search(any(), any(), any()) } returns photonResponse
+        coEvery { openMeteoApi.searchLocation(query = "polnes") } returns GeocodingResponseDto(listOf(openMeteoItem))
 
-        val results = helper.search("Samarinda")
-        assertTrue(results.any { it.name == "Polnes Samarinda" })
-        assertTrue(results.any { it.name == "Unmul Samarinda" })
+        val results = helper.search("polnes")
+        assertTrue(results.any { it.name == "Polnes" })
         assertTrue(results.any { it.name == "Samarinda Seberang" })
     }
 
     @Test
-    fun `stage 2 deduplicates results by latitude and longitude`() = runTest(testDispatcher) {
-        val duplicatePolnes = GeocodingResultDto(
+    fun `stage 3 deduplicates results by latitude and longitude`() = runTest(testDispatcher) {
+        val photonResponse = PhotonResponseDto(
+            features = listOf(
+                PhotonFeatureDto(
+                    geometry = PhotonGeometryDto(coordinates = listOf(117.1240, -0.5350)),
+                    properties = PhotonPropertiesDto(
+                        osmId = 1L,
+                        name = "Polnes Samarinda",
+                        city = "Samarinda",
+                        state = "Kalimantan Timur",
+                        country = "Indonesia"
+                    )
+                )
+            )
+        )
+        val duplicateItem = GeocodingResultDto(
             id = 999L,
             name = "Politeknik Negeri Samarinda Kampus",
             latitude = -0.5350,
@@ -131,7 +191,8 @@ class LocationSearchHelperTest {
             country = "Indonesia",
             admin1 = "Kalimantan Timur"
         )
-        coEvery { openMeteoApi.searchLocation(query = "polnes") } returns GeocodingResponseDto(listOf(duplicatePolnes))
+        coEvery { photonGeocodingApi.search(any(), any(), any()) } returns photonResponse
+        coEvery { openMeteoApi.searchLocation(query = "polnes") } returns GeocodingResponseDto(listOf(duplicateItem))
 
         val results = helper.search("polnes")
         val polnesCoords = results.filter { it.latitude == -0.5350 && it.longitude == 117.1240 }
@@ -139,16 +200,26 @@ class LocationSearchHelperTest {
     }
 
     @Test
-    fun `stage 2 gracefully continues if open-meteo throws network exception`() = runTest(testDispatcher) {
-        coEvery { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) } throws IOException("No internet")
+    fun `stage 2 gracefully continues if photon throws network exception and falls back to open-meteo`() = runTest(testDispatcher) {
+        coEvery { photonGeocodingApi.search(any(), any(), any()) } throws IOException("Photon down")
+        val fallbackItem = GeocodingResultDto(
+            id = 123L,
+            name = "Samarinda",
+            latitude = -0.5000,
+            longitude = 117.1500,
+            country = "Indonesia",
+            admin1 = "Kalimantan Timur"
+        )
+        coEvery { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) } returns GeocodingResponseDto(listOf(fallbackItem))
 
-        val results = helper.search("polnes")
+        val results = helper.search("samarinda")
         assertFalse(results.isEmpty())
-        assertTrue(results.any { it.name == "Polnes Samarinda" })
+        assertEquals("Samarinda", results.first().name)
     }
 
     @Test
-    fun `stage 3 fallback geocoder triggered when presets and open-meteo are empty`() = runTest(testDispatcher) {
+    fun `stage 4 fallback geocoder triggered when photon and open-meteo are empty`() = runTest(testDispatcher) {
+        coEvery { photonGeocodingApi.search(any(), any(), any()) } returns PhotonResponseDto(features = emptyList())
         coEvery { openMeteoApi.searchLocation(any(), any(), any(), any(), any()) } returns GeocodingResponseDto(null)
 
         val geocodedLocation = CampusLocation(

@@ -622,14 +622,14 @@
 ## Task 31: Smart Coordinate, Google Maps Link Parser, and Photon Integration in LocationSearchHelper
 **Description:** Overhaul `LocationSearchHelper` to integrate `PhotonGeocodingApi` as primary POI provider, add support for parsing Google Maps share URLs and raw coordinates, and remove all 8 hard-coded preset campuses.
 **Acceptance criteria:**
-- [ ] Google Maps URLs (`https://maps.app.goo.gl/...`, `https://www.google.com/maps?q=lat,lon`) and coordinate strings (`lat, lon`) parsed directly into `CampusLocation`.
-- [ ] Photon POI search queries executed and mapped to `CampusLocation` with detailed administrative hierarchy.
-- [ ] All 8 hard-coded `PRESET_CAMPUSES` removed from codebase.
-- [ ] Graceful fallback to Open-Meteo and Android Geocoder when offline or query yields no POI.
-- [ ] Unit tests in `LocationSearchHelperTest` pass.
+- [x] Google Maps URLs (`https://maps.app.goo.gl/...`, `https://www.google.com/maps?q=lat,lon`) and coordinate strings (`lat, lon`) parsed directly into `CampusLocation`.
+- [x] Photon POI search queries executed and mapped to `CampusLocation` with detailed administrative hierarchy.
+- [x] All 8 hard-coded `PRESET_CAMPUSES` removed from codebase.
+- [x] Graceful fallback to Open-Meteo and Android Geocoder when offline or query yields no POI.
+- [x] Unit tests in `LocationSearchHelperTest` pass.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*LocationSearchHelperTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*LocationSearchHelperTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 30
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/location/LocationSearchHelper.kt`
