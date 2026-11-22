@@ -17,7 +17,6 @@ workManager = "2.10.0"
 mlkitTextRecognition = "19.0.1"
 junit = "4.13.2"
 androidxJunit = "1.2.1"
-espressoCore = "3.6.1"
 mockk = "1.13.13"
 turbine = "1.2.0"
 robolectric = "4.14.1"
@@ -67,13 +66,9 @@ google-mlkit-text-recognition = { group = "com.google.android.gms", name = "play
 # Testing
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
-androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
-androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
-androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "workManager" }
-androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 

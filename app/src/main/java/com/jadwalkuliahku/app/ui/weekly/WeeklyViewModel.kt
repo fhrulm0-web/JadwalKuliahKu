@@ -12,11 +12,10 @@ import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.usecase.DeleteAllCoursesUseCase
 import com.jadwalkuliahku.app.service.alarm.CourseAlarmScheduler
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -29,7 +28,13 @@ data class WeeklyUiState(
     val isDeleteAllDialogVisible: Boolean = false
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
+private data class WeeklyScheduleData(
+    val counts: Map<Int, Int>,
+    val total: Int,
+    val dayCourses: List<Course>,
+    val day: Int
+)
+
 class WeeklyViewModel(
     private val courseRepository: CourseRepository,
     private val courseAlarmScheduler: CourseAlarmScheduler,
@@ -56,32 +61,29 @@ class WeeklyViewModel(
     val uiState: StateFlow<WeeklyUiState> = _uiState.asStateFlow()
 
     init {
-        observeAllCoursesCount()
-        observeCoursesForSelectedDay()
+        observeWeeklySchedule()
     }
 
-    private fun observeAllCoursesCount() {
+    private fun observeWeeklySchedule() {
         viewModelScope.launch(dispatchers.default) {
-            courseRepository.getAllCoursesFlow().collect { allCourses ->
+            combine(
+                courseRepository.getAllCoursesFlow(),
+                _selectedDay
+            ) { allCourses, day ->
                 val counts = allCourses.groupBy { it.dayOfWeek }.mapValues { it.value.size }
-                _uiState.update {
-                    it.copy(
-                        coursesCountByDay = counts,
-                        totalCoursesCount = allCourses.size
+                val dayCourses = allCourses
+                    .filter { it.dayOfWeek == day }
+                    .sortedBy { it.startTimeMinutes }
+                WeeklyScheduleData(counts, allCourses.size, dayCourses, day)
+            }.collect { data ->
+                _uiState.update { current ->
+                    current.copy(
+                        selectedDayOfWeek = data.day,
+                        courses = data.dayCourses,
+                        coursesCountByDay = data.counts,
+                        totalCoursesCount = data.total
                     )
                 }
-            }
-        }
-    }
-
-    private fun observeCoursesForSelectedDay() {
-        viewModelScope.launch(dispatchers.default) {
-            _selectedDay.flatMapLatest { day ->
-                _uiState.update { it.copy(selectedDayOfWeek = day) }
-                courseRepository.getCoursesByDayFlow(day)
-            }.collect { dayCourses ->
-                val sorted = dayCourses.sortedBy { it.startTimeMinutes }
-                _uiState.update { it.copy(courses = sorted) }
             }
         }
     }
