@@ -30,10 +30,10 @@ interface OpenMeteoApi {
     companion object {
         const val BASE_URL = "https://api.open-meteo.com/"
         const val GEOCODING_BASE_URL = "https://geocoding-api.open-meteo.com/v1/search"
-        const val DEFAULT_CURRENT_PARAMS = "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m"
-        const val DEFAULT_HOURLY_PARAMS = "temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m"
+        const val DEFAULT_CURRENT_PARAMS = "temperature_2m,precipitation,weather_code,wind_speed_10m"
+        const val DEFAULT_HOURLY_PARAMS = "temperature_2m,precipitation_probability,weather_code,wind_speed_10m"
         const val DEFAULT_TIMEZONE = "auto"
-        const val DEFAULT_FORECAST_DAYS = 3
+        const val DEFAULT_FORECAST_DAYS = 2
         const val DEFAULT_PAST_DAYS = 1
         const val DEFAULT_SEARCH_COUNT = 5
         const val DEFAULT_SEARCH_LANGUAGE = "id"

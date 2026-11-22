@@ -78,3 +78,6 @@ $RECYCLE.BIN/
 *~
 .fuse_hidden*
 .directory
+
+# Kotlin compiler cache
+.kotlin/

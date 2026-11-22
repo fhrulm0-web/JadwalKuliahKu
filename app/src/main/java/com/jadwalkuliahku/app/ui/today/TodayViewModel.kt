@@ -9,7 +9,10 @@ import com.jadwalkuliahku.app.JadwalKuliahApp
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
+import com.jadwalkuliahku.app.domain.model.WeatherAssessment
+import com.jadwalkuliahku.app.domain.model.WeatherEvaluator
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
@@ -29,7 +32,9 @@ import java.util.Locale
 
 data class CourseWithWeather(
     val course: Course,
-    val weatherAlert: WeatherAlert?
+    val weatherAlert: WeatherAlert?,
+    val weatherAssessment: WeatherAssessment? = null,
+    val hourlyForecasts: List<HourlyForecast> = emptyList()
 )
 
 data class TodayUiState(
@@ -38,9 +43,11 @@ data class TodayUiState(
     val travelBufferMinutes: Int = 30,
     val courses: List<CourseWithWeather> = emptyList(),
     val overallAlert: WeatherAlert? = null,
+    val overallAssessment: WeatherAssessment? = null,
     val isRefreshing: Boolean = false,
     val refreshFeedbackMessage: String? = null,
-    val lastSyncText: String = ""
+    val lastSyncText: String = "",
+    val hourlyForecasts: List<HourlyForecast> = emptyList()
 )
 
 class TodayViewModel(
@@ -92,7 +99,6 @@ class TodayViewModel(
                 weatherRepository.getCurrentWeatherFlow()
             ) { prefs, courses, forecasts, currentWeather ->
                 val now = clock()
-                val dayOfWeek = now.dayOfWeek.value
                 val currentDate = now.toLocalDate()
                 val todayIso = currentDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
                 val dateText = formatDateIndonesian(currentDate)
@@ -110,11 +116,41 @@ class TodayViewModel(
 
                     val matchingForecasts = forecasts.filter { it.timestampIso in startIso..endIso }
                     val alert = evaluateWeatherAlertUseCase(matchingForecasts, course.isOfflineClass)
-                    CourseWithWeather(course = course, weatherAlert = alert)
+
+                    // Map schedule start time (HH:00) to corresponding HourlyForecast
+                    val courseStartHour = (course.startTimeMinutes / 60).coerceIn(0, 23)
+                    val courseStartIso = String.format(Locale.US, "%sT%02d:00", todayIso, courseStartHour)
+                    val hourlyForecast = forecasts.find { it.timestampIso == courseStartIso || it.timestampIso.startsWith(courseStartIso) }
+                        ?: matchingForecasts.firstOrNull()
+
+                    val assessment = if (hourlyForecast != null) {
+                        WeatherEvaluator.evaluateHourlyClass(
+                            tempC = hourlyForecast.temperatureC,
+                            precipProb = hourlyForecast.precipitationProb,
+                            weatherCode = hourlyForecast.weatherCode,
+                            windKmh = hourlyForecast.windSpeedKmh
+                        )
+                    } else null
+
+                    // Centered surrounding window of 5-6 hours around travel buffer and class hours
+                    val travelStartHour = startHour
+                    val classEndHour = endHour
+                    val centerHour = (travelStartHour + classEndHour) / 2
+                    val minHour = (centerHour - 2).coerceAtLeast(0)
+                    val windowStartIso = String.format(Locale.US, "%sT%02d:00", todayIso, minHour)
+                    val courseHourlyForecasts = forecasts.filter { it.timestampIso >= windowStartIso }.take(6)
+
+                    CourseWithWeather(
+                        course = course,
+                        weatherAlert = alert,
+                        weatherAssessment = assessment,
+                        hourlyForecasts = courseHourlyForecasts
+                    )
                 }
 
                 val todayForecasts = forecasts.filter { it.timestampIso.startsWith(todayIso) }
                 val currentHourIso = String.format(Locale.US, "%sT%02d:00", todayIso, now.hour)
+                val upcomingHourly = forecasts.filter { it.timestampIso >= currentHourIso }.take(12)
 
                 val overallAlert = if (currentWeather != null) {
                     evaluateWeatherAlertUseCase.evaluateCurrentWeather(
@@ -145,6 +181,26 @@ class TodayViewModel(
                     }
                 }
 
+                val overallAssessment = if (currentWeather != null) {
+                    WeatherEvaluator.evaluateCurrent(
+                        tempC = currentWeather.temperatureC,
+                        weatherCode = currentWeather.weatherCode,
+                        windKmh = currentWeather.windSpeedKmh,
+                        precipitationMm = currentWeather.precipitationMm
+                    )
+                } else {
+                    val currentHourForecast = forecasts.find { it.timestampIso.startsWith(currentHourIso) }
+                        ?: todayForecasts.firstOrNull()
+                    if (currentHourForecast != null) {
+                        WeatherEvaluator.evaluateCurrent(
+                            tempC = currentHourForecast.temperatureC,
+                            weatherCode = currentHourForecast.weatherCode,
+                            windKmh = currentHourForecast.windSpeedKmh,
+                            precipitationMm = currentHourForecast.precipitationMm
+                        )
+                    } else null
+                }
+
                 val lastSyncText = formatLastSync(prefs.lastManualRefreshMillis)
 
                 TodayUiState(
@@ -153,7 +209,9 @@ class TodayViewModel(
                     travelBufferMinutes = prefs.travelBufferMinutes,
                     courses = coursesWithWeather,
                     overallAlert = overallAlert,
-                    lastSyncText = lastSyncText
+                    overallAssessment = overallAssessment,
+                    lastSyncText = lastSyncText,
+                    hourlyForecasts = upcomingHourly
                 )
             }.collect { newState ->
                 _uiState.update { current ->

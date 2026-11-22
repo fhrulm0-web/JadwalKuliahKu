@@ -1,6 +1,7 @@
 package com.jadwalkuliahku.app.ui.settings
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
+import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
@@ -140,5 +141,33 @@ class SettingsViewModelTest {
 
         verify { notificationHelper.showTestNotification(any(), any()) }
         assertNotNull(viewModel.uiState.value.feedbackMessage)
+    }
+
+    @Test
+    fun `searchCampus with locationSearchHelper uses helper and populates results`() = runTest(testDispatcher) {
+        val locationSearchHelper: LocationSearchHelper = mockk(relaxed = true)
+        val customVm = SettingsViewModel(
+            campusPreferencesRepository = campusPreferencesRepository,
+            weatherRepository = weatherRepository,
+            notificationHelper = notificationHelper,
+            locationSearchHelper = locationSearchHelper,
+            dispatchers = appDispatchers
+        )
+        val mockResults = listOf(
+            CampusLocation(
+                name = "Koordinat Kustom",
+                subLabel = "Lat: -0.535, Lon: 117.124",
+                latitude = -0.535,
+                longitude = 117.124
+            )
+        )
+        coEvery { locationSearchHelper.search("-0.535, 117.124") } returns mockResults
+
+        customVm.onSearchQueryChanged("-0.535, 117.124")
+        advanceTimeBy(500L)
+        advanceUntilIdle()
+
+        assertEquals(1, customVm.uiState.value.searchResults.size)
+        assertEquals("Koordinat Kustom", customVm.uiState.value.searchResults.first().name)
     }
 }

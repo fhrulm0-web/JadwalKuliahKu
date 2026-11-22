@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
+import com.jadwalkuliahku.app.domain.model.WeatherAssessment
 import com.jadwalkuliahku.app.ui.components.WeatherBadge
 import com.jadwalkuliahku.app.ui.util.formatMinutesToTime
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
@@ -44,6 +45,7 @@ import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
 fun CourseItemCard(
     course: Course,
     weatherAlert: WeatherAlert? = null,
+    weatherAssessment: WeatherAssessment? = null,
     onCourseClick: (Course) -> Unit = {},
     onWeatherBadgeClick: ((WeatherAlert, Course) -> Unit)? = null,
     showActiveToggle: Boolean = false,
@@ -106,6 +108,7 @@ fun CourseItemCard(
                 } else {
                     WeatherBadge(
                         weatherAlert = weatherAlert,
+                        weatherAssessment = weatherAssessment,
                         isOfflineClass = course.isOfflineClass,
                         modifier = if (weatherAlert != null && onWeatherBadgeClick != null) {
                             Modifier.clickable { onWeatherBadgeClick(weatherAlert, course) }

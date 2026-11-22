@@ -1,12 +1,15 @@
 package com.jadwalkuliahku.app.ui.today
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
+import com.jadwalkuliahku.app.domain.model.AlertLevel
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
+import com.jadwalkuliahku.app.domain.model.WeatherAssessment
+import com.jadwalkuliahku.app.domain.model.WeatherEvaluator
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
@@ -26,6 +29,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -294,5 +298,142 @@ class TodayViewModelTest {
         assertEquals(1, state.courses.size)
         assertEquals(WeatherAlertLevel.LEVEL_2, state.courses[0].weatherAlert?.level)
         assertEquals("[Peringatan] Potensi hujan lebat/petir saat kuliah.", state.courses[0].weatherAlert?.summaryText)
+    }
+
+    @Test
+    fun `maps course schedule start time to corresponding hourly forecast and computes WeatherAssessment`() = runTest(testDispatcher) {
+        val courseMorning = Course(
+            id = 1,
+            courseName = "Fisika Dasar",
+            dayOfWeek = 1, // Monday
+            startTimeMinutes = 480, // 08:00
+            endTimeMinutes = 600
+        )
+        val courseAfternoon = Course(
+            id = 2,
+            courseName = "Algoritma & Struktur Data",
+            dayOfWeek = 1, // Monday
+            startTimeMinutes = 780, // 13:00
+            endTimeMinutes = 900
+        )
+
+        val forecast8am = HourlyForecast(
+            timestampIso = "2026-11-23T08:00",
+            temperatureC = 25.0,
+            precipitationProb = 12,
+            precipitationMm = 0.0,
+            windSpeedKmh = 10.0,
+            weatherCode = 1,
+            fetchedAtEpochMillis = System.currentTimeMillis()
+        )
+        val forecast13pm = HourlyForecast(
+            timestampIso = "2026-11-23T13:00",
+            temperatureC = 30.0,
+            precipitationProb = 55,
+            precipitationMm = 0.5,
+            windSpeedKmh = 15.0,
+            weatherCode = 61,
+            fetchedAtEpochMillis = System.currentTimeMillis()
+        )
+
+        every { courseRepository.getCoursesByDayFlow(1) } returns flowOf(listOf(courseMorning, courseAfternoon))
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(listOf(forecast8am, forecast13pm))
+
+        val dummyAlert = WeatherAlert(
+            level = WeatherAlertLevel.LEVEL_0,
+            summaryText = "Aman",
+            temperatureC = 25.0,
+            precipitationProb = 12
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns dummyAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns dummyAlert
+
+        viewModel = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            dispatchers = appDispatchers,
+            clock = { fixedZonedDateTime }
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(2, state.courses.size)
+
+        // Morning course: 08:00 -> forecast8am (12% rain -> AMAN)
+        val morningAssessment = state.courses[0].weatherAssessment
+        assertNotNull(morningAssessment)
+        assertEquals(AlertLevel.AMAN, morningAssessment?.level)
+        assertEquals("Aman", morningAssessment?.title)
+        assertEquals("Aman • 25°C • 12% Hujan", morningAssessment?.badgeText)
+
+        // Afternoon course: 13:00 -> forecast13pm (55% rain, code 61 -> WASPADA)
+        val afternoonAssessment = state.courses[1].weatherAssessment
+        assertNotNull(afternoonAssessment)
+        assertEquals(AlertLevel.WASPADA, afternoonAssessment?.level)
+        assertEquals("Waspada", afternoonAssessment?.title)
+        assertEquals("Waspada • 30°C • 55% Hujan", afternoonAssessment?.badgeText)
+
+        // Overall banner assessment should also be computed
+        assertNotNull(state.overallAssessment)
+
+        // Hourly forecasts propagation for bottom sheet chart
+        assertFalse(state.hourlyForecasts.isEmpty())
+        assertEquals(2, state.hourlyForecasts.size)
+        assertFalse(state.courses[0].hourlyForecasts.isEmpty())
+        assertTrue(state.courses[0].hourlyForecasts.any { it.timestampIso == "2026-11-23T08:00" })
+        assertFalse(state.courses[1].hourlyForecasts.isEmpty())
+        assertTrue(state.courses[1].hourlyForecasts.any { it.timestampIso == "2026-11-23T13:00" })
+    }
+
+    @Test
+    fun `hourly mapping handles BAHAYA alert level when precipitation or wind is high`() = runTest(testDispatcher) {
+        val stormCourse = Course(
+            id = 3,
+            courseName = "Praktikum Jaringan",
+            dayOfWeek = 1,
+            startTimeMinutes = 600, // 10:00
+            endTimeMinutes = 720
+        )
+        val stormForecast = HourlyForecast(
+            timestampIso = "2026-11-23T10:00",
+            temperatureC = 23.0,
+            precipitationProb = 85,
+            precipitationMm = 10.0,
+            windSpeedKmh = 45.0,
+            weatherCode = 95,
+            fetchedAtEpochMillis = System.currentTimeMillis()
+        )
+
+        every { courseRepository.getCoursesByDayFlow(1) } returns flowOf(listOf(stormCourse))
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(listOf(stormForecast))
+
+        val severeAlert = WeatherAlert(
+            level = WeatherAlertLevel.LEVEL_2,
+            summaryText = "Bahaya",
+            temperatureC = 23.0,
+            precipitationProb = 85
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns severeAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns severeAlert
+
+        viewModel = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            dispatchers = appDispatchers,
+            clock = { fixedZonedDateTime }
+        )
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(1, state.courses.size)
+        val assessment = state.courses[0].weatherAssessment
+        assertNotNull(assessment)
+        assertEquals(AlertLevel.BAHAYA, assessment?.level)
+        assertEquals("Bahaya", assessment?.title)
+        assertEquals("Bahaya • 23°C • 85% Hujan", assessment?.badgeText)
     }
 }

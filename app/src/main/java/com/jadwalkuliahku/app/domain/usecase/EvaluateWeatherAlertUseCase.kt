@@ -1,14 +1,17 @@
 package com.jadwalkuliahku.app.domain.usecase
 
+import com.jadwalkuliahku.app.domain.model.AlertLevel
 import com.jadwalkuliahku.app.domain.model.CurrentWeather
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
+import com.jadwalkuliahku.app.domain.model.WeatherAssessment
+import com.jadwalkuliahku.app.domain.model.WeatherEvaluator
 
 class EvaluateWeatherAlertUseCase {
 
-    private val level2WeatherCodes = setOf(61, 63, 65, 66, 67, 81, 82, 95, 96, 99)
-    private val level1WeatherCodes = setOf(45, 48, 51, 53, 55, 80)
+    private val level2WeatherCodes = WeatherEvaluator.SEVERE_WEATHER_CODES
+    private val level1WeatherCodes = WeatherEvaluator.RAIN_WEATHER_CODES
 
     fun calculateAlertLevel(
         weatherCode: Int,
@@ -16,16 +19,20 @@ class EvaluateWeatherAlertUseCase {
         precipitationProb: Int,
         windSpeedKmh: Double
     ): WeatherAlertLevel {
+        val isLevel2 = weatherCode in level2WeatherCodes ||
+            precipitationProb >= WeatherEvaluator.PRECIP_PROB_BAHAYA ||
+            precipitationMm >= WeatherEvaluator.PRECIP_MM_BAHAYA ||
+            windSpeedKmh >= WeatherEvaluator.WIND_KMH_BAHAYA
+
+        val isLevel1 = precipitationProb in WeatherEvaluator.PRECIP_PROB_WASPADA..<WeatherEvaluator.PRECIP_PROB_BAHAYA ||
+            precipitationMm in WeatherEvaluator.PRECIP_MM_WASPADA..<WeatherEvaluator.PRECIP_MM_BAHAYA ||
+            windSpeedKmh in WeatherEvaluator.WIND_KMH_WASPADA..<WeatherEvaluator.WIND_KMH_BAHAYA ||
+            (weatherCode in level1WeatherCodes && (precipitationProb >= WeatherEvaluator.PRECIP_PROB_WASPADA || precipitationMm >= WeatherEvaluator.PRECIP_MM_WASPADA))
+
         return when {
-            weatherCode in level2WeatherCodes || precipitationProb >= 70 || precipitationMm >= 2.0 -> {
-                WeatherAlertLevel.LEVEL_2
-            }
-            weatherCode in level1WeatherCodes || precipitationProb in 40..69 || precipitationMm > 0.0 || windSpeedKmh >= 30.0 -> {
-                WeatherAlertLevel.LEVEL_1
-            }
-            else -> {
-                WeatherAlertLevel.LEVEL_0
-            }
+            isLevel2 -> WeatherAlertLevel.LEVEL_2
+            isLevel1 -> WeatherAlertLevel.LEVEL_1
+            else -> WeatherAlertLevel.LEVEL_0
         }
     }
 
@@ -140,8 +147,8 @@ class EvaluateWeatherAlertUseCase {
             it.timestampIso.take(13) == currentWeather.timestampIso.take(13)
         }
         val precipProb = matchingHour?.precipitationProb ?: when {
-            currentWeather.precipitationMm >= 2.0 -> 80
-            currentWeather.precipitationMm > 0.0 -> 50
+            currentWeather.precipitationMm >= WeatherEvaluator.PRECIP_MM_BAHAYA -> 80
+            currentWeather.precipitationMm >= WeatherEvaluator.PRECIP_MM_WASPADA -> 50
             else -> 0
         }
 
@@ -183,4 +190,35 @@ class EvaluateWeatherAlertUseCase {
         const val STALENESS_THRESHOLD_MILLIS = 12 * 60 * 60 * 1000L // 12 hours
         const val FALLBACK_OFFLINE_TEXT = "Prakiraan cuaca tidak tersedia (mode offline)."
     }
+
+    fun evaluateAssessment(currentWeather: CurrentWeather): WeatherAssessment {
+        return WeatherEvaluator.evaluateCurrent(
+            tempC = currentWeather.temperatureC,
+            weatherCode = currentWeather.weatherCode,
+            windKmh = currentWeather.windSpeedKmh,
+            precipitationMm = currentWeather.precipitationMm
+        )
+    }
+
+    fun evaluateAssessment(hourlyForecast: HourlyForecast): WeatherAssessment {
+        return WeatherEvaluator.evaluateHourlyClass(
+            tempC = hourlyForecast.temperatureC,
+            precipProb = hourlyForecast.precipitationProb,
+            weatherCode = hourlyForecast.weatherCode,
+            windKmh = hourlyForecast.windSpeedKmh
+        )
+    }
+}
+
+fun AlertLevel.toWeatherAlertLevel(): WeatherAlertLevel = when (this) {
+    AlertLevel.AMAN -> WeatherAlertLevel.LEVEL_0
+    AlertLevel.WASPADA -> WeatherAlertLevel.LEVEL_1
+    AlertLevel.BAHAYA -> WeatherAlertLevel.LEVEL_2
+}
+
+fun WeatherAlertLevel.toAlertLevel(): AlertLevel = when (this) {
+    WeatherAlertLevel.LEVEL_0 -> AlertLevel.AMAN
+    WeatherAlertLevel.LEVEL_1 -> AlertLevel.WASPADA
+    WeatherAlertLevel.LEVEL_2 -> AlertLevel.BAHAYA
+    WeatherAlertLevel.UNKNOWN -> AlertLevel.AMAN
 }

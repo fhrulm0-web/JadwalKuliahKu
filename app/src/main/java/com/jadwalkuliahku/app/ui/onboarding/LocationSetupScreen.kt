@@ -162,7 +162,7 @@ fun LocationSetupScreen(
                     shape = RoundedCornerShape(12.dp),
                     placeholder = {
                         Text(
-                            text = "Cari nama kampus atau kota...",
+                            text = "Cari nama kampus, kota, atau koordinat (-0.53, 117.12)",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextMutedLight
                         )

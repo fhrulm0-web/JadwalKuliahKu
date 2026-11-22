@@ -214,7 +214,10 @@ fun TodayScreen(
                         shape = RoundedCornerShape(12.dp),
                         color = androidx.compose.ui.graphics.Color.Transparent
                     ) {
-                        AlertBanner(weatherAlert = uiState.overallAlert)
+                        AlertBanner(
+                            weatherAlert = uiState.overallAlert,
+                            weatherAssessment = uiState.overallAssessment
+                        )
                     }
                 }
 
@@ -255,6 +258,7 @@ fun TodayScreen(
                         CourseItemCard(
                             course = item.course,
                             weatherAlert = item.weatherAlert,
+                            weatherAssessment = item.weatherAssessment,
                             onCourseClick = { onNavigateToCourseForm(item.course.id) },
                             onWeatherBadgeClick = { alert, c ->
                                 selectedWeatherAlert = alert

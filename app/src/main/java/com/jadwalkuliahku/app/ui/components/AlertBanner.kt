@@ -23,72 +23,104 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.jadwalkuliahku.app.domain.model.AlertLevel
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
+import com.jadwalkuliahku.app.domain.model.WeatherAssessment
 import com.jadwalkuliahku.app.ui.theme.LocalWeatherColors
 
 @Composable
 fun AlertBanner(
     weatherAlert: WeatherAlert?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    weatherAssessment: WeatherAssessment? = null
 ) {
-    if (weatherAlert == null) return
+    if (weatherAlert == null && weatherAssessment == null) return
 
     val colors = LocalWeatherColors.current
 
-    val (bgColor, borderColor, textColor, title, icon) = when (weatherAlert.level) {
-        WeatherAlertLevel.LEVEL_2 -> {
-            AlertBannerConfig(
-                bgColor = colors.level2Bg,
-                borderColor = colors.level2Border,
-                textColor = colors.level2Text,
-                title = "Peringatan Cuaca Hari Ini",
-                icon = Icons.Outlined.WarningAmber
-            )
+    val config = when {
+        weatherAssessment != null -> {
+            when (weatherAssessment.level) {
+                AlertLevel.BAHAYA -> AlertBannerConfig(
+                    bgColor = colors.level2Bg,
+                    borderColor = colors.level2Border,
+                    textColor = colors.level2Text,
+                    title = weatherAssessment.title.ifBlank { "Peringatan Cuaca Hari Ini" },
+                    description = weatherAssessment.description,
+                    icon = Icons.Outlined.WarningAmber
+                )
+                AlertLevel.WASPADA -> AlertBannerConfig(
+                    bgColor = colors.level1Bg,
+                    borderColor = colors.level1Border,
+                    textColor = colors.level1Text,
+                    title = weatherAssessment.title.ifBlank { "Waspada Cuaca Hari Ini" },
+                    description = weatherAssessment.description,
+                    icon = Icons.Outlined.Info
+                )
+                AlertLevel.AMAN -> AlertBannerConfig(
+                    bgColor = colors.level0Bg,
+                    borderColor = colors.level0Border,
+                    textColor = colors.level0Text,
+                    title = weatherAssessment.title.ifBlank { "Cuaca Kondusif" },
+                    description = weatherAssessment.description,
+                    icon = Icons.Outlined.CheckCircle
+                )
+            }
         }
-        WeatherAlertLevel.LEVEL_1 -> {
-            AlertBannerConfig(
-                bgColor = colors.level1Bg,
-                borderColor = colors.level1Border,
-                textColor = colors.level1Text,
-                title = "Waspada Cuaca Hari Ini",
-                icon = Icons.Outlined.Info
-            )
+        weatherAlert != null -> {
+            when (weatherAlert.level) {
+                WeatherAlertLevel.LEVEL_2 -> AlertBannerConfig(
+                    bgColor = colors.level2Bg,
+                    borderColor = colors.level2Border,
+                    textColor = colors.level2Text,
+                    title = "Peringatan Cuaca Hari Ini",
+                    description = weatherAlert.summaryText,
+                    icon = Icons.Outlined.WarningAmber
+                )
+                WeatherAlertLevel.LEVEL_1 -> AlertBannerConfig(
+                    bgColor = colors.level1Bg,
+                    borderColor = colors.level1Border,
+                    textColor = colors.level1Text,
+                    title = "Waspada Cuaca Hari Ini",
+                    description = weatherAlert.summaryText,
+                    icon = Icons.Outlined.Info
+                )
+                WeatherAlertLevel.LEVEL_0 -> AlertBannerConfig(
+                    bgColor = colors.level0Bg,
+                    borderColor = colors.level0Border,
+                    textColor = colors.level0Text,
+                    title = "Cuaca Kondusif",
+                    description = weatherAlert.summaryText,
+                    icon = Icons.Outlined.CheckCircle
+                )
+                WeatherAlertLevel.UNKNOWN -> AlertBannerConfig(
+                    bgColor = colors.offlineBg,
+                    borderColor = colors.offlineBorder,
+                    textColor = colors.offlineText,
+                    title = "Prakiraan Cuaca Tidak Tersedia",
+                    description = weatherAlert.summaryText,
+                    icon = Icons.Outlined.CloudOff
+                )
+            }
         }
-        WeatherAlertLevel.LEVEL_0 -> {
-            AlertBannerConfig(
-                bgColor = colors.level0Bg,
-                borderColor = colors.level0Border,
-                textColor = colors.level0Text,
-                title = "Cuaca Kondusif",
-                icon = Icons.Outlined.CheckCircle
-            )
-        }
-        WeatherAlertLevel.UNKNOWN -> {
-            AlertBannerConfig(
-                bgColor = colors.offlineBg,
-                borderColor = colors.offlineBorder,
-                textColor = colors.offlineText,
-                title = "Prakiraan Cuaca Tidak Tersedia",
-                icon = Icons.Outlined.CloudOff
-            )
-        }
+        else -> return
     }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = bgColor,
-        border = BorderStroke(1.dp, borderColor)
+        color = config.bgColor,
+        border = BorderStroke(1.dp, config.borderColor)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.Top
         ) {
             Icon(
-                imageVector = icon,
+                imageVector = config.icon,
                 contentDescription = null,
-                tint = textColor,
+                tint = config.textColor,
                 modifier = Modifier
                     .size(20.dp)
                     .padding(top = 2.dp)
@@ -96,14 +128,14 @@ fun AlertBanner(
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = config.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = textColor
+                    color = config.textColor
                 )
                 Text(
-                    text = weatherAlert.summaryText,
+                    text = config.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = textColor,
+                    color = config.textColor,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -116,5 +148,6 @@ private data class AlertBannerConfig(
     val borderColor: androidx.compose.ui.graphics.Color,
     val textColor: androidx.compose.ui.graphics.Color,
     val title: String,
+    val description: String,
     val icon: ImageVector
 )

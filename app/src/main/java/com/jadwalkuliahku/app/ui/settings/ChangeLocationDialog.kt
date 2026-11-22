@@ -88,7 +88,7 @@ fun ChangeLocationDialog(
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = {
                         Text(
-                            text = "Ketik nama kampus / kota...",
+                            text = "Cari nama kampus, kota, atau koordinat (-0.53, 117.12)",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextMutedLight
                         )

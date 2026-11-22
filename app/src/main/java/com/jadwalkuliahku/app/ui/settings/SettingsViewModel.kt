@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.jadwalkuliahku.app.JadwalKuliahApp
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
+import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
@@ -44,8 +45,22 @@ class SettingsViewModel(
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val weatherRepository: WeatherRepository,
     private val notificationHelper: NotificationHelper,
+    private val locationSearchHelper: LocationSearchHelper? = null,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) : ViewModel() {
+
+    constructor(
+        campusPreferencesRepository: CampusPreferencesRepository,
+        weatherRepository: WeatherRepository,
+        notificationHelper: NotificationHelper,
+        dispatchers: AppDispatchers
+    ) : this(
+        campusPreferencesRepository = campusPreferencesRepository,
+        weatherRepository = weatherRepository,
+        notificationHelper = notificationHelper,
+        locationSearchHelper = null,
+        dispatchers = dispatchers
+    )
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -125,21 +140,17 @@ class SettingsViewModel(
     private suspend fun performSearch(query: String) {
         _uiState.update { it.copy(isSearching = true) }
         try {
-            val result = weatherRepository.searchCampusLocation(query = query)
-            if (result.isSuccess) {
-                _uiState.update {
-                    it.copy(
-                        searchResults = result.getOrDefault(emptyList()),
-                        isSearching = false
-                    )
-                }
+            val results = if (locationSearchHelper != null) {
+                locationSearchHelper.search(query)
             } else {
-                _uiState.update {
-                    it.copy(
-                        searchResults = emptyList(),
-                        isSearching = false
-                    )
-                }
+                val result = weatherRepository.searchCampusLocation(query = query)
+                result.getOrDefault(emptyList())
+            }
+            _uiState.update {
+                it.copy(
+                    searchResults = results,
+                    isSearching = false
+                )
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
@@ -242,6 +253,7 @@ class SettingsViewModel(
                     campusPreferencesRepository = container.campusPreferencesRepository,
                     weatherRepository = container.weatherRepository,
                     notificationHelper = container.notificationHelper,
+                    locationSearchHelper = container.locationSearchHelper,
                     dispatchers = container.dispatchers
                 )
             }

@@ -89,7 +89,34 @@ class EvaluateWeatherAlertUseCaseTest {
     }
 
     @Test
-    fun invoke_level2ByPrecipitationAmount2Mm_offlineClass() {
+    fun invoke_level2ByPrecipitationAmount5Mm_offlineClass() {
+        val forecasts = listOf(
+            HourlyForecast(
+                timestampIso = "2026-11-20T08:00",
+                temperatureC = 23.0,
+                precipitationProb = 30,
+                precipitationMm = 5.0,
+                windSpeedKmh = 10.0,
+                weatherCode = 1,
+                fetchedAtEpochMillis = baseEpoch
+            )
+        )
+
+        val alert = useCase(
+            cachedForecasts = forecasts,
+            isOfflineClass = true,
+            currentTimeMillis = baseEpoch
+        )
+
+        assertEquals(WeatherAlertLevel.LEVEL_2, alert.level)
+        assertEquals(
+            "[Peringatan] Potensi hujan lebat/petir (30%, 23C) saat kuliah. Siapkan jas hujan dan berangkat lebih awal.",
+            alert.summaryText
+        )
+    }
+
+    @Test
+    fun invoke_level1ByPrecipitationAmount2Mm_offlineClass() {
         val forecasts = listOf(
             HourlyForecast(
                 timestampIso = "2026-11-20T08:00",
@@ -108,9 +135,9 @@ class EvaluateWeatherAlertUseCaseTest {
             currentTimeMillis = baseEpoch
         )
 
-        assertEquals(WeatherAlertLevel.LEVEL_2, alert.level)
+        assertEquals(WeatherAlertLevel.LEVEL_1, alert.level)
         assertEquals(
-            "[Peringatan] Potensi hujan lebat/petir (30%, 23C) saat kuliah. Siapkan jas hujan dan berangkat lebih awal.",
+            "[Waspada] Potensi gerimis/berangin (30%, 23C) selama jam kuliah. Bawa payung.",
             alert.summaryText
         )
     }
@@ -197,13 +224,13 @@ class EvaluateWeatherAlertUseCaseTest {
     }
 
     @Test
-    fun invoke_level1ByWeatherCode51Drizzle_offlineClass() {
+    fun invoke_level1ByWeatherCode51DrizzleWithSufficientProb_offlineClass() {
         val forecasts = listOf(
             HourlyForecast(
                 timestampIso = "2026-11-20T08:00",
                 temperatureC = 25.0,
-                precipitationProb = 15,
-                precipitationMm = 0.1,
+                precipitationProb = 45,
+                precipitationMm = 0.5,
                 windSpeedKmh = 8.0,
                 weatherCode = 51,
                 fetchedAtEpochMillis = baseEpoch
@@ -218,7 +245,34 @@ class EvaluateWeatherAlertUseCaseTest {
 
         assertEquals(WeatherAlertLevel.LEVEL_1, alert.level)
         assertEquals(
-            "[Waspada] Potensi gerimis/berangin (15%, 25C) selama jam kuliah. Bawa payung.",
+            "[Waspada] Potensi gerimis/berangin (45%, 25C) selama jam kuliah. Bawa payung.",
+            alert.summaryText
+        )
+    }
+
+    @Test
+    fun invoke_level0ByWeatherCode51DrizzleWithLowProb_offlineClass() {
+        val forecasts = listOf(
+            HourlyForecast(
+                timestampIso = "2026-11-20T08:00",
+                temperatureC = 25.0,
+                precipitationProb = 24,
+                precipitationMm = 0.0,
+                windSpeedKmh = 8.0,
+                weatherCode = 51,
+                fetchedAtEpochMillis = baseEpoch
+            )
+        )
+
+        val alert = useCase(
+            cachedForecasts = forecasts,
+            isOfflineClass = true,
+            currentTimeMillis = baseEpoch
+        )
+
+        assertEquals(WeatherAlertLevel.LEVEL_0, alert.level)
+        assertEquals(
+            "[Aman] Cuaca kondusif (25C, peluang hujan 24%) selama jam kuliah.",
             alert.summaryText
         )
     }
@@ -366,7 +420,7 @@ class EvaluateWeatherAlertUseCaseTest {
             temperatureC = 24.0,
             relativeHumidity = 85,
             apparentTemperatureC = 25.0,
-            precipitationMm = 0.2,
+            precipitationMm = 0.5,
             windSpeedKmh = 12.0,
             weatherCode = 51,
             fetchedAtEpochMillis = baseEpoch
@@ -455,15 +509,19 @@ class EvaluateWeatherAlertUseCaseTest {
         )
         assertEquals(
             WeatherAlertLevel.LEVEL_2,
-            useCase.calculateAlertLevel(weatherCode = 0, precipitationMm = 2.5, precipitationProb = 10, windSpeedKmh = 10.0)
+            useCase.calculateAlertLevel(weatherCode = 0, precipitationMm = 5.0, precipitationProb = 10, windSpeedKmh = 10.0)
         )
         assertEquals(
             WeatherAlertLevel.LEVEL_2,
             useCase.calculateAlertLevel(weatherCode = 0, precipitationMm = 0.0, precipitationProb = 75, windSpeedKmh = 10.0)
         )
         assertEquals(
+            WeatherAlertLevel.LEVEL_2,
+            useCase.calculateAlertLevel(weatherCode = 0, precipitationMm = 0.0, precipitationProb = 10, windSpeedKmh = 40.0)
+        )
+        assertEquals(
             WeatherAlertLevel.LEVEL_1,
-            useCase.calculateAlertLevel(weatherCode = 51, precipitationMm = 0.0, precipitationProb = 10, windSpeedKmh = 10.0)
+            useCase.calculateAlertLevel(weatherCode = 51, precipitationMm = 0.5, precipitationProb = 10, windSpeedKmh = 10.0)
         )
         assertEquals(
             WeatherAlertLevel.LEVEL_1,
@@ -479,7 +537,51 @@ class EvaluateWeatherAlertUseCaseTest {
         )
         assertEquals(
             WeatherAlertLevel.LEVEL_0,
+            useCase.calculateAlertLevel(weatherCode = 51, precipitationMm = 0.0, precipitationProb = 24, windSpeedKmh = 10.0)
+        )
+        assertEquals(
+            WeatherAlertLevel.LEVEL_0,
             useCase.calculateAlertLevel(weatherCode = 0, precipitationMm = 0.0, precipitationProb = 10, windSpeedKmh = 10.0)
         )
+    }
+
+    @Test
+    fun evaluateAssessment_integratesWithWeatherEvaluator() {
+        val current = CurrentWeather(
+            timestampIso = "2026-11-20T10:00",
+            temperatureC = 25.0,
+            relativeHumidity = 70,
+            apparentTemperatureC = 26.0,
+            precipitationMm = 0.5,
+            windSpeedKmh = 12.0,
+            weatherCode = 61,
+            fetchedAtEpochMillis = baseEpoch
+        )
+        val assessment = useCase.evaluateAssessment(current)
+        assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.WASPADA, assessment.level)
+
+        val hourly = HourlyForecast(
+            timestampIso = "2026-11-20T10:00",
+            temperatureC = 22.0,
+            precipitationProb = 80,
+            precipitationMm = 3.0,
+            windSpeedKmh = 15.0,
+            weatherCode = 65,
+            fetchedAtEpochMillis = baseEpoch
+        )
+        val hourlyAssessment = useCase.evaluateAssessment(hourly)
+        assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.BAHAYA, hourlyAssessment.level)
+    }
+
+    @Test
+    fun alertLevelMappingExtensions_convertCorrectly() {
+        assertEquals(WeatherAlertLevel.LEVEL_0, com.jadwalkuliahku.app.domain.model.AlertLevel.AMAN.toWeatherAlertLevel())
+        assertEquals(WeatherAlertLevel.LEVEL_1, com.jadwalkuliahku.app.domain.model.AlertLevel.WASPADA.toWeatherAlertLevel())
+        assertEquals(WeatherAlertLevel.LEVEL_2, com.jadwalkuliahku.app.domain.model.AlertLevel.BAHAYA.toWeatherAlertLevel())
+
+        assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.AMAN, WeatherAlertLevel.LEVEL_0.toAlertLevel())
+        assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.WASPADA, WeatherAlertLevel.LEVEL_1.toAlertLevel())
+        assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.BAHAYA, WeatherAlertLevel.LEVEL_2.toAlertLevel())
+        assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.AMAN, WeatherAlertLevel.UNKNOWN.toAlertLevel())
     }
 }

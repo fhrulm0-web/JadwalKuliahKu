@@ -139,4 +139,56 @@ class OpenMeteoDtoSerializationTest {
         val response = json.decodeFromString<GeocodingResponseDto>(payload)
         assertTrue(response.results.isNullOrEmpty())
     }
+
+    @Test
+    fun parseForecastResponse_withStreamlinedParams_deserializesWithDefaults() {
+        val payload = """
+            {
+                "latitude": -6.9147,
+                "longitude": 107.6098,
+                "timezone": "auto",
+                "current": {
+                    "time": "2026-11-20T10:00",
+                    "temperature_2m": 25.5,
+                    "precipitation": 0.5,
+                    "weather_code": 61,
+                    "wind_speed_10m": 12.3
+                },
+                "hourly": {
+                    "time": ["2026-11-20T10:00"],
+                    "temperature_2m": [25.5],
+                    "precipitation_probability": [40],
+                    "weather_code": [61],
+                    "wind_speed_10m": [12.3]
+                }
+            }
+        """.trimIndent()
+
+        val response = json.decodeFromString<ForecastResponseDto>(payload)
+        assertNotNull(response.current)
+        assertEquals(25.5, response.current!!.temperature2m, 0.01)
+        assertEquals(0.5, response.current!!.precipitation, 0.01)
+        assertEquals(61, response.current!!.weatherCode)
+        assertEquals(12.3, response.current!!.windSpeed10m, 0.01)
+        assertEquals(0, response.current!!.relativeHumidity2m)
+        assertEquals(0.0, response.current!!.apparentTemperature, 0.01)
+
+        assertNotNull(response.hourly)
+        assertEquals(listOf(40), response.hourly!!.precipitationProbability)
+        assertTrue(response.hourly!!.precipitation.isEmpty())
+    }
+
+    @Test
+    fun openMeteoApi_defaultConstantsMatchSpec() {
+        assertEquals(
+            "temperature_2m,precipitation,weather_code,wind_speed_10m",
+            com.jadwalkuliahku.app.core.network.OpenMeteoApi.DEFAULT_CURRENT_PARAMS
+        )
+        assertEquals(
+            "temperature_2m,precipitation_probability,weather_code,wind_speed_10m",
+            com.jadwalkuliahku.app.core.network.OpenMeteoApi.DEFAULT_HOURLY_PARAMS
+        )
+        assertEquals("auto", com.jadwalkuliahku.app.core.network.OpenMeteoApi.DEFAULT_TIMEZONE)
+        assertEquals(2, com.jadwalkuliahku.app.core.network.OpenMeteoApi.DEFAULT_FORECAST_DAYS)
+    }
 }

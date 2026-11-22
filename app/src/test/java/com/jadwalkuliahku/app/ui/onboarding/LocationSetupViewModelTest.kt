@@ -1,6 +1,7 @@
 package com.jadwalkuliahku.app.ui.onboarding
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
+import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
@@ -126,5 +127,58 @@ class LocationSetupViewModelTest {
             weatherRepository.fetchAndCacheForecast(-6.89, 107.61)
         }
         assertTrue(viewModel.uiState.value.isSaved)
+    }
+
+    @Test
+    fun `search with locationSearchHelper uses hybrid helper and populates results`() = runTest(testDispatcher) {
+        val locationSearchHelper: LocationSearchHelper = mockk(relaxed = true)
+        val customVm = LocationSetupViewModel(
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            locationSearchHelper = locationSearchHelper,
+            dispatchers = appDispatchers
+        )
+        val dummyResult = CampusLocation(
+            id = 99L,
+            name = "Polnes Samarinda",
+            latitude = -0.5350,
+            longitude = 117.1240,
+            country = "Indonesia",
+            adminRegion = "Kalimantan Timur"
+        )
+        coEvery { locationSearchHelper.search("Polnes") } returns listOf(dummyResult)
+
+        customVm.onQueryChanged("Polnes")
+        advanceTimeBy(450L)
+        advanceUntilIdle()
+
+        assertEquals(1, customVm.uiState.value.searchResults.size)
+        assertEquals("Polnes Samarinda", customVm.uiState.value.searchResults.first().name)
+        assertTrue(customVm.uiState.value.hasSearched)
+    }
+
+    @Test
+    fun `coordinate search with locationSearchHelper parses custom coordinate location`() = runTest(testDispatcher) {
+        val locationSearchHelper: LocationSearchHelper = mockk(relaxed = true)
+        val customVm = LocationSetupViewModel(
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            locationSearchHelper = locationSearchHelper,
+            dispatchers = appDispatchers
+        )
+        val coordResult = CampusLocation(
+            name = "Koordinat Kustom",
+            subLabel = "Lat: -0.535, Lon: 117.124",
+            latitude = -0.535,
+            longitude = 117.124
+        )
+        coEvery { locationSearchHelper.search("-0.535, 117.124") } returns listOf(coordResult)
+
+        customVm.onQueryChanged("-0.535, 117.124")
+        advanceTimeBy(450L)
+        advanceUntilIdle()
+
+        assertEquals(1, customVm.uiState.value.searchResults.size)
+        assertEquals("Koordinat Kustom", customVm.uiState.value.searchResults.first().name)
     }
 }

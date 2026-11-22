@@ -67,7 +67,7 @@ fun CampusLocationItem(
                     style = MaterialTheme.typography.titleMedium,
                     color = TextPrimaryLight
                 )
-                val region = listOfNotNull(location.adminRegion, location.country).joinToString(", ")
+                val region = location.subLabel ?: listOfNotNull(location.adminRegion, location.country).joinToString(", ")
                 if (region.isNotBlank()) {
                     Text(
                         text = region,

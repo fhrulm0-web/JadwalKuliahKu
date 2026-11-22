@@ -320,3 +320,176 @@
 - [x] All unit and integration test suites pass cleanly.
 - [x] Full application builds without errors (`./gradlew assembleDebug`).
 - [x] Entire user flow (Onboarding -> Today -> Weekly -> Add/Edit Course -> Alarm & Weather Evaluation) verified.
+
+---
+
+# Weather Alert Threshold Refinement & Standardization
+
+## Task 15: Refactor WeatherEvaluator with Unified Thresholds
+**Description:** Refactor `WeatherEvaluator` to establish clear, unified threshold boundaries for hourly class forecasts and real-time banner assessments. Ensure rain weather codes (51-67, 80-82) only trigger Waspada when accompanied by precipitation probability >= 40% or precipitation amount >= 0.5mm, and fix Level 2 banner title to "Peringatan Cuaca Ekstrem".
+**Acceptance criteria:**
+- [x] Shared threshold constants defined (precip prob 40/70%, precip mm 0.5/5.0mm, wind 25/40 km/h, severe codes).
+- [x] `evaluateHourlyClass` returns `AMAN` when precipProb < 40% even if weatherCode is 51 or 61.
+- [x] `evaluateCurrent` returns `AMAN` ("Cuaca Kondusif") under calm conditions (wind < 25 km/h, precip < 0.5 mm).
+- [x] `evaluateCurrent` returns title "Peringatan Cuaca Ekstrem" for `AlertLevel.BAHAYA`.
+**Verification:**
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*WeatherEvaluatorTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/model/WeatherEvaluator.kt`
+**Estimated scope:** Small (1 file)
+
+## Task 16: Align EvaluateWeatherAlertUseCase with Unified Thresholds
+**Description:** Harmonize `EvaluateWeatherAlertUseCase.calculateAlertLevel` with the unified threshold rules, removing slight rain (code 61) from Level 2, setting Level 2 rain threshold to >= 5.0mm, Level 1 to >= 0.5mm, and ensuring wind >= 40 km/h triggers Level 2.
+**Acceptance criteria:**
+- [x] Code 61 removed from `level2WeatherCodes`.
+- [x] Precipitation >= 5.0mm or probability >= 70% triggers `WeatherAlertLevel.LEVEL_2`.
+- [x] Precipitation in 0.5..<5.0mm or probability in 40..69% triggers `WeatherAlertLevel.LEVEL_1`.
+- [x] Wind speed >= 40 km/h triggers `WeatherAlertLevel.LEVEL_2`.
+**Verification:**
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*EvaluateWeatherAlertUseCaseTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 15
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/usecase/EvaluateWeatherAlertUseCase.kt`
+**Estimated scope:** Small (1 file)
+
+## Task 17: Add Weather Threshold Legend to WeatherAlertBottomSheet
+**Description:** Add an informative and clean threshold guidance card in `WeatherAlertBottomSheet` to display the clear boundaries between Aman (<40%), Waspada (40-69%), and Bahaya (>=70% or severe storm).
+**Acceptance criteria:**
+- [x] Clean threshold guidance card displayed in the bottom sheet.
+- [x] Typography and design tokens strictly match Material 3 specifications.
+- [x] Zero decorative emojis used.
+**Verification:**
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 15, Task 16
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/components/WeatherAlertBottomSheet.kt`
+**Estimated scope:** Small (1 file)
+
+## Task 18: Update Unit Tests across Weather Domain and Presentation
+**Description:** Update test suites in `WeatherEvaluatorTest`, `EvaluateWeatherAlertUseCaseTest`, and `TodayViewModelTest` to test new boundary conditions, specifically asserting that 24% precipitation probability with rain codes evaluates to AMAN and 43% evaluates to WASPADA.
+**Acceptance criteria:**
+- [x] Test verifying 24% rain probability with code 61 returns `AlertLevel.AMAN` passes.
+- [x] Test verifying 43% rain probability returns `AlertLevel.WASPADA` passes.
+- [x] All boundary condition tests in `EvaluateWeatherAlertUseCaseTest` and `TodayViewModelTest` pass.
+**Verification:**
+- [x] Tests pass: `./gradlew testDebugUnitTest`
+- [x] Build succeeds: `./gradlew assembleDebug`
+**Dependencies:** Task 15, Task 16, Task 17
+**Files likely touched:**
+- `app/src/test/java/com/jadwalkuliahku/app/domain/model/WeatherEvaluatorTest.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/usecase/EvaluateWeatherAlertUseCaseTest.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/today/TodayViewModelTest.kt`
+**Estimated scope:** Medium (3 files)
+
+## Checkpoint 6: Verification & Final Quality Gate
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Application builds without error (`./gradlew assembleDebug`).
+- [x] Graphify knowledge graph updated (`graphify update .`).
+
+---
+
+# Hourly Weather Forecast Chart Data Piping
+
+## Task 19: Expose Upcoming and Surrounding Hourly Forecasts in TodayViewModel
+**Description:** Update `CourseWithWeather` and `TodayUiState` in `TodayViewModel` to compute and expose a 5-6 hour surrounding forecast window for courses and upcoming hourly forecasts for the overall campus banner.
+**Acceptance criteria:**
+- [ ] `CourseWithWeather` holds `hourlyForecasts` representing a 5-6 hour centered window around course travel and lecture hours.
+- [ ] `TodayUiState` holds `hourlyForecasts` representing upcoming hourly forecasts from the current hour.
+**Verification:**
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayViewModel.kt`
+**Estimated scope:** Small (1 file)
+
+## Task 20: Pipe Hourly Forecasts into WeatherAlertBottomSheet and PrecipitationBarChart
+**Description:** Update `TodayScreen` to track and pass `selectedHourlyForecasts` to `WeatherAlertBottomSheet`, and ensure `WeatherAlertBottomSheet` falls back to `alert.hourlyForecasts` so `PrecipitationBarChart` always receives multi-hour data.
+**Acceptance criteria:**
+- [ ] `TodayScreen` sets `selectedHourlyForecasts` on banner click and course badge click.
+- [ ] `WeatherAlertBottomSheet` passes non-empty hourly list to `PrecipitationBarChart`.
+- [ ] `PrecipitationBarChart` displays 6 hourly bars instead of single `"Saat Ini"` bar when forecasts exist.
+**Verification:**
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 19
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayScreen.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/components/WeatherAlertBottomSheet.kt`
+**Estimated scope:** Small (2 files)
+
+## Task 21: Verify Hourly Forecast Data Propagation in TodayViewModelTest
+**Description:** Update and expand unit tests in `TodayViewModelTest` to verify that `TodayUiState.hourlyForecasts` and `CourseWithWeather.hourlyForecasts` are properly populated and sorted.
+**Acceptance criteria:**
+- [ ] Unit tests asserting that course surrounding hourly forecasts and overall upcoming forecasts are non-empty pass.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
+**Dependencies:** Task 19, Task 20
+**Files likely touched:**
+- `app/src/test/java/com/jadwalkuliahku/app/ui/today/TodayViewModelTest.kt`
+**Estimated scope:** Small (1 file)
+
+## Checkpoint 7: Complete Verification & Final Quality Gate
+- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [ ] Graphify knowledge graph updated (`graphify update .`).
+
+---
+
+# Real-Time UI Freshness Ticker & Smart Auto-Sync
+
+## Task 22: Create RelativeTimeFormatter Utility and Unit Tests
+**Description:** Extract timestamp delta formatting into an isolated, pure utility class `com.jadwalkuliahku.app.ui.util.RelativeTimeFormatter` to cleanly format time elapsed since last sync.
+**Acceptance criteria:**
+- [ ] `lastSyncMillis <= 0L` returns `"Belum sinkron"`.
+- [ ] `diffMinutes < 1` returns `"Pembaruan: Baru saja"`.
+- [ ] `1 <= diffMinutes < 60` returns `"Pembaruan: $diffMinutes mnt lalu"`.
+- [ ] `60 <= diffMinutes < 1440` returns `"Pembaruan: ${diffMinutes / 60} jam lalu"`.
+- [ ] `diffMinutes >= 1440` returns `"Pembaruan: > 1 hari lalu"`.
+- [ ] Unit test suite in `RelativeTimeFormatterTest` passes across boundary conditions.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*RelativeTimeFormatterTest*"`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/util/RelativeTimeFormatter.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/util/RelativeTimeFormatterTest.kt`
+**Estimated scope:** Small (2 files)
+
+## Task 23: Implement In-Memory Freshness Ticker in TodayViewModel
+**Description:** Add an in-memory coroutine ticker in `TodayViewModel` that combines preferences with a 30-second periodic ticker to keep `lastSyncText` live while screen is displayed.
+**Acceptance criteria:**
+- [ ] `lastSyncText` updates automatically as virtual/real time elapses without re-querying Room or network.
+- [ ] Uses injectable `clock: () -> ZonedDateTime` and configurable `tickerIntervalMillis` for deterministic testing.
+- [ ] Unit tests in `TodayViewModelTest` assert that advancing virtual time transitions `lastSyncText` from `"Pembaruan: Baru saja"` to `"Pembaruan: 1 mnt lalu"`.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 22
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayViewModel.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/today/TodayViewModelTest.kt`
+**Estimated scope:** Small (2 files)
+
+## Task 24: Implement Smart Silent Auto-Refresh on App Resume
+**Description:** Implement `checkAndAutoRefreshIfStale()` in `TodayViewModel` and connect it to `Lifecycle.Event.ON_RESUME` in `TodayScreen`.
+**Acceptance criteria:**
+- [ ] When `TodayScreen` is resumed, immediately update relative time and check cache age.
+- [ ] If `now - lastManualRefreshMillis >= 60 minutes` and cooldown (5 minutes) passed and campus is configured, trigger silent refresh.
+- [ ] Silent refresh sets `isRefreshing = true` during fetch, updates `lastManualRefreshMillis` on success, and does not post snackbar messages on success or error.
+- [ ] Unit tests in `TodayViewModelTest` verify silent refresh behavior and cooldown enforcement.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 23
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayScreen.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/today/TodayViewModelTest.kt`
+**Estimated scope:** Medium (3 files)
+
+## Checkpoint 8: UI Freshness & Smart Sync Verification Gate
+- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [ ] Graphify knowledge graph updated (`graphify update .`).

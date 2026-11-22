@@ -8,6 +8,7 @@ import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.core.database.AppDatabase
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepositoryImpl
+import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.core.network.NetworkClient
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.data.course.CourseRepositoryImpl
@@ -34,6 +35,7 @@ interface AppContainer {
     val syncScheduler: SyncScheduler
     val notificationHelper: NotificationHelper
     val courseAlarmScheduler: CourseAlarmScheduler
+    val locationSearchHelper: LocationSearchHelper
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -96,5 +98,13 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val courseAlarmScheduler: CourseAlarmScheduler by lazy {
         CourseAlarmScheduler(context)
+    }
+
+    override val locationSearchHelper: LocationSearchHelper by lazy {
+        LocationSearchHelper(
+            context = context,
+            openMeteoApi = openMeteoApi,
+            dispatchers = dispatchers
+        )
     }
 }

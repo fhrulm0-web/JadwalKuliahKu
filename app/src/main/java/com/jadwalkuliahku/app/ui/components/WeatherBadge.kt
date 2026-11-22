@@ -21,15 +21,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.jadwalkuliahku.app.domain.model.AlertLevel
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.domain.model.WeatherAlertLevel
+import com.jadwalkuliahku.app.domain.model.WeatherAssessment
 import com.jadwalkuliahku.app.ui.theme.LocalWeatherColors
 
 @Composable
 fun WeatherBadge(
     weatherAlert: WeatherAlert?,
     isOfflineClass: Boolean = true,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    weatherAssessment: WeatherAssessment? = null
 ) {
     val colors = LocalWeatherColors.current
 
@@ -43,6 +46,37 @@ fun WeatherBadge(
                 icon = Icons.Outlined.Computer
             )
         }
+        weatherAssessment != null -> {
+            when (weatherAssessment.level) {
+                AlertLevel.BAHAYA -> {
+                    WeatherBadgeConfig(
+                        bgColor = colors.level2Bg,
+                        borderColor = colors.level2Border,
+                        textColor = colors.level2Text,
+                        label = weatherAssessment.badgeText,
+                        icon = Icons.Outlined.WarningAmber
+                    )
+                }
+                AlertLevel.WASPADA -> {
+                    WeatherBadgeConfig(
+                        bgColor = colors.level1Bg,
+                        borderColor = colors.level1Border,
+                        textColor = colors.level1Text,
+                        label = weatherAssessment.badgeText,
+                        icon = Icons.Outlined.WarningAmber
+                    )
+                }
+                AlertLevel.AMAN -> {
+                    WeatherBadgeConfig(
+                        bgColor = colors.level0Bg,
+                        borderColor = colors.level0Border,
+                        textColor = colors.level0Text,
+                        label = weatherAssessment.badgeText,
+                        icon = Icons.Outlined.CheckCircle
+                    )
+                }
+            }
+        }
         weatherAlert == null || weatherAlert.level == WeatherAlertLevel.UNKNOWN -> {
             WeatherBadgeConfig(
                 bgColor = colors.offlineBg,
@@ -54,9 +88,9 @@ fun WeatherBadge(
         }
         weatherAlert.level == WeatherAlertLevel.LEVEL_2 -> {
             val details = if (weatherAlert.temperatureC > 0.0) {
-                "Peringatan • ${weatherAlert.temperatureC.toInt()}C • ${weatherAlert.precipitationProb}% Hujan"
+                "Bahaya • ${weatherAlert.temperatureC.toInt()}°C • ${weatherAlert.precipitationProb}% Hujan"
             } else {
-                "Peringatan Hujan Lebat"
+                "Bahaya Hujan Lebat"
             }
             WeatherBadgeConfig(
                 bgColor = colors.level2Bg,
@@ -68,7 +102,7 @@ fun WeatherBadge(
         }
         weatherAlert.level == WeatherAlertLevel.LEVEL_1 -> {
             val details = if (weatherAlert.temperatureC > 0.0) {
-                "Waspada • ${weatherAlert.temperatureC.toInt()}C • ${weatherAlert.precipitationProb}% Hujan"
+                "Waspada • ${weatherAlert.temperatureC.toInt()}°C • ${weatherAlert.precipitationProb}% Hujan"
             } else {
                 "Waspada Hujan"
             }
@@ -82,9 +116,9 @@ fun WeatherBadge(
         }
         else -> {
             val details = if (weatherAlert.temperatureC > 0.0) {
-                "Kondusif • ${weatherAlert.temperatureC.toInt()}C • ${weatherAlert.precipitationProb}% Hujan"
+                "Aman • ${weatherAlert.temperatureC.toInt()}°C • ${weatherAlert.precipitationProb}% Hujan"
             } else {
-                "Kondusif"
+                "Aman"
             }
             WeatherBadgeConfig(
                 bgColor = colors.level0Bg,

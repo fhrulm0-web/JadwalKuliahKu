@@ -300,6 +300,42 @@ fun WeatherAlertBottomSheet(
                 )
             }
 
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Weather Threshold Guidance Card
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = SurfaceHighlightLight,
+                border = BorderStroke(1.dp, OutlineLight)
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "Pedoman Ambang Batas Cuaca",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = TextPrimaryLight
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    ThresholdGuideRow(
+                        levelLabel = "Aman (< 40%)",
+                        description = "Cuaca kondusif, cerah atau berawan. Nyaman untuk mobilitas.",
+                        indicatorColor = WeatherLevel0Text
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    ThresholdGuideRow(
+                        levelLabel = "Waspada (40% - 69%)",
+                        description = "Potensi gerimis atau angin kencang. Siapkan payung atau jas hujan.",
+                        indicatorColor = WeatherLevel1Text
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    ThresholdGuideRow(
+                        levelLabel = "Bahaya (>= 70%)",
+                        description = "Potensi hujan lebat atau badai petir. Hati-hati di jalan, berangkat lebih awal.",
+                        indicatorColor = WeatherLevel2Text
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(24.dp))
 
             // Primary Dismiss CTA
@@ -357,6 +393,36 @@ private fun WeatherMetricItem(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
                 color = TextPrimaryLight
+            )
+        }
+    }
+}
+
+@Composable
+private fun ThresholdGuideRow(
+    levelLabel: String,
+    description: String,
+    indicatorColor: Color
+) {
+    Row(verticalAlignment = Alignment.Top) {
+        Surface(
+            modifier = Modifier
+                .padding(top = 5.dp)
+                .size(8.dp),
+            shape = RoundedCornerShape(4.dp),
+            color = indicatorColor
+        ) {}
+        Spacer(modifier = Modifier.width(8.dp))
+        Column {
+            Text(
+                text = levelLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = indicatorColor
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondaryLight
             )
         }
     }
