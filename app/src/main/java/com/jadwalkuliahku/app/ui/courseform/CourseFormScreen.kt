@@ -152,7 +152,7 @@ fun CourseFormScreen(
                     Text(
                         text = if (courseId > 0) "Edit Mata Kuliah" else "Tambah Mata Kuliah",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 navigationIcon = {
@@ -160,7 +160,7 @@ fun CourseFormScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                             contentDescription = "Kembali",
-                            tint = TextPrimaryLight
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                 },
@@ -176,14 +176,14 @@ fun CourseFormScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfaceCardLight
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },
         bottomBar = {
             Surface(
-                color = SurfaceCardLight,
-                border = BorderStroke(1.dp, OutlineLight),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(
@@ -195,12 +195,12 @@ fun CourseFormScreen(
                         onClick = { viewModel.onSaveClicked() },
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = IndigoPrimary,
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(48.dp)
                     ) {
                         Text(
                             text = if (courseId > 0) "Perbarui Mata Kuliah" else "Simpan Mata Kuliah",
@@ -214,12 +214,15 @@ fun CourseFormScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
+                .padding(innerPadding),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = 96.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item { Spacer(modifier = Modifier.height(4.dp)) }
-
             // Validation error banner with smooth expansion and collapse
             item {
                 AnimatedVisibility(
@@ -261,7 +264,7 @@ fun CourseFormScreen(
                     Text(
                         text = "Nama Mata Kuliah *",
                         style = MaterialTheme.typography.labelLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
@@ -273,14 +276,14 @@ fun CourseFormScreen(
                             Text(
                                 text = "Contoh: Pemrograman Mobile",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextMutedLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = SurfaceHighlightLight,
-                            unfocusedContainerColor = SurfaceHighlightLight,
-                            focusedBorderColor = SapphireBlue,
-                            unfocusedBorderColor = OutlineLight
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                         ),
                         singleLine = true
                     )
@@ -290,7 +293,7 @@ fun CourseFormScreen(
                     Text(
                         text = "Ruangan (Opsional)",
                         style = MaterialTheme.typography.labelLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     OutlinedTextField(
@@ -302,21 +305,21 @@ fun CourseFormScreen(
                             Icon(
                                 imageVector = Icons.Outlined.MeetingRoom,
                                 contentDescription = null,
-                                tint = SapphireBlue
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         },
                         placeholder = {
                             Text(
                                 text = "Contoh: Lab Komputer 2 / Gedung B 301",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextMutedLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = SurfaceHighlightLight,
-                            unfocusedContainerColor = SurfaceHighlightLight,
-                            focusedBorderColor = SapphireBlue,
-                            unfocusedBorderColor = OutlineLight
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                         ),
                         singleLine = true
                     )
@@ -333,7 +336,7 @@ fun CourseFormScreen(
                     Text(
                         text = "Hari Kuliah",
                         style = MaterialTheme.typography.labelLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -364,7 +367,7 @@ fun CourseFormScreen(
                                     }
                                 } else null,
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = IndigoPrimary,
+                                    selectedContainerColor = MaterialTheme.colorScheme.primary,
                                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                                 )
                             )
@@ -395,7 +398,7 @@ fun CourseFormScreen(
                     Text(
                         text = "Waktu Pengingat Sebelum Masuk",
                         style = MaterialTheme.typography.labelLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
@@ -408,11 +411,11 @@ fun CourseFormScreen(
                             val isSelected = uiState.reminderOffsetMinutes == offset
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = if (isSelected) IndigoPrimary else SurfaceCardLight,
-                                border = BorderStroke(1.dp, if (isSelected) IndigoPrimary else OutlineLight),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(42.dp)
+                                    .height(48.dp)
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable { viewModel.onReminderOffsetChanged(offset) }
                             ) {
@@ -424,7 +427,7 @@ fun CourseFormScreen(
                                         text = "$offset mnt",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                        color = if (isSelected) Color.White else TextPrimaryLight,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1
                                     )
                                 }
@@ -437,8 +440,8 @@ fun CourseFormScreen(
                     // Class Format Toggle (Luring vs Daring)
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = SurfaceHighlightLight,
-                        border = BorderStroke(1.dp, OutlineLight),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -454,13 +457,13 @@ fun CourseFormScreen(
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (uiState.isOfflineClass) SapphireBlue.copy(alpha = 0.15f) else IndigoPrimary.copy(alpha = 0.15f),
+                                    color = if (uiState.isOfflineClass) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f),
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (uiState.isOfflineClass) Icons.Outlined.LocationOn else Icons.Outlined.Computer,
                                         contentDescription = null,
-                                        tint = if (uiState.isOfflineClass) SapphireBlue else IndigoPrimary,
+                                        tint = if (uiState.isOfflineClass) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier
                                             .padding(8.dp)
                                             .size(20.dp)
@@ -473,13 +476,13 @@ fun CourseFormScreen(
                                     Text(
                                         text = if (uiState.isOfflineClass) "Kuliah Tatap Muka (Luring)" else "Kuliah Online (Daring)",
                                         style = MaterialTheme.typography.titleSmall,
-                                        color = TextPrimaryLight
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
                                         text = if (uiState.isOfflineClass) "Evaluasi cuaca kampus dan buffer perjalanan aktif" else "Prakiraan cuaca opsional, fokus pada link/ruang virtual",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextMutedLight
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -490,16 +493,14 @@ fun CourseFormScreen(
                                 checked = uiState.isOfflineClass,
                                 onCheckedChange = { viewModel.onClassTypeChanged(it) },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = IndigoPrimary,
-                                    checkedTrackColor = SapphireBlue.copy(alpha = 0.5f)
+                                    checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                                 )
                             )
                         }
                     }
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(80.dp)) }
         }
     }
 }
@@ -515,21 +516,20 @@ private fun FormGroupCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = SurfaceCardLight,
-        border = BorderStroke(1.dp, OutlineLight)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = SurfaceHighlightLight,
-                    border = BorderStroke(1.dp, OutlineLight),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.size(36.dp)
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = IndigoPrimary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .padding(8.dp)
                             .size(20.dp)
@@ -540,12 +540,12 @@ private fun FormGroupCard(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextMutedLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

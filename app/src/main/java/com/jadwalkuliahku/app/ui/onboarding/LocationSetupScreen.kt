@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,8 +87,8 @@ fun LocationSetupScreen(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Surface(
-                color = SurfaceCardLight,
-                border = BorderStroke(1.dp, OutlineLight),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Box(
@@ -100,7 +101,7 @@ fun LocationSetupScreen(
                         enabled = uiState.selectedLocation != null,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = IndigoPrimary,
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         modifier = Modifier
@@ -119,22 +120,26 @@ fun LocationSetupScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
+                .padding(innerPadding),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = 96.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Setup Lokasi Kampus",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = TextPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Tentukan lokasi kampus untuk prakiraan cuaca otomatis sebelum jadwal kuliah dimulai.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -152,16 +157,16 @@ fun LocationSetupScreen(
                     enabled = !uiState.isDetectingLocation,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = SapphireBlue
+                        contentColor = MaterialTheme.colorScheme.primary
                     ),
-                    border = BorderStroke(1.dp, SapphireBlue.copy(alpha = 0.5f)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                 ) {
                     if (uiState.isDetectingLocation) {
                         CircularProgressIndicator(
-                            color = SapphireBlue,
+                            color = MaterialTheme.colorScheme.primary,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(18.dp)
                         )
@@ -320,13 +325,13 @@ fun LocationSetupScreen(
                     Text(
                         text = "Lokasi Terpilih",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = SurfaceCardLight,
-                        border = BorderStroke(1.5.dp, IndigoPrimary),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -334,14 +339,14 @@ fun LocationSetupScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.LocationOn,
                                     contentDescription = null,
-                                    tint = IndigoPrimary,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Konfirmasi Nama Kampus",
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = TextSecondaryLight
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
@@ -354,8 +359,8 @@ fun LocationSetupScreen(
                                 singleLine = true,
                                 shape = RoundedCornerShape(10.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = IndigoPrimary,
-                                    unfocusedBorderColor = OutlineLight
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -367,7 +372,7 @@ fun LocationSetupScreen(
                                 Text(
                                     text = adminDetails,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextSecondaryLight
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
@@ -376,7 +381,7 @@ fun LocationSetupScreen(
                             Text(
                                 text = "Koordinat: $roundedLat, $roundedLon",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextMutedLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -387,13 +392,13 @@ fun LocationSetupScreen(
                     Text(
                         text = "Buffer Waktu Perjalanan",
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Prakiraan cuaca dievaluasi sejak Anda mulai berangkat sebelum kelas dimulai.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 

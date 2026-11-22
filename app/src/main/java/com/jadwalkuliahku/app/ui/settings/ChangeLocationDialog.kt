@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -83,11 +85,11 @@ fun ChangeLocationDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = SurfaceCardLight,
-            border = BorderStroke(1.dp, OutlineLight),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(520.dp)
+                .heightIn(max = 560.dp)
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 // Header Row
@@ -99,7 +101,7 @@ fun ChangeLocationDialog(
                     Text(
                         text = if (selectedLocation != null) "Konfirmasi Lokasi Kampus" else "Pilih Lokasi Kampus Baru",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     IconButton(
                         onClick = onDismiss,
@@ -108,7 +110,7 @@ fun ChangeLocationDialog(
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = "Tutup",
-                            tint = TextMutedLight
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -125,7 +127,7 @@ fun ChangeLocationDialog(
                         Text(
                             text = "Sesuaikan label/nama kampus yang akan ditampilkan di jadwal kuliah Anda:",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondaryLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -137,8 +139,8 @@ fun ChangeLocationDialog(
                             singleLine = true,
                             shape = RoundedCornerShape(10.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = IndigoPrimary,
-                                unfocusedBorderColor = OutlineLight
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -150,14 +152,14 @@ fun ChangeLocationDialog(
                         Text(
                             text = "Koordinat: $roundedLat, $roundedLon",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextMutedLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (!location.subLabel.isNullOrBlank()) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = location.subLabel,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondaryLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
 
@@ -169,7 +171,9 @@ fun ChangeLocationDialog(
                         ) {
                             TextButton(
                                 onClick = { selectedLocation = null },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
                             ) {
                                 Text("Kembali")
                             }
@@ -179,9 +183,12 @@ fun ChangeLocationDialog(
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = IndigoPrimary
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary
                                 ),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
                             ) {
                                 Text("Terapkan")
                             }
@@ -201,12 +208,12 @@ fun ChangeLocationDialog(
                         enabled = !isDetectingLocation,
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = SapphireBlue
+                            contentColor = MaterialTheme.colorScheme.primary
                         ),
-                        border = BorderStroke(1.dp, SapphireBlue.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp)
+                            .defaultMinSize(minHeight = 48.dp)
                     ) {
                         if (isDetectingLocation) {
                             CircularProgressIndicator(
@@ -237,23 +244,23 @@ fun ChangeLocationDialog(
                             Text(
                                 text = "Cari kampus, kota, atau link Maps",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextMutedLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Outlined.Search,
                                 contentDescription = null,
-                                tint = SapphireBlue
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = SurfaceHighlightLight,
-                            unfocusedContainerColor = SurfaceHighlightLight,
-                            focusedBorderColor = SapphireBlue,
-                            unfocusedBorderColor = OutlineLight
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                         )
                     )
 
@@ -269,7 +276,7 @@ fun ChangeLocationDialog(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(28.dp),
                                 strokeWidth = 2.dp,
-                                color = SapphireBlue
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     } else if (searchQuery.trim().length >= 2 && searchResults.isEmpty()) {
@@ -282,7 +289,7 @@ fun ChangeLocationDialog(
                             Text(
                                 text = "Tidak ditemukan lokasi yang cocok.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = TextMutedLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     } else {

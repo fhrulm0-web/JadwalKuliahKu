@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -62,13 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jadwalkuliahku.app.domain.model.CourseCandidate
-import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
-import com.jadwalkuliahku.app.ui.theme.OutlineLight
-import com.jadwalkuliahku.app.ui.theme.SapphireBlue
-import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
-import com.jadwalkuliahku.app.ui.theme.TextMutedLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
-import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -155,26 +149,26 @@ fun ImportScheduleBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 24.dp)
         ) {
             Text(
                 text = "Import Jadwal Otomatis",
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = "Pilih screenshot SIAKAD atau salin teks jadwal/KRS untuk input jadwal instan.",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextMutedLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             PrimaryTabRow(
                 selectedTabIndex = uiState.selectedTab,
-                containerColor = SurfaceCardLight,
-                contentColor = IndigoPrimary
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.primary
             ) {
                 Tab(
                     selected = uiState.selectedTab == 0,
@@ -206,12 +200,12 @@ fun ImportScheduleBottomSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = IndigoPrimary)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = uiState.progressMessage ?: "Memproses...",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondaryLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -224,21 +218,21 @@ fun ImportScheduleBottomSheet(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = SurfaceCardLight,
-                                border = BorderStroke(1.dp, OutlineLight),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
                                         text = "Multi-Screenshot Batch OCR",
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                        color = TextPrimaryLight
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = "Pilih hingga 10 tangkapan layar jadwal kuliah sekaligus. Baris tabel dipindai secara dinamis sesuai resolusi layar, dan irisan tangkapan yang tumpang tindih otomatis digabungkan tanpa duplikat.",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextMutedLight
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -251,9 +245,11 @@ fun ImportScheduleBottomSheet(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
                                 },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = IndigoPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -265,8 +261,8 @@ fun ImportScheduleBottomSheet(
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Surface(
                                 shape = RoundedCornerShape(10.dp),
-                                color = SapphireBlue.copy(alpha = 0.08f),
-                                border = BorderStroke(1.dp, SapphireBlue.copy(alpha = 0.2f)),
+                                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.08f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)),
                                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
                             ) {
                                 Row(
@@ -276,7 +272,7 @@ fun ImportScheduleBottomSheet(
                                     Icon(
                                         Icons.Outlined.Info,
                                         contentDescription = null,
-                                        tint = SapphireBlue,
+                                        tint = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -285,7 +281,7 @@ fun ImportScheduleBottomSheet(
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontSize = 11.sp,
                                             lineHeight = 16.sp,
-                                            color = TextSecondaryLight
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     )
                                 }
@@ -296,12 +292,12 @@ fun ImportScheduleBottomSheet(
                                 onValueChange = { viewModel.onRawTextChanged(it) },
                                 modifier = Modifier.fillMaxWidth().height(140.dp),
                                 placeholder = {
-                                    Text("Tempel teks jadwal atau tabel KRS di sini...", color = TextMutedLight)
+                                    Text("Tempel teks jadwal atau tabel KRS di sini...", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 },
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = IndigoPrimary,
-                                    unfocusedBorderColor = OutlineLight
+                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                                 )
                             )
 
@@ -318,7 +314,9 @@ fun ImportScheduleBottomSheet(
                                             viewModel.onRawTextChanged(clip)
                                         }
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 48.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -328,9 +326,11 @@ fun ImportScheduleBottomSheet(
 
                                 Button(
                                     onClick = { viewModel.parseRawText() },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = 48.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = IndigoPrimary)
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                                 ) {
                                     Text("Analisis Teks")
                                 }
@@ -341,21 +341,21 @@ fun ImportScheduleBottomSheet(
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = SurfaceCardLight,
-                                border = BorderStroke(1.dp, OutlineLight),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     Text(
                                         text = "Bagi Jadwal dengan Teman Sekelas",
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                        color = TextPrimaryLight
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = "Cukup 1 orang yang menginput atau scan jadwal, lalu ekspor JSON untuk diimpor oleh teman sekelas.",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextMutedLight
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -370,7 +370,9 @@ fun ImportScheduleBottomSheet(
                                         Toast.makeText(context, "Jadwal berhasil disalin ke clipboard sebagai JSON!", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
                                 Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -389,9 +391,11 @@ fun ImportScheduleBottomSheet(
                                         Toast.makeText(context, "Clipboard kosong.", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 48.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = IndigoPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                             ) {
                                 Icon(Icons.Outlined.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -410,13 +414,13 @@ fun ImportScheduleBottomSheet(
                         Text(
                             text = "Ditemukan ${uiState.candidates.size} mata kuliah (${uiState.candidates.count { it.isSelected }} dipilih)",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = TextPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         TextButton(onClick = { isAddingManual = true }) {
-                            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = IndigoPrimary)
+                            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Tambah Manual", style = MaterialTheme.typography.labelMedium, color = IndigoPrimary)
+                            Text("Tambah Manual", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         }
                     }
 
@@ -424,8 +428,8 @@ fun ImportScheduleBottomSheet(
                         Spacer(modifier = Modifier.height(4.dp))
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = SapphireBlue.copy(alpha = 0.12f),
-                            border = BorderStroke(1.dp, SapphireBlue.copy(alpha = 0.3f))
+                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f))
                         ) {
                             Row(
                                 modifier = Modifier
@@ -437,7 +441,7 @@ fun ImportScheduleBottomSheet(
                                     imageVector = Icons.Outlined.AutoAwesome,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = SapphireBlue
+                                    tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
@@ -445,7 +449,7 @@ fun ImportScheduleBottomSheet(
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = SapphireBlue
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
                                 )
                             }
@@ -477,7 +481,9 @@ fun ImportScheduleBottomSheet(
                     ) {
                         OutlinedButton(
                             onClick = { viewModel.resetImportState() },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text("Batal")
@@ -485,9 +491,11 @@ fun ImportScheduleBottomSheet(
 
                         Button(
                             onClick = { viewModel.confirmImport() },
-                            modifier = Modifier.weight(2f),
+                            modifier = Modifier
+                                .weight(2f)
+                                .defaultMinSize(minHeight = 48.dp),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = IndigoPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             enabled = uiState.candidates.any { it.isSelected }
                         ) {
                             Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))

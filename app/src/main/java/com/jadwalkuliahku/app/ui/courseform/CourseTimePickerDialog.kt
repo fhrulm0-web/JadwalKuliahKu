@@ -71,8 +71,8 @@ fun CourseTimePickerDialog(
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
-            color = SurfaceCardLight,
-            border = BorderStroke(1.dp, OutlineLight),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .widthIn(min = 328.dp, max = 348.dp)
                 .padding(horizontal = 16.dp, vertical = 24.dp)
@@ -87,13 +87,13 @@ fun CourseTimePickerDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = SurfaceHighlightLight,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
-                            tint = IndigoPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .padding(8.dp)
                                 .size(20.dp)
@@ -105,7 +105,7 @@ fun CourseTimePickerDialog(
                             text = title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = TextPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (isInputMode) {
@@ -114,7 +114,7 @@ fun CourseTimePickerDialog(
                                 "Pilih pada dial waktu (format 24 jam)"
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextMutedLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -125,30 +125,30 @@ fun CourseTimePickerDialog(
                     TimeInput(
                         state = timePickerState,
                         colors = TimePickerDefaults.colors(
-                            timeSelectorSelectedContainerColor = IndigoPrimary,
+                            timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
                             timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            timeSelectorUnselectedContainerColor = SurfaceHighlightLight,
-                            timeSelectorUnselectedContentColor = TextPrimaryLight,
-                            periodSelectorSelectedContainerColor = IndigoPrimary,
+                            timeSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
                             periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            periodSelectorUnselectedContainerColor = SurfaceHighlightLight,
-                            periodSelectorUnselectedContentColor = TextSecondaryLight
+                            periodSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 } else {
                     TimePicker(
                         state = timePickerState,
                         colors = TimePickerDefaults.colors(
-                            clockDialColor = SurfaceHighlightLight,
-                            selectorColor = IndigoPrimary,
-                            timeSelectorSelectedContainerColor = IndigoPrimary,
+                            clockDialColor = MaterialTheme.colorScheme.surfaceVariant,
+                            selectorColor = MaterialTheme.colorScheme.primary,
+                            timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
                             timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            timeSelectorUnselectedContainerColor = SurfaceHighlightLight,
-                            timeSelectorUnselectedContentColor = TextPrimaryLight,
-                            periodSelectorSelectedContainerColor = IndigoPrimary,
+                            timeSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
+                            periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
                             periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                            periodSelectorUnselectedContainerColor = SurfaceHighlightLight,
-                            periodSelectorUnselectedContentColor = TextSecondaryLight
+                            periodSelectorUnselectedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
                 }
@@ -166,7 +166,7 @@ fun CourseTimePickerDialog(
                         Icon(
                             imageVector = if (isInputMode) Icons.Outlined.Schedule else Icons.Outlined.Keyboard,
                             contentDescription = if (isInputMode) "Beralih ke pemilih jam analog" else "Beralih ke input keyboard",
-                            tint = IndigoPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -176,13 +176,13 @@ fun CourseTimePickerDialog(
                         OutlinedButton(
                             onClick = onDismiss,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, OutlineLight),
-                            modifier = Modifier.heightIn(min = 44.dp)
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(
                                 text = "Batal",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = TextPrimaryLight
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -194,10 +194,10 @@ fun CourseTimePickerDialog(
                             },
                             shape = RoundedCornerShape(10.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = IndigoPrimary,
+                                containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             ),
-                            modifier = Modifier.heightIn(min = 44.dp)
+                            modifier = Modifier.heightIn(min = 48.dp)
                         ) {
                             Text(
                                 text = "Pilih Waktu",

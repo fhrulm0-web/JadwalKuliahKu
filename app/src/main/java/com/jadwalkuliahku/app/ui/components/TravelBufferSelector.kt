@@ -24,9 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
-import com.jadwalkuliahku.app.ui.theme.OutlineLight
-import com.jadwalkuliahku.app.ui.theme.SurfaceHighlightLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 
 val DEFAULT_TRAVEL_BUFFER_OPTIONS = listOf(15, 30, 45, 60)
 
@@ -43,9 +40,9 @@ fun TravelBufferSelector(
     ) {
         options.forEach { min ->
             val isSelected = selectedBuffer == min
-            val containerColor = if (isSelected) IndigoPrimary else SurfaceHighlightLight
-            val borderColor = if (isSelected) IndigoPrimary else OutlineLight
-            val textColor = if (isSelected) Color.White else TextPrimaryLight
+            val containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+            val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+            val textColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
 
             Surface(
                 onClick = { onSelectBuffer(min) },
@@ -54,11 +51,11 @@ fun TravelBufferSelector(
                 border = BorderStroke(1.dp, borderColor),
                 modifier = Modifier
                     .weight(1f)
-                    .defaultMinSize(minHeight = 44.dp)
+                    .defaultMinSize(minHeight = 48.dp)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.padding(vertical = 10.dp)
+                    modifier = Modifier.padding(vertical = 12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (isSelected) {

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -121,7 +122,7 @@ fun WeeklyScreen(
                     Text(
                         text = "Jadwal Mingguan",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 actions = {
@@ -129,7 +130,7 @@ fun WeeklyScreen(
                         Icon(
                             imageVector = Icons.Outlined.FileUpload,
                             contentDescription = "Import Jadwal Otomatis",
-                            tint = IndigoPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -144,14 +145,14 @@ fun WeeklyScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfaceCardLight
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onNavigateToCourseForm(0) },
-                containerColor = IndigoPrimary,
+                containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -170,7 +171,7 @@ fun WeeklyScreen(
             // Day selector tabs
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(days) { (dayNum, dayName) ->
@@ -186,7 +187,7 @@ fun WeeklyScreen(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = IndigoPrimary,
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                         )
                     )
@@ -215,33 +216,35 @@ fun WeeklyScreen(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 8.dp,
+                        bottom = 96.dp
+                    ),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    item { Spacer(modifier = Modifier.height(4.dp)) }
-
                     // Section Header
                     item {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
                                 text = "Mata Kuliah $dayName",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = TextPrimaryLight
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = SurfaceHighlightLight,
-                                border = BorderStroke(1.dp, OutlineLight)
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             ) {
                                 Text(
                                     text = "${uiState.courses.size} Kuliah",
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = TextSecondaryLight,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -253,49 +256,56 @@ fun WeeklyScreen(
                         item {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
-                                color = SurfaceCardLight,
-                                border = BorderStroke(1.dp, OutlineLight),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(32.dp),
+                                        .padding(24.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.CalendarToday,
-                                        contentDescription = null,
-                                        tint = TextMutedLight,
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
                                         modifier = Modifier.size(48.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.CalendarToday,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier
+                                                .padding(12.dp)
+                                                .size(24.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
                                     Text(
                                         text = "Tidak ada kuliah pada hari $dayName",
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = TextPrimaryLight
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
-                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
                                     Text(
                                         text = "Tambahkan jadwal kuliah baru untuk hari $dayName.",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = TextSecondaryLight
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
-                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Spacer(modifier = Modifier.height(20.dp))
                                     Button(
                                         onClick = { onNavigateToCourseForm(0) },
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = IndigoPrimary,
+                                            containerColor = MaterialTheme.colorScheme.primary,
                                             contentColor = MaterialTheme.colorScheme.onPrimary
-                                        )
+                                        ),
+                                        modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Outlined.Add,
                                             contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
@@ -309,14 +319,12 @@ fun WeeklyScreen(
                     } else {
                         items(uiState.courses, key = { it.id }) { course ->
                             Box(
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .animateItem(
-                                        placementSpec = spring(
-                                            stiffness = Spring.StiffnessMediumLow,
-                                            dampingRatio = Spring.DampingRatioNoBouncy
-                                        )
+                                modifier = Modifier.animateItem(
+                                    placementSpec = spring(
+                                        stiffness = Spring.StiffnessMediumLow,
+                                        dampingRatio = Spring.DampingRatioNoBouncy
                                     )
+                                )
                             ) {
                                 CourseItemCard(
                                     course = course,
@@ -329,8 +337,6 @@ fun WeeklyScreen(
                             }
                         }
                     }
-
-                    item { Spacer(modifier = Modifier.height(80.dp)) }
                 }
             }
         }

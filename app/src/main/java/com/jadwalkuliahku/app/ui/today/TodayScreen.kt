@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -136,21 +137,21 @@ fun TodayScreen(
                             Icon(
                                 imageVector = Icons.Outlined.LocationOn,
                                 contentDescription = null,
-                                tint = IndigoPrimary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = uiState.campusName.ifBlank { "Kampus Belum Diatur" },
                                 style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimaryLight
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                         if (uiState.lastSyncText.isNotBlank()) {
                             Text(
                                 text = uiState.lastSyncText,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextMutedLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -164,26 +165,26 @@ fun TodayScreen(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
-                                color = SapphireBlue
+                                color = MaterialTheme.colorScheme.primary
                             )
                         } else {
                             Icon(
                                 imageVector = Icons.Outlined.Refresh,
                                 contentDescription = "Perbarui Cuaca",
-                                tint = TextPrimaryLight
+                                tint = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfaceCardLight
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { onNavigateToCourseForm(0) },
-                containerColor = IndigoPrimary,
+                containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -203,19 +204,21 @@ fun TodayScreen(
         ) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 8.dp,
+                    bottom = 96.dp
+                ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item { Spacer(modifier = Modifier.height(4.dp)) }
-
                 // Date Hero Header
                 item {
                     Text(
                         text = uiState.currentDateText,
                         style = MaterialTheme.typography.headlineMedium,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -255,18 +258,18 @@ fun TodayScreen(
                         Text(
                             text = "Jadwal Hari Ini",
                             style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = SurfaceHighlightLight,
-                            border = BorderStroke(1.dp, OutlineLight)
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         ) {
                             Text(
                                 text = "${uiState.courses.size} Kuliah",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = TextSecondaryLight,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
@@ -299,8 +302,6 @@ fun TodayScreen(
                         )
                     }
                 }
-
-                item { Spacer(modifier = Modifier.height(80.dp)) }
             }
         }
     }
@@ -314,26 +315,25 @@ private fun TodayEmptyCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = SurfaceCardLight,
-        border = BorderStroke(1.dp, OutlineLight)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
-            modifier = Modifier.padding(28.dp),
+            modifier = Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = SurfaceHighlightLight,
-                border = BorderStroke(1.dp, OutlineLight),
-                modifier = Modifier.size(56.dp)
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.CalendarToday,
                     contentDescription = null,
-                    tint = TextMutedLight,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
-                        .padding(14.dp)
-                        .size(28.dp)
+                        .padding(12.dp)
+                        .size(24.dp)
                 )
             }
 
@@ -342,15 +342,15 @@ private fun TodayEmptyCard(
             Text(
                 text = "Tidak Ada Kuliah Hari Ini",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
                 text = "Nikmati hari bebas kuliah Anda atau tambahkan jadwal kuliah pengganti.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextMutedLight,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
 
@@ -358,11 +358,12 @@ private fun TodayEmptyCard(
 
             Button(
                 onClick = onAddCourseClick,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = IndigoPrimary,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                ),
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,

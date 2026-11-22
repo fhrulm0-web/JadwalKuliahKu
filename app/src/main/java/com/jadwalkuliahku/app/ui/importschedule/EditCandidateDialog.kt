@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -50,12 +51,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.jadwalkuliahku.app.domain.model.CourseCandidate
 import com.jadwalkuliahku.app.ui.courseform.CourseTimePickerDialog
-import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
-import com.jadwalkuliahku.app.ui.theme.OutlineLight
-import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
-import com.jadwalkuliahku.app.ui.theme.TextMutedLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
-import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
 import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,7 +110,7 @@ fun EditCandidateDialog(
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, OutlineLight),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .widthIn(min = 320.dp, max = 400.dp)
                 .padding(horizontal = 20.dp, vertical = 24.dp)
@@ -129,12 +124,12 @@ fun EditCandidateDialog(
                 Text(
                     text = if (onDelete != null) "Edit Mata Kuliah" else "Tambah Jadwal Manual",
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = TextPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "Sesuaikan informasi jadwal sebelum disimpan ke kalender.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMutedLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -150,8 +145,8 @@ fun EditCandidateDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = IndigoPrimary,
-                        unfocusedBorderColor = OutlineLight
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     ),
                     singleLine = true
                 )
@@ -174,8 +169,8 @@ fun EditCandidateDialog(
                             .menuAnchor(MenuAnchorType.PrimaryNotEditable),
                         shape = RoundedCornerShape(10.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = IndigoPrimary,
-                            unfocusedBorderColor = OutlineLight
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                         )
                     )
                     ExposedDropdownMenu(
@@ -203,27 +198,27 @@ fun EditCandidateDialog(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, OutlineLight),
-                        color = SurfaceCardLight,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier
                             .weight(1f)
                             .clickable { showStartTimePicker = true }
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Jam Mulai", style = MaterialTheme.typography.labelSmall, color = TextMutedLight)
+                            Text("Jam Mulai", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(2.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     Icons.Outlined.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = IndigoPrimary
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     String.format("%02d:%02d", startH, startM),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = TextPrimaryLight
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -231,27 +226,27 @@ fun EditCandidateDialog(
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, OutlineLight),
-                        color = SurfaceCardLight,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier
                             .weight(1f)
                             .clickable { showEndTimePicker = true }
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Jam Selesai", style = MaterialTheme.typography.labelSmall, color = TextMutedLight)
+                            Text("Jam Selesai", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(modifier = Modifier.height(2.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     Icons.Outlined.AccessTime,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
-                                    tint = IndigoPrimary
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     String.format("%02d:%02d", endH, endM),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = TextPrimaryLight
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -272,8 +267,8 @@ fun EditCandidateDialog(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(10.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = IndigoPrimary,
-                        unfocusedBorderColor = OutlineLight
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     ),
                     singleLine = true
                 )
@@ -281,7 +276,7 @@ fun EditCandidateDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Offline / Online class chip
-                Text("Tipe Kuliah:", style = MaterialTheme.typography.labelMedium, color = TextSecondaryLight)
+                Text("Tipe Kuliah:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
@@ -289,8 +284,8 @@ fun EditCandidateDialog(
                         onClick = { isOfflineClass = true },
                         label = { Text("Tatap Muka (Offline)") },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = IndigoPrimary.copy(alpha = 0.15f),
-                            selectedLabelColor = IndigoPrimary
+                            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                            selectedLabelColor = MaterialTheme.colorScheme.primary
                         )
                     )
                     FilterChip(
@@ -298,8 +293,8 @@ fun EditCandidateDialog(
                         onClick = { isOfflineClass = false },
                         label = { Text("Daring (Online)") },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = IndigoPrimary.copy(alpha = 0.15f),
-                            selectedLabelColor = IndigoPrimary
+                            selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                            selectedLabelColor = MaterialTheme.colorScheme.primary
                         )
                     )
                 }
@@ -315,7 +310,8 @@ fun EditCandidateDialog(
                         OutlinedButton(
                             onClick = onDelete,
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp)
                         ) {
                             Icon(
                                 Icons.Outlined.Delete,
@@ -328,7 +324,9 @@ fun EditCandidateDialog(
 
                     OutlinedButton(
                         onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Text("Batal")
@@ -349,9 +347,11 @@ fun EditCandidateDialog(
                                 )
                             }
                         },
-                        modifier = Modifier.weight(1.5f),
+                        modifier = Modifier
+                            .weight(1.5f)
+                            .defaultMinSize(minHeight = 48.dp),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = IndigoPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         enabled = courseName.isNotBlank() && endTimeMinutes > startTimeMinutes
                     ) {
                         Text("Simpan")

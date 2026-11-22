@@ -8,6 +8,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -129,7 +130,7 @@ fun MainTabsScreen(
         modifier = modifier,
         bottomBar = {
             NavigationBar(
-                containerColor = SurfaceCardLight
+                containerColor = MaterialTheme.colorScheme.surface
             ) {
                 NavigationBarItem(
                     selected = selectedTab == 0,
@@ -142,11 +143,11 @@ fun MainTabsScreen(
                     },
                     label = { Text("Hari Ini") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = IndigoPrimary,
-                        selectedTextColor = IndigoPrimary,
-                        indicatorColor = SapphireBlue.copy(alpha = 0.15f),
-                        unselectedIconColor = TextMutedLight,
-                        unselectedTextColor = TextMutedLight
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 
@@ -161,11 +162,11 @@ fun MainTabsScreen(
                     },
                     label = { Text("Mingguan") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = IndigoPrimary,
-                        selectedTextColor = IndigoPrimary,
-                        indicatorColor = SapphireBlue.copy(alpha = 0.15f),
-                        unselectedIconColor = TextMutedLight,
-                        unselectedTextColor = TextMutedLight
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 
@@ -180,11 +181,11 @@ fun MainTabsScreen(
                     },
                     label = { Text("Pengaturan") },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = IndigoPrimary,
-                        selectedTextColor = IndigoPrimary,
-                        indicatorColor = SapphireBlue.copy(alpha = 0.15f),
-                        unselectedIconColor = TextMutedLight,
-                        unselectedTextColor = TextMutedLight
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
             }

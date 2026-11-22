@@ -24,13 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.jadwalkuliahku.app.ui.theme.OutlineLight
-import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
-import com.jadwalkuliahku.app.ui.theme.TextMutedLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
-import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Bg
-import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Border
-import com.jadwalkuliahku.app.ui.theme.WeatherLevel2Text
+import com.jadwalkuliahku.app.ui.theme.LocalWeatherColors
 
 @Composable
 fun DeleteAllCoursesDialog(
@@ -39,23 +33,25 @@ fun DeleteAllCoursesDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val weatherColors = LocalWeatherColors.current
+
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        containerColor = SurfaceCardLight,
+        containerColor = MaterialTheme.colorScheme.surface,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = WeatherLevel2Bg,
-                    border = BorderStroke(1.dp, WeatherLevel2Border),
+                    color = weatherColors.level2Bg,
+                    border = BorderStroke(1.dp, weatherColors.level2Border),
                     modifier = Modifier.size(40.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.DeleteSweep,
                         contentDescription = null,
-                        tint = WeatherLevel2Text,
+                        tint = weatherColors.level2Text,
                         modifier = Modifier
                             .padding(8.dp)
                             .size(24.dp)
@@ -66,12 +62,12 @@ fun DeleteAllCoursesDialog(
                     Text(
                         text = "Hapus Semua Mata Kuliah",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = "Reset Jadwal Semester Baru",
                         style = MaterialTheme.typography.bodySmall,
-                        color = WeatherLevel2Text
+                        color = weatherColors.level2Text
                     )
                 }
             }
@@ -85,7 +81,7 @@ fun DeleteAllCoursesDialog(
                         "Tidak ada jadwal mata kuliah yang tersimpan."
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextMutedLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },
@@ -111,13 +107,13 @@ fun DeleteAllCoursesDialog(
             OutlinedButton(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, OutlineLight),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             ) {
                 Text(
                     text = "Batal",
                     style = MaterialTheme.typography.labelMedium,
-                    color = TextPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

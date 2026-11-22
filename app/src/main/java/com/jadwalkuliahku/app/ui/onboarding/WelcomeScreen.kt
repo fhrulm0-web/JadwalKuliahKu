@@ -107,8 +107,8 @@ fun WelcomeScreen(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             Surface(
-                color = SurfaceCardLight,
-                border = BorderStroke(1.dp, OutlineLight),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -120,7 +120,7 @@ fun WelcomeScreen(
                         onClick = onStartSetup,
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = IndigoPrimary,
+                            containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         modifier = Modifier
@@ -144,7 +144,7 @@ fun WelcomeScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // App Logo
             AppLogo(
@@ -156,7 +156,7 @@ fun WelcomeScreen(
                 }
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // App Title & Academic Tagline
             Column(
@@ -168,7 +168,7 @@ fun WelcomeScreen(
                 Text(
                     text = "JadwalKuliahKu",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = TextPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -176,12 +176,12 @@ fun WelcomeScreen(
                 Text(
                     text = "Sinkronisasi Cerdas Jadwal Kuliah & Prakiraan Cuaca Kampus",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondaryLight,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Value Proposition Highlights
             FeatureHighlightCard(
@@ -218,7 +218,7 @@ fun WelcomeScreen(
                 }
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
@@ -233,8 +233,8 @@ private fun FeatureHighlightCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = SurfaceCardLight,
-        border = BorderStroke(1.dp, OutlineLight)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -242,14 +242,14 @@ private fun FeatureHighlightCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = SurfaceHighlightLight,
-                border = BorderStroke(1.dp, OutlineLight),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = SapphireBlue,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .padding(8.dp)
                         .size(24.dp)
@@ -262,13 +262,13 @@ private fun FeatureHighlightCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimaryLight
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMutedLight,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = MaterialTheme.typography.bodySmall.lineHeight
                 )
             }
