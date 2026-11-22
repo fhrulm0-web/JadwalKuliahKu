@@ -671,13 +671,13 @@
 ## Task 34: Overhaul LocationSetupScreen & LocationSetupViewModel with GPS One-Tap & Custom Renaming
 **Description:** Redesign onboarding `LocationSetupScreen` and `LocationSetupViewModel` to add a one-tap "Gunakan Lokasi Saat Ini (GPS)" button with Compose runtime permission launcher, and an editable "Nama Kampus" confirmation card before saving.
 **Acceptance criteria:**
-- [ ] One-tap GPS button triggers runtime permission request and populates coordinates and detected area.
-- [ ] Selected location displays an editable text field for "Nama Kampus" so the student can customize their campus name.
-- [ ] Photon POI results displayed with rich address badges.
-- [ ] Unit tests in `LocationSetupViewModelTest` pass.
+- [x] One-tap GPS button triggers runtime permission request and populates coordinates and detected area.
+- [x] Selected location displays an editable text field for "Nama Kampus" so the student can customize their campus name.
+- [x] Photon POI results displayed with rich address badges.
+- [x] Unit tests in `LocationSetupViewModelTest` pass.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*LocationSetupViewModelTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*LocationSetupViewModelTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Tasks 31, 32, 33
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModel.kt`

@@ -1,6 +1,7 @@
 package com.jadwalkuliahku.app.ui.onboarding
 
 import com.jadwalkuliahku.app.core.common.AppDispatchers
+import com.jadwalkuliahku.app.core.location.DeviceLocationProvider
 import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.model.CampusLocation
@@ -180,5 +181,71 @@ class LocationSetupViewModelTest {
 
         assertEquals(1, customVm.uiState.value.searchResults.size)
         assertEquals("Koordinat Kustom", customVm.uiState.value.searchResults.first().name)
+    }
+
+    @Test
+    fun `detectCurrentLocation with deviceLocationProvider populates location and custom name`() = runTest(testDispatcher) {
+        val deviceLocationProvider: DeviceLocationProvider = mockk(relaxed = true)
+        coEvery { deviceLocationProvider.getCurrentLocation() } returns Pair(-0.5350, 117.1240)
+
+        val vm = LocationSetupViewModel(
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            deviceLocationProvider = deviceLocationProvider,
+            dispatchers = appDispatchers
+        )
+
+        vm.detectCurrentLocation()
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.isDetectingLocation)
+        val selected = vm.uiState.value.selectedLocation
+        assertEquals("Kampus Saya", selected?.name)
+        assertEquals("Kampus Saya", vm.uiState.value.customCampusName)
+        assertEquals(-0.5350, selected?.latitude ?: 0.0, 0.0001)
+        assertEquals(117.1240, selected?.longitude ?: 0.0, 0.0001)
+    }
+
+    @Test
+    fun `detectCurrentLocation with null coordinates sets error message`() = runTest(testDispatcher) {
+        val deviceLocationProvider: DeviceLocationProvider = mockk(relaxed = true)
+        coEvery { deviceLocationProvider.getCurrentLocation() } returns null
+
+        val vm = LocationSetupViewModel(
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            deviceLocationProvider = deviceLocationProvider,
+            dispatchers = appDispatchers
+        )
+
+        vm.detectCurrentLocation()
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.isDetectingLocation)
+        assertTrue(vm.uiState.value.errorMessage?.contains("Tidak dapat mendeteksi lokasi") == true)
+    }
+
+    @Test
+    fun `saveCampusLocation saves custom campus name when modified`() = runTest(testDispatcher) {
+        val dummyResult = CampusLocation(
+            id = 10L,
+            name = "Polnes",
+            latitude = -0.5350,
+            longitude = 117.1240
+        )
+
+        viewModel.onLocationSelected(dummyResult)
+        viewModel.onCustomCampusNameChanged("Politeknik Negeri Samarinda - Kampus Utama")
+        viewModel.saveCampusLocation()
+        advanceUntilIdle()
+
+        coVerify {
+            campusPreferencesRepository.updateCampusLocation(
+                name = "Politeknik Negeri Samarinda - Kampus Utama",
+                latitude = -0.54,
+                longitude = 117.12
+            )
+        }
+        assertTrue(viewModel.uiState.value.isSaved)
     }
 }

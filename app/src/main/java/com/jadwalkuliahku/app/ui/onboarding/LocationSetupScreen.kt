@@ -1,5 +1,8 @@
 package com.jadwalkuliahku.app.ui.onboarding
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,8 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.LocationOff
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,6 +31,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -47,7 +51,6 @@ import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
 import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
 import com.jadwalkuliahku.app.ui.theme.SurfaceHighlightLight
-import com.jadwalkuliahku.app.ui.theme.TealSecondary
 import com.jadwalkuliahku.app.ui.theme.TextMutedLight
 import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
@@ -61,6 +64,16 @@ fun LocationSetupScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        val coarseGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (fineGranted || coarseGranted) {
+            viewModel.detectCurrentLocation()
+        }
+    }
 
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
@@ -125,29 +138,48 @@ fun LocationSetupScreen(
                 )
             }
 
-            // Privacy Notice
+            // Quick Action: GPS One-Tap Detection Button
             item {
-                Surface(
+                OutlinedButton(
+                    onClick = {
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            )
+                        )
+                    },
+                    enabled = !uiState.isDetectingLocation,
                     shape = RoundedCornerShape(12.dp),
-                    color = SurfaceHighlightLight,
-                    border = BorderStroke(1.dp, OutlineLight),
-                    modifier = Modifier.fillMaxWidth()
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = SapphireBlue
+                    ),
+                    border = BorderStroke(1.dp, SapphireBlue.copy(alpha = 0.5f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Security,
-                            contentDescription = null,
-                            tint = TealSecondary,
-                            modifier = Modifier.size(20.dp)
+                    if (uiState.isDetectingLocation) {
+                        CircularProgressIndicator(
+                            color = SapphireBlue,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Tanpa izin GPS/lokasi runtime. Lokasi dicari melalui Open-Meteo Geocoding dan disimpan lokal di perangkat.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondaryLight
+                            text = "Mendeteksi lokasi GPS...",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Outlined.MyLocation,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Gunakan Lokasi Saat Ini (GPS)",
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
@@ -162,7 +194,7 @@ fun LocationSetupScreen(
                     shape = RoundedCornerShape(12.dp),
                     placeholder = {
                         Text(
-                            text = "Cari nama kampus, kota, atau koordinat (-0.53, 117.12)",
+                            text = "Cari nama kampus, kota, atau link Google Maps",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextMutedLight
                         )
@@ -252,7 +284,7 @@ fun LocationSetupScreen(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Periksa kembali ejaan nama kampus atau kota Anda.",
+                                text = "Periksa kembali ejaan nama kampus atau coba tempel koordinat.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextSecondaryLight
                             )
@@ -307,12 +339,28 @@ fun LocationSetupScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = selected.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = TextPrimaryLight
+                                    text = "Konfirmasi Nama Kampus",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = TextSecondaryLight
                                 )
                             }
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            OutlinedTextField(
+                                value = uiState.customCampusName,
+                                onValueChange = { viewModel.onCustomCampusNameChanged(it) },
+                                label = { Text("Nama Kampus / Label Lokasi") },
+                                placeholder = { Text("Contoh: Polnes Samarinda - Kampus Utama") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(10.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = IndigoPrimary,
+                                    unfocusedBorderColor = OutlineLight
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
                             val adminDetails = listOfNotNull(selected.adminRegion, selected.country)
                                 .joinToString(", ")
                             if (adminDetails.isNotBlank()) {
@@ -322,11 +370,11 @@ fun LocationSetupScreen(
                                     color = TextSecondaryLight
                                 )
                             }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            val roundedLat = String.format(Locale.US, "%.2f", selected.latitude)
-                            val roundedLon = String.format(Locale.US, "%.2f", selected.longitude)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            val roundedLat = String.format(Locale.US, "%.4f", selected.latitude)
+                            val roundedLon = String.format(Locale.US, "%.4f", selected.longitude)
                             Text(
-                                text = "Koordinat (dibulatkan): $roundedLat, $roundedLon",
+                                text = "Koordinat: $roundedLat, $roundedLon",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = TextMutedLight
                             )
