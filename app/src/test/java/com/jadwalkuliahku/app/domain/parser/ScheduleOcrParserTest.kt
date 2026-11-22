@@ -71,4 +71,32 @@ class ScheduleOcrParserTest {
         assertTrue(ocrParser.parseFromClusteredLines(emptyList()).isEmpty())
         assertTrue(ocrParser.parseFromRawText("").isEmpty())
     }
+
+    @Test
+    fun clusterTextLinesToTable_dynamicThreshold_handlesHighDpiDrift() {
+        // High-DPI screenshot with 60px line height and 32px vertical drift across wide columns
+        val ocrLines = listOf(
+            OcrLineItem(text = "Senin", top = 100, left = 20, height = 60),
+            OcrLineItem(text = "08:00 - 10:00", top = 130, left = 180, height = 60), // drift = 30px
+            OcrLineItem(text = "Proyek Multimedia", top = 110, left = 450, height = 60),
+            OcrLineItem(text = "LAB KOMPUTER 1", top = 132, left = 850, height = 60), // drift = 32px
+
+            OcrLineItem(text = "Selasa", top = 300, left = 20, height = 60),
+            OcrLineItem(text = "13:00 - 15:30", top = 328, left = 180, height = 60),
+            OcrLineItem(text = "Basis Data", top = 305, left = 450, height = 60),
+            OcrLineItem(text = "KELAS LT.2", top = 330, left = 850, height = 60)
+        )
+
+        val tableText = ocrParser.clusterTextLinesToTable(ocrLines)
+        val candidates = ocrParser.parseFromClusteredLines(ocrLines, sourceIndex = 0)
+
+        assertEquals(2, candidates.size)
+        assertEquals("Proyek Multimedia", candidates[0].courseName)
+        assertEquals("LAB KOMPUTER 1", candidates[0].room)
+        assertEquals(1, candidates[0].dayOfWeek)
+
+        assertEquals("Basis Data", candidates[1].courseName)
+        assertEquals("KELAS LT.2", candidates[1].room)
+        assertEquals(2, candidates[1].dayOfWeek)
+    }
 }

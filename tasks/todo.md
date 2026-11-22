@@ -870,13 +870,13 @@
 ### Task 44: Dynamic OCR Row Clustering Engine
 **Description:** Upgrade `ScheduleOcrParser` line clustering by replacing the static 25px threshold with a dynamic clustering algorithm calculated from the median line height of recognized bounding boxes, preventing row fracturing on high-DPI smartphone screens.
 **Acceptance criteria:**
-- [ ] Calculates median line bounding box height `H` dynamically across recognized lines.
-- [ ] Clusters horizontal text lines into rows using adaptive tolerance `(H * 0.6).toInt().coerceIn(16, 64)`.
-- [ ] Sorts clustered rows top-to-bottom and cells left-to-right.
-- [ ] Unit tests pass verifying clustering with varying line heights (small 20px, medium 40px, large 70px) and vertical drift.
+- [x] Calculates median line bounding box height `H` dynamically across recognized lines.
+- [x] Clusters horizontal text lines into rows using adaptive tolerance `(H * 0.6).toInt().coerceIn(16, 64)`.
+- [x] Sorts clustered rows top-to-bottom and cells left-to-right.
+- [x] Unit tests pass verifying clustering with varying line heights (small 20px, medium 40px, large 70px) and vertical drift.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleOcrParserTest*"`
-- [ ] Build succeeds: `.\gradlew.bat compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleOcrParserTest*"`
+- [x] Build succeeds: `.\gradlew.bat compileDebugKotlin`
 **Dependencies:** Task 43
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleOcrParser.kt`

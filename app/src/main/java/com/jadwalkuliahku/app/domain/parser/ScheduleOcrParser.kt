@@ -13,16 +13,13 @@ import kotlin.math.abs
 data class OcrLineItem(
     val text: String,
     val top: Int,
-    val left: Int
+    val left: Int,
+    val height: Int = 24
 )
 
 class ScheduleOcrParser(
     private val textParser: ScheduleTextParser = ScheduleTextParser()
 ) {
-
-    companion object {
-        private const val VERTICAL_ROW_THRESHOLD_PX = 25
-    }
 
     suspend fun parseFromImageUri(
         context: Context,
@@ -37,7 +34,8 @@ class ScheduleOcrParser(
                     OcrLineItem(
                         text = line.text.trim(),
                         top = box.top,
-                        left = box.left
+                        left = box.left,
+                        height = box.height()
                     )
                 } else null
             }
@@ -56,13 +54,18 @@ class ScheduleOcrParser(
     fun clusterTextLinesToTable(lines: List<OcrLineItem>): String {
         if (lines.isEmpty()) return ""
 
+        val medianHeight = lines.map { it.height }.sorted().let { sorted ->
+            if (sorted.isEmpty()) 24 else sorted[sorted.size / 2]
+        }
+        val dynamicThresholdPx = (medianHeight * 0.6).toInt().coerceIn(16, 64)
+
         val sortedByTop = lines.sortedBy { it.top }
         val rows = mutableListOf<MutableList<OcrLineItem>>()
 
         for (item in sortedByTop) {
             val matchingRow = rows.find { row ->
                 val avgTop = row.map { it.top }.average()
-                abs(item.top - avgTop) <= VERTICAL_ROW_THRESHOLD_PX
+                abs(item.top - avgTop) <= dynamicThresholdPx
             }
 
             if (matchingRow != null) {
@@ -71,6 +74,8 @@ class ScheduleOcrParser(
                 rows.add(mutableListOf(item))
             }
         }
+
+        rows.sortBy { row -> row.map { it.top }.average() }
 
         val sb = StringBuilder()
         for (row in rows) {
