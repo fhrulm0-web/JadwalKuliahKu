@@ -731,13 +731,13 @@
 ## Task 37: Schedule Text & Clipboard Heuristic Parser Engine
 **Description:** Build a robust, deterministic text parser that parses unstructured schedule tables copied from SIAKAD web portals into structured CourseCandidates.
 **Acceptance criteria:**
-- [ ] Parses Indonesian day names (Senin-Minggu, abbreviations Sn-Mg).
-- [ ] Parses varied time range formats (`08.00 - 10.30`, `08:00 - 09:40`, `08.00 s/d 10.00`, etc.).
-- [ ] Extracts course name and optional room tokens (`R. 301`, `Lab`, `Daring`, `Zoom`).
-- [ ] Unit tests verify diverse Indonesian SIAKAD table formats and edge cases.
+- [x] Parses Indonesian day names (Senin-Minggu, abbreviations Sn-Mg).
+- [x] Parses varied time range formats (`08.00 - 10.30`, `08:00 - 09:40`, `08.00 s/d 10.00`, etc.).
+- [x] Extracts course name and optional room tokens (`R. 301`, `Lab`, `Daring`, `Zoom`).
+- [x] Unit tests verify diverse Indonesian SIAKAD table formats and edge cases.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleTextParserTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleTextParserTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 36
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleTextParser.kt`
