@@ -747,14 +747,14 @@
 ## Task 38: Multi-Screenshot Deduplication & Merging Engine
 **Description:** Build `ScheduleDeduplicationEngine` that detects and merges overlapping courses across multiple scrolled screenshots.
 **Acceptance criteria:**
-- [ ] Temporal matching: matches courses on same dayOfWeek with start/end time tolerance <= 15 minutes.
-- [ ] Text similarity: normalized Levenshtein similarity >= 75% for course titles.
-- [ ] Attribute merging: combines missing room/location attributes and preserves longest/most complete title.
-- [ ] Sets `isDuplicateMerged = true` and tracks `mergedFromCount`.
-- [ ] Comprehensive unit tests cover overlapping screenshots, cropped text, and distinct course preservation.
+- [x] Temporal matching: matches courses on same dayOfWeek with start/end time tolerance <= 15 minutes.
+- [x] Text similarity: normalized Levenshtein similarity >= 75% for course titles.
+- [x] Attribute merging: combines missing room/location attributes and preserves longest/most complete title.
+- [x] Sets `isDuplicateMerged = true` and tracks `mergedFromCount`.
+- [x] Comprehensive unit tests cover overlapping screenshots, cropped text, and distinct course preservation.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleDeduplicationEngineTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleDeduplicationEngineTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 36, 37
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleDeduplicationEngine.kt`
