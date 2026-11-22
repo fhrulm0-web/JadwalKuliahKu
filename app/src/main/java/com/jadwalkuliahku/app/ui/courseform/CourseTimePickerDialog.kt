@@ -11,26 +11,36 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
@@ -53,16 +63,22 @@ fun CourseTimePickerDialog(
         initialMinute = initialMinute,
         is24Hour = true
     )
+    var isInputMode by remember { mutableStateOf(true) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = SurfaceCardLight,
             border = BorderStroke(1.dp, OutlineLight),
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier
+                .widthIn(min = 328.dp, max = 348.dp)
+                .padding(horizontal = 16.dp, vertical = 24.dp)
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(
@@ -92,68 +108,102 @@ fun CourseTimePickerDialog(
                             color = TextPrimaryLight
                         )
                         Text(
-                            text = "Format waktu 24 jam",
+                            text = if (isInputMode) {
+                                "Ketik waktu kuliah (format 24 jam)"
+                            } else {
+                                "Pilih pada dial waktu (format 24 jam)"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = TextMutedLight
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                TimePicker(
-                    state = timePickerState,
-                    colors = TimePickerDefaults.colors(
-                        clockDialColor = SurfaceHighlightLight,
-                        selectorColor = IndigoPrimary,
-                        timeSelectorSelectedContainerColor = IndigoPrimary,
-                        timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                        timeSelectorUnselectedContainerColor = SurfaceHighlightLight,
-                        timeSelectorUnselectedContentColor = TextPrimaryLight,
-                        periodSelectorSelectedContainerColor = IndigoPrimary,
-                        periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
-                        periodSelectorUnselectedContainerColor = SurfaceHighlightLight,
-                        periodSelectorUnselectedContentColor = TextSecondaryLight
-                    )
-                )
-
                 Spacer(modifier = Modifier.height(20.dp))
+
+                if (isInputMode) {
+                    TimeInput(
+                        state = timePickerState,
+                        colors = TimePickerDefaults.colors(
+                            timeSelectorSelectedContainerColor = IndigoPrimary,
+                            timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            timeSelectorUnselectedContainerColor = SurfaceHighlightLight,
+                            timeSelectorUnselectedContentColor = TextPrimaryLight,
+                            periodSelectorSelectedContainerColor = IndigoPrimary,
+                            periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            periodSelectorUnselectedContainerColor = SurfaceHighlightLight,
+                            periodSelectorUnselectedContentColor = TextSecondaryLight
+                        )
+                    )
+                } else {
+                    TimePicker(
+                        state = timePickerState,
+                        colors = TimePickerDefaults.colors(
+                            clockDialColor = SurfaceHighlightLight,
+                            selectorColor = IndigoPrimary,
+                            timeSelectorSelectedContainerColor = IndigoPrimary,
+                            timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            timeSelectorUnselectedContainerColor = SurfaceHighlightLight,
+                            timeSelectorUnselectedContentColor = TextPrimaryLight,
+                            periodSelectorSelectedContainerColor = IndigoPrimary,
+                            periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            periodSelectorUnselectedContainerColor = SurfaceHighlightLight,
+                            periodSelectorUnselectedContentColor = TextSecondaryLight
+                        )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, OutlineLight),
-                        modifier = Modifier.heightIn(min = 48.dp)
+                    IconButton(
+                        onClick = { isInputMode = !isInputMode }
                     ) {
-                        Text(
-                            text = "Batal",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TextPrimaryLight
+                        Icon(
+                            imageVector = if (isInputMode) Icons.Outlined.Schedule else Icons.Outlined.Keyboard,
+                            contentDescription = if (isInputMode) "Beralih ke pemilih jam analog" else "Beralih ke input keyboard",
+                            tint = IndigoPrimary
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Button(
-                        onClick = {
-                            onTimeSelected(timePickerState.hour, timePickerState.minute)
-                        },
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = IndigoPrimary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        ),
-                        modifier = Modifier.heightIn(min = 48.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Pilih Waktu",
-                            style = MaterialTheme.typography.labelMedium
-                        )
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, OutlineLight),
+                            modifier = Modifier.heightIn(min = 44.dp)
+                        ) {
+                            Text(
+                                text = "Batal",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = TextPrimaryLight
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Button(
+                            onClick = {
+                                onTimeSelected(timePickerState.hour, timePickerState.minute)
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = IndigoPrimary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            ),
+                            modifier = Modifier.heightIn(min = 44.dp)
+                        ) {
+                            Text(
+                                text = "Pilih Waktu",
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
                     }
                 }
             }

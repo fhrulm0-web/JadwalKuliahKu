@@ -171,4 +171,22 @@ class CourseFormViewModelTest {
 
         assertEquals(1439, viewModel.uiState.value.endTimeMinutes)
     }
+
+    @Test
+    fun `time picker callback correctly updates startTimeMinutes and endTimeMinutes`() = runTest(testDispatcher) {
+        viewModel.onStartTimeChanged(8 * 60 + 30) // 08:30
+        assertEquals(510, viewModel.uiState.value.startTimeMinutes)
+
+        viewModel.onEndTimeChanged(10 * 60 + 15) // 10:15
+        assertEquals(615, viewModel.uiState.value.endTimeMinutes)
+    }
+
+    @Test
+    fun `time picker callback handles midnight 00_00 and end of day 23_59 correctly`() = runTest(testDispatcher) {
+        viewModel.onStartTimeChanged(0 * 60 + 0) // 00:00
+        assertEquals(0, viewModel.uiState.value.startTimeMinutes)
+
+        viewModel.onEndTimeChanged(23 * 60 + 59) // 23:59
+        assertEquals(1439, viewModel.uiState.value.endTimeMinutes)
+    }
 }

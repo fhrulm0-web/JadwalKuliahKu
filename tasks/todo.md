@@ -501,14 +501,14 @@
 ## Task 25: Redesign CourseTimePickerDialog with Material 3 Dual-Mode & Zero-Overlap Dialog Sizing
 **Description:** Refactor `CourseTimePickerDialog` in `app/src/main/java/com/jadwalkuliahku/app/ui/courseform/CourseTimePickerDialog.kt` to eliminate concentric 24-hour dial number collision, default to digital `TimeInput` for high-precision entry, provide a mode toggle to `TimePicker`, and apply zero-overlap dialog sizing.
 **Acceptance criteria:**
-- [ ] Dialog opens in digital `TimeInput` mode by default, presenting clear, large numeric entry boxes for hour and minute without dial clutter.
-- [ ] Dialog footer contains an accessible toggle button (`Icons.Outlined.Keyboard` / `Icons.Outlined.Schedule`) allowing instant switching between digital keypad and analog clock dial.
-- [ ] Dialog uses `DialogProperties(usePlatformDefaultWidth = false)` and `Modifier.widthIn(min = 328.dp, max = 348.dp)` with optimized horizontal padding, ensuring that when switched to 24-hour clock dial, concentric numbers (0-11 and 12-23) never collide or overlap.
-- [ ] Action buttons ("Batal" and "Pilih Waktu") meet accessibility standards (min 44dp height) and reliably invoke `onTimeSelected(hour, minute)` and `onDismiss`.
-- [ ] Unit / ViewModel tests pass and Kotlin compilation succeeds cleanly.
+- [x] Dialog opens in digital `TimeInput` mode by default, presenting clear, large numeric entry boxes for hour and minute without dial clutter.
+- [x] Dialog footer contains an accessible toggle button (`Icons.Outlined.Keyboard` / `Icons.Outlined.Schedule`) allowing instant switching between digital keypad and analog clock dial.
+- [x] Dialog uses `DialogProperties(usePlatformDefaultWidth = false)` and `Modifier.widthIn(min = 328.dp, max = 348.dp)` with optimized horizontal padding, ensuring that when switched to 24-hour clock dial, concentric numbers (0-11 and 12-23) never collide or overlap.
+- [x] Action buttons ("Batal" and "Pilih Waktu") meet accessibility standards (min 44dp height) and reliably invoke `onTimeSelected(hour, minute)` and `onDismiss`.
+- [x] Unit / ViewModel tests pass and Kotlin compilation succeeds cleanly.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/courseform/CourseTimePickerDialog.kt`
@@ -516,5 +516,83 @@
 **Estimated scope:** Small (2 files)
 
 ## Checkpoint 9: Time Picker Redesign Verification Gate
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Full application builds cleanly (`./gradlew assembleDebug`).
+
+---
+
+# Semester Course Data Management & Bulk Reset
+
+## Task 26: CourseDao and CourseRepository Bulk Deletion Methods
+**Description:** Implement `deleteAllCourses()` in `CourseDao` (`@Query("DELETE FROM courses")`) and expose it through `CourseRepository` / `CourseRepositoryImpl` with comprehensive in-memory Room and MockK unit tests.
+**Acceptance criteria:**
+- [ ] `CourseDao.deleteAllCourses(): Int` deletes all rows and returns the deleted row count.
+- [ ] `CourseRepository.deleteAllCourses(): Int` delegates to DAO on `dispatchers.io`.
+- [ ] Unit tests in `CourseDaoTest` and `CourseRepositoryTest` pass.
+**Verification:**
+- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *CourseDaoTest* --tests *CourseRepositoryTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/data/course/CourseDao.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/domain/repository/CourseRepository.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/data/course/CourseRepositoryImpl.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/data/course/CourseDaoTest.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/data/course/CourseRepositoryTest.kt`
+**Estimated scope:** Small (5 files)
+
+## Task 27: Implement DeleteAllCoursesUseCase with Exact Alarm Cancellation
+**Description:** Create `DeleteAllCoursesUseCase` to coordinate full schedule purge by retrieving active courses, cancelling their pending `AlarmManager` intents via `CourseAlarmScheduler.cancelCourseAlarm`, executing `CourseRepository.deleteAllCourses()`, and returning the count of deleted courses.
+**Acceptance criteria:**
+- [ ] Queries active courses from `CourseRepository` and cancels alarms for each one before purging records.
+- [ ] Registered in `AppContainer` and `DefaultAppContainer`.
+- [ ] Unit tests in `DeleteAllCoursesUseCaseTest` verify alarm cancellation loop and repository delegation.
+**Verification:**
+- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *DeleteAllCoursesUseCaseTest*"`
+**Dependencies:** Task 26
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/usecase/DeleteAllCoursesUseCase.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/di/AppContainer.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/usecase/DeleteAllCoursesUseCaseTest.kt`
+**Estimated scope:** Small (3 files)
+
+## Task 28: DeleteAllCoursesDialog Component and Settings Screen Integration
+**Description:** Build `DeleteAllCoursesDialog` with Material 3 destructive error styling and integrate the Semester Reset action into `SettingsScreen` and `SettingsViewModel`, displaying current course count, prompting confirmation, and showing feedback on success.
+**Acceptance criteria:**
+- [ ] `DeleteAllCoursesDialog` displays course count warning and destructive "Hapus Semua" button.
+- [ ] `SettingsScreen` includes "MANAJEMEN DATA & SEMESTER" group with "Reset Jadwal Kuliah (Semester Baru)".
+- [ ] "Hapus Semua" button disabled if course count == 0.
+- [ ] Confirming deletion clears courses, cancels alarms, and displays feedback Snackbar.
+- [ ] Unit tests in `SettingsViewModelTest` verify dialog state and deletion flow.
+**Verification:**
+- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *SettingsViewModelTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 27
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/components/DeleteAllCoursesDialog.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/SettingsViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/SettingsScreen.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/settings/SettingsViewModelTest.kt`
+**Estimated scope:** Medium (4 files)
+
+## Task 29: Weekly Schedule Screen Contextual Sweep Action
+**Description:** Add a contextual sweep icon (`Icons.Outlined.DeleteSweep`) in `WeeklyScreen` TopAppBar actions when courses exist, connected to `WeeklyViewModel` to trigger `DeleteAllCoursesDialog` directly from the weekly view.
+**Acceptance criteria:**
+- [ ] Top bar sweep icon displayed only when courses exist in database.
+- [ ] Clicking triggers `DeleteAllCoursesDialog`.
+- [ ] Confirming removes courses reactively and updates day counts and active day list.
+- [ ] Unit tests in `WeeklyViewModelTest` verify deletion trigger.
+**Verification:**
+- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *WeeklyViewModelTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 28
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/weekly/WeeklyViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/weekly/WeeklyScreen.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/weekly/WeeklyViewModelTest.kt`
+**Estimated scope:** Small (3 files)
+
+## Checkpoint 10: Complete Semester Reset Verification Gate
 - [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
-- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [ ] Application builds without error (`./gradlew assembleDebug`).
+- [ ] Graphify knowledge graph updated (`graphify update .`).
