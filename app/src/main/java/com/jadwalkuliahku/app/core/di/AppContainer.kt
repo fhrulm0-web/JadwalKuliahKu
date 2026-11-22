@@ -8,6 +8,8 @@ import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.core.database.AppDatabase
 import com.jadwalkuliahku.app.core.datastore.CampusPreferencesRepositoryImpl
+import com.jadwalkuliahku.app.core.location.AndroidDeviceLocationProvider
+import com.jadwalkuliahku.app.core.location.DeviceLocationProvider
 import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.core.network.NetworkClient
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
@@ -40,6 +42,7 @@ interface AppContainer {
     val locationSearchHelper: LocationSearchHelper
     val deleteAllCoursesUseCase: DeleteAllCoursesUseCase
     val photonGeocodingApi: PhotonGeocodingApi
+    val deviceLocationProvider: DeviceLocationProvider
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -119,7 +122,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         LocationSearchHelper(
             context = context,
             openMeteoApi = openMeteoApi,
+            photonGeocodingApi = photonGeocodingApi,
             dispatchers = dispatchers
         )
+    }
+
+    override val deviceLocationProvider: DeviceLocationProvider by lazy {
+        AndroidDeviceLocationProvider(context)
     }
 }

@@ -639,12 +639,12 @@
 ## Task 32: DeviceLocationProvider for Hardware GPS / Network Location Detection
 **Description:** Implement `DeviceLocationProvider` using standard Android `LocationManager` to provide suspendable one-shot current location coordinates (`Pair<Double, Double>?`), and declare `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` in `AndroidManifest.xml`.
 **Acceptance criteria:**
-- [ ] `AndroidManifest.xml` declares `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`.
-- [ ] `DeviceLocationProvider` retrieves last known or fresh location via GPS/Network provider without requiring GMS Play Services.
-- [ ] Unit tests in `DeviceLocationProviderTest` verify provider behavior and permission checks.
+- [x] `AndroidManifest.xml` declares `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`.
+- [x] `DeviceLocationProvider` retrieves last known or fresh location via GPS/Network provider without requiring GMS Play Services.
+- [x] Unit tests in `DeviceLocationProviderTest` verify provider behavior and permission checks.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*DeviceLocationProviderTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*DeviceLocationProviderTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/AndroidManifest.xml`
