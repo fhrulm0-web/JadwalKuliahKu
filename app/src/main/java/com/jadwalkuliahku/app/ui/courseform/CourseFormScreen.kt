@@ -65,6 +65,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -395,7 +397,7 @@ fun CourseFormScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = TextPrimaryLight
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     val offsets = listOf(15, 30, 45, 60)
                     Row(
@@ -404,34 +406,33 @@ fun CourseFormScreen(
                     ) {
                         offsets.forEach { offset ->
                             val isSelected = uiState.reminderOffsetMinutes == offset
-                            FilterChip(
-                                selected = isSelected,
-                                onClick = { viewModel.onReminderOffsetChanged(offset) },
-                                label = {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isSelected) IndigoPrimary else SurfaceCardLight,
+                                border = BorderStroke(1.dp, if (isSelected) IndigoPrimary else OutlineLight),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(42.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable { viewModel.onReminderOffsetChanged(offset) }
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.fillMaxSize()
+                                ) {
                                     Text(
                                         text = "$offset mnt",
-                                        style = MaterialTheme.typography.labelMedium
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                        color = if (isSelected) Color.White else TextPrimaryLight,
+                                        maxLines = 1
                                     )
-                                },
-                                leadingIcon = if (isSelected) {
-                                    {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Check,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                    }
-                                } else null,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = IndigoPrimary,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
+                                }
+                            }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(20.dp))
 
                     // Class Format Toggle (Luring vs Daring)
                     Surface(
@@ -443,7 +444,7 @@ fun CourseFormScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
