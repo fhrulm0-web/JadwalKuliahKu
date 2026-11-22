@@ -703,6 +703,6 @@
 **Estimated scope:** Medium (3 files)
 
 ## Checkpoint 11: Complete Versatile Campus Location & GPS Verification Gate
-- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
-- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
-- [ ] Graphify knowledge graph updated (`graphify update .`).
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Full application builds cleanly (`./gradlew assembleDebug`).
+- [x] Graphify knowledge graph updated (`graphify update .`).
