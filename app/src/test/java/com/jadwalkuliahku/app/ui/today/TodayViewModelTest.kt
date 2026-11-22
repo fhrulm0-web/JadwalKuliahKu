@@ -656,4 +656,55 @@ class TodayViewModelTest {
         // Verify zero network calls were made
         coVerify(exactly = 0) { weatherRepository.fetchAndCacheForecast(any(), any()) }
     }
+
+    @Test
+    fun `overallAssessment and overallAlert are synchronized on high hourly rain probability`() = runTest(testDispatcher) {
+        val currentHourIso = "2026-11-23T08:00"
+        val testEpoch = fixedZonedDateTime.toInstant().toEpochMilli()
+        val currentWeather = CurrentWeather(
+            timestampIso = currentHourIso,
+            temperatureC = 25.0,
+            relativeHumidity = 75,
+            apparentTemperatureC = 25.0,
+            precipitationMm = 0.0,
+            windSpeedKmh = 1.0,
+            weatherCode = 0,
+            fetchedAtEpochMillis = testEpoch
+        )
+        val hourlyForecast = HourlyForecast(
+            timestampIso = currentHourIso,
+            temperatureC = 25.0,
+            precipitationProb = 59,
+            precipitationMm = 0.0,
+            windSpeedKmh = 1.0,
+            weatherCode = 0,
+            fetchedAtEpochMillis = testEpoch
+        )
+
+        every { courseRepository.getCoursesByDayFlow(any()) } returns flowOf(emptyList())
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(listOf(hourlyForecast))
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(currentWeather)
+
+        val realUseCase = EvaluateWeatherAlertUseCase()
+        viewModel = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = realUseCase,
+            dispatchers = appDispatchers,
+            clock = { fixedZonedDateTime }
+        )
+
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertNotNull(state.overallAlert)
+        assertNotNull(state.overallAssessment)
+
+        assertEquals(WeatherAlertLevel.LEVEL_1, state.overallAlert?.level)
+        assertEquals(AlertLevel.WASPADA, state.overallAssessment?.level)
+        assertEquals("Waspada Cuaca Hari Ini", state.overallAssessment?.title)
+        assertTrue(state.overallAssessment?.description?.contains("Siapkan payung/jas hujan.") == true)
+        assertTrue(state.overallAssessment?.description?.contains("berangin") == false)
+    }
 }

@@ -175,11 +175,15 @@ class TodayViewModel(
                 }
 
                 val overallAssessment = if (currentWeather != null) {
+                    val currentHourForecast = forecasts.find { it.timestampIso.startsWith(currentHourIso) }
+                        ?: todayForecasts.firstOrNull()
+                    val precipProb = currentHourForecast?.precipitationProb ?: 0
                     WeatherEvaluator.evaluateCurrent(
                         tempC = currentWeather.temperatureC,
                         weatherCode = currentWeather.weatherCode,
                         windKmh = currentWeather.windSpeedKmh,
-                        precipitationMm = currentWeather.precipitationMm
+                        precipitationMm = currentWeather.precipitationMm,
+                        precipitationProb = precipProb
                     )
                 } else {
                     val currentHourForecast = forecasts.find { it.timestampIso.startsWith(currentHourIso) }
@@ -189,7 +193,8 @@ class TodayViewModel(
                             tempC = currentHourForecast.temperatureC,
                             weatherCode = currentHourForecast.weatherCode,
                             windKmh = currentHourForecast.windSpeedKmh,
-                            precipitationMm = currentHourForecast.precipitationMm
+                            precipitationMm = currentHourForecast.precipitationMm,
+                            precipitationProb = currentHourForecast.precipitationProb
                         )
                     } else null
                 }
