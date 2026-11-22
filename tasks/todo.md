@@ -846,4 +846,70 @@
 - [x] Full application builds cleanly (`./gradlew assembleDebug`).
 - [x] Graphify knowledge graph updated (`graphify update .`).
 
+## Phase 9: Robust Schedule Ingestion Overhaul & Candidate Review UX
+
+### Task 43: Multi-Strategy Schedule Text Parser & Academic Noise Sanitizer
+**Description:** Refactor `ScheduleTextParser` with a multi-strategy parsing architecture that handles Indonesian university feed/card layouts with dates, tabular KRS layouts with `@ Room` and `s.d` notations, timezone indicators (`WITA`, `WIB`, `WIT`), and filters academic noise (attendance check icons, meeting counters, credit labels, lecturer titles).
+**Acceptance criteria:**
+- [ ] Strategy A parses tab/pipe-delimited KRS tables with columns (`No`, `Kode`, `Mata Kuliah`, `Nama Kelas`, `SKS`, `Jadwal`, `Dosen Pengajar`), resolving `@ Room` format and `s.d` time ranges.
+- [ ] Strategy B parses day-grouped feed cards (`Senin, 16 November 2026`) maintaining active day state across all courses under that day.
+- [ ] Timezone suffixes (`WITA`, `WIB`, `WIT`) and `s.d` / `s/d` / `-` time separators correctly parsed into start and end minutes.
+- [ ] Academic noise tokens (`check_circle`, `Pertemuan ke \d+`, `Hadir`, `Kehadiran Belum Tercatat`, `Total SKS`, lecturer academic degrees) are cleanly filtered from course names.
+- [ ] All test cases in `ScheduleTextParserTest` pass, including regression tests for the exact user samples.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleTextParserTest*"`
+- [ ] Build succeeds: `.\gradlew.bat compileDebugKotlin`
+**Dependencies:** Task 41
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleTextParser.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/parser/ScheduleTextParserTest.kt`
+**Estimated scope:** Medium (2 files)
+
+---
+
+### Task 44: Dynamic OCR Row Clustering Engine
+**Description:** Upgrade `ScheduleOcrParser` line clustering by replacing the static 25px threshold with a dynamic clustering algorithm calculated from the median line height of recognized bounding boxes, preventing row fracturing on high-DPI smartphone screens.
+**Acceptance criteria:**
+- [ ] Calculates median line bounding box height `H` dynamically across recognized lines.
+- [ ] Clusters horizontal text lines into rows using adaptive tolerance `(H * 0.6).toInt().coerceIn(16, 64)`.
+- [ ] Sorts clustered rows top-to-bottom and cells left-to-right.
+- [ ] Unit tests pass verifying clustering with varying line heights (small 20px, medium 40px, large 70px) and vertical drift.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleOcrParserTest*"`
+- [ ] Build succeeds: `.\gradlew.bat compileDebugKotlin`
+**Dependencies:** Task 43
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleOcrParser.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/parser/ScheduleOcrParserTest.kt`
+**Estimated scope:** Small (2 files)
+
+---
+
+### Task 45: Interactive Candidate Review Dialog, Manual Ingestion & ViewModel State
+**Description:** Implement `EditCandidateDialog` for in-place candidate editing, wire editing and manual course addition in `ImportScheduleViewModel`, update `CourseCandidateCard` with an explicit edit action, and provide manual candidate entry in `ImportScheduleBottomSheet`.
+**Acceptance criteria:**
+- [ ] `EditCandidateDialog` allows modifying course title, day of week, start/end time, room, and online status.
+- [ ] `ImportScheduleViewModel` exposes `updateCandidate`, `removeCandidate`, and `addManualCandidate`.
+- [ ] `CourseCandidateCard` provides an edit action opening `EditCandidateDialog`.
+- [ ] `ImportScheduleBottomSheet` includes a "Tambah Jadwal Manual" button to quickly add omitted courses.
+- [ ] Unit tests in `ImportScheduleViewModelTest` verify candidate updates, removals, and manual additions.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ImportScheduleViewModelTest*"`
+- [ ] Build succeeds: `.\gradlew.bat assembleDebug`
+**Dependencies:** Task 43, Task 44
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/EditCandidateDialog.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/CourseCandidateCard.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleBottomSheet.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleViewModel.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleViewModelTest.kt`
+**Estimated scope:** Medium (5 files)
+
+---
+
+## Checkpoint 14: Robust Schedule Ingestion Verification Gate
+- [ ] All unit test suites pass (`.\gradlew.bat testDebugUnitTest`).
+- [ ] Full application builds cleanly (`.\gradlew.bat assembleDebug`).
+
+
 
