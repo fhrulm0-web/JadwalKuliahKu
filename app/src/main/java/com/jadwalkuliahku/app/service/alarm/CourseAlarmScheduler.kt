@@ -21,6 +21,16 @@ class CourseAlarmScheduler(
         }
     }
 
+    fun scheduleCourseAlarms(courses: List<Course>): Int {
+        var count = 0
+        courses.forEach { course ->
+            if (scheduleCourseAlarm(course)) {
+                count++
+            }
+        }
+        return count
+    }
+
     fun scheduleCourseAlarm(course: Course): Boolean {
         if (!course.isActive) {
             cancelCourseAlarm(course.id)

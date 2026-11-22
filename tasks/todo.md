@@ -783,14 +783,14 @@
 ## Task 40: ImportScheduleViewModel & Batch Ingestion State Management
 **Description:** Build `ImportScheduleViewModel` managing multi-image selection, OCR progress state, clipboard parsing, candidate editing, duplicate merging notifications, and atomic batch database commitment with exact alarms.
 **Acceptance criteria:**
-- [ ] Manages multi-screenshot URI list, progress state, and candidate state.
-- [ ] Integrates with `ScheduleOcrParser`, `ScheduleTextParser`, and `ScheduleDeduplicationEngine`.
-- [ ] Supports editing/toggling candidate items before import.
-- [ ] Confirms batch insertion into `CourseRepository` and schedules exact alarms via `CourseAlarmScheduler`.
-- [ ] Unit tests in `ImportScheduleViewModelTest` verify all states and actions.
+- [x] Manages multi-screenshot URI list, progress state, and candidate state.
+- [x] Integrates with `ScheduleOcrParser`, `ScheduleTextParser`, and `ScheduleDeduplicationEngine`.
+- [x] Supports editing/toggling candidate items before import.
+- [x] Confirms batch insertion into `CourseRepository` and schedules exact alarms via `CourseAlarmScheduler`.
+- [x] Unit tests in `ImportScheduleViewModelTest` verify all states and actions.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ImportScheduleViewModelTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ImportScheduleViewModelTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Tasks 36, 37, 38, 39
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleViewModel.kt`
