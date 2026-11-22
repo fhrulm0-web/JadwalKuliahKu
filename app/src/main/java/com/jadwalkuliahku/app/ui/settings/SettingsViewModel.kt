@@ -34,6 +34,7 @@ import kotlin.math.round
 data class SettingsUiState(
     val campusPreferences: CampusPreferences = CampusPreferences(),
     val isSearching: Boolean = false,
+    val isDetectingLocation: Boolean = false,
     val searchQuery: String = "",
     val searchResults: List<CampusLocation> = emptyList(),
     val isSyncing: Boolean = false,
@@ -52,6 +53,7 @@ class SettingsViewModel(
     private val courseRepository: CourseRepository? = null,
     private val deleteAllCoursesUseCase: DeleteAllCoursesUseCase? = null,
     private val locationSearchHelper: LocationSearchHelper? = null,
+    private val deviceLocationProvider: com.jadwalkuliahku.app.core.location.DeviceLocationProvider? = null,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) : ViewModel() {
 
@@ -67,6 +69,24 @@ class SettingsViewModel(
         courseRepository = null,
         deleteAllCoursesUseCase = null,
         locationSearchHelper = null,
+        deviceLocationProvider = null,
+        dispatchers = dispatchers
+    )
+
+    constructor(
+        campusPreferencesRepository: CampusPreferencesRepository,
+        weatherRepository: WeatherRepository,
+        notificationHelper: NotificationHelper,
+        locationSearchHelper: LocationSearchHelper?,
+        dispatchers: AppDispatchers
+    ) : this(
+        campusPreferencesRepository = campusPreferencesRepository,
+        weatherRepository = weatherRepository,
+        notificationHelper = notificationHelper,
+        courseRepository = null,
+        deleteAllCoursesUseCase = null,
+        locationSearchHelper = locationSearchHelper,
+        deviceLocationProvider = null,
         dispatchers = dispatchers
     )
 
@@ -179,8 +199,39 @@ class SettingsViewModel(
         }
     }
 
-    fun selectNewCampus(result: CampusLocation) {
-        val campusName = result.name
+    fun detectCurrentLocation() {
+        val provider = deviceLocationProvider ?: return
+        viewModelScope.launch(dispatchers.io) {
+            _uiState.update { it.copy(isDetectingLocation = true) }
+            val coords = provider.getCurrentLocation()
+            if (coords != null) {
+                val (lat, lon) = coords
+                val detected = CampusLocation(
+                    id = System.currentTimeMillis(),
+                    name = "Kampus Saya",
+                    latitude = lat,
+                    longitude = lon,
+                    subLabel = String.format(Locale.US, "GPS: %.4f, %.4f", lat, lon)
+                )
+                _uiState.update {
+                    it.copy(
+                        isDetectingLocation = false,
+                        searchResults = listOf(detected)
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        isDetectingLocation = false,
+                        feedbackMessage = "Tidak dapat mendeteksi lokasi GPS. Pastikan GPS aktif dan izin diberikan."
+                    )
+                }
+            }
+        }
+    }
+
+    fun selectNewCampus(result: CampusLocation, customName: String? = null) {
+        val campusName = customName?.trim()?.ifEmpty { result.name } ?: result.name
         val lat = round(result.latitude * 100.0) / 100.0
         val lon = round(result.longitude * 100.0) / 100.0
 
@@ -293,6 +344,7 @@ class SettingsViewModel(
                     courseRepository = container.courseRepository,
                     deleteAllCoursesUseCase = container.deleteAllCoursesUseCase,
                     locationSearchHelper = container.locationSearchHelper,
+                    deviceLocationProvider = container.deviceLocationProvider,
                     dispatchers = container.dispatchers
                 )
             }

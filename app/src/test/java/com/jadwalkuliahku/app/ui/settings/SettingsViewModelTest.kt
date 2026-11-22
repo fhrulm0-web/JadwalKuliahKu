@@ -143,6 +143,49 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `selectNewCampus with custom name persists custom campus name`() = runTest(testDispatcher) {
+        val selected = CampusLocation(
+            id = 2,
+            name = "Polnes",
+            latitude = -0.5350,
+            longitude = 117.1240,
+            country = "Indonesia"
+        )
+
+        viewModel.selectNewCampus(selected, "Politeknik Negeri Samarinda - Kampus Seberang")
+        advanceUntilIdle()
+
+        coVerify { campusPreferencesRepository.updateCampusLocation("Politeknik Negeri Samarinda - Kampus Seberang", -0.54, 117.12) }
+        coVerify { weatherRepository.fetchAndCacheForecast(-0.54, 117.12) }
+        assertEquals("Politeknik Negeri Samarinda - Kampus Seberang", viewModel.uiState.value.campusPreferences.campusName)
+        assertFalse(viewModel.uiState.value.isChangeLocationDialogVisible)
+    }
+
+    @Test
+    fun `detectCurrentLocation with deviceLocationProvider populates searchResults`() = runTest(testDispatcher) {
+        val deviceLocationProvider: com.jadwalkuliahku.app.core.location.DeviceLocationProvider = mockk(relaxed = true)
+        coEvery { deviceLocationProvider.getCurrentLocation() } returns Pair(-0.5350, 117.1240)
+
+        val customVm = SettingsViewModel(
+            campusPreferencesRepository = campusPreferencesRepository,
+            weatherRepository = weatherRepository,
+            notificationHelper = notificationHelper,
+            deviceLocationProvider = deviceLocationProvider,
+            dispatchers = appDispatchers
+        )
+
+        customVm.detectCurrentLocation()
+        advanceUntilIdle()
+
+        assertFalse(customVm.uiState.value.isDetectingLocation)
+        assertEquals(1, customVm.uiState.value.searchResults.size)
+        val result = customVm.uiState.value.searchResults.first()
+        assertEquals("Kampus Saya", result.name)
+        assertEquals(-0.5350, result.latitude, 0.0001)
+        assertEquals(117.1240, result.longitude, 0.0001)
+    }
+
+    @Test
     fun `sendTestNotification invokes notificationHelper`() = runTest(testDispatcher) {
         viewModel.sendTestNotification()
         advanceUntilIdle()

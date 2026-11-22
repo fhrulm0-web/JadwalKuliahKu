@@ -101,9 +101,11 @@ fun SettingsScreen(
         ChangeLocationDialog(
             searchQuery = uiState.searchQuery,
             isSearching = uiState.isSearching,
+            isDetectingLocation = uiState.isDetectingLocation,
             searchResults = uiState.searchResults,
             onQueryChanged = { viewModel.onSearchQueryChanged(it) },
-            onSelectCampus = { viewModel.selectNewCampus(it) },
+            onDetectLocation = { viewModel.detectCurrentLocation() },
+            onSelectCampus = { location, customName -> viewModel.selectNewCampus(location, customName) },
             onDismiss = { viewModel.dismissChangeLocationDialog() }
         )
     }

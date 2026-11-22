@@ -688,13 +688,13 @@
 ## Task 35: Overhaul ChangeLocationDialog in SettingsScreen with GPS One-Tap & Custom Renaming
 **Description:** Update `ChangeLocationDialog` and `SettingsViewModel` in the Settings screen to provide the same one-tap GPS button, Photon POI suggestions, and custom campus name editor.
 **Acceptance criteria:**
-- [ ] "Gunakan Lokasi Saat Ini (GPS)" available in settings dialog.
-- [ ] Photon POI search results available in settings.
-- [ ] Custom campus name editable before saving new location.
-- [ ] Unit tests in `SettingsViewModelTest` pass.
+- [x] "Gunakan Lokasi Saat Ini (GPS)" available in settings dialog.
+- [x] Photon POI search results available in settings.
+- [x] Custom campus name editable before saving new location.
+- [x] Unit tests in `SettingsViewModelTest` pass.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*SettingsViewModelTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*SettingsViewModelTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 34
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/settings/ChangeLocationDialog.kt`
