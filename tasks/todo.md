@@ -706,3 +706,118 @@
 - [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
 - [x] Full application builds cleanly (`./gradlew assembleDebug`).
 - [x] Graphify knowledge graph updated (`graphify update .`).
+
+## Task 36: Batch Course Persistence & Portability Model
+**Description:** Implement bulk insert and update capability in Room DAO and CourseRepository, along with CourseExportPayload and CourseCandidate domain models.
+**Acceptance criteria:**
+- [ ] CourseDao supports `@Upsert suspend fun insertCourses(courses: List<CourseEntity>): List<Long>`.
+- [ ] CourseRepository and CourseRepositoryImpl provide `insertCourses(courses: List<Course>): List<Long>`.
+- [ ] CourseCandidate data model defined with deduplication metadata.
+- [ ] CourseExportPayload defined with `@Serializable` for JSON import/export.
+- [ ] Unit tests in `CourseRepositoryTest` and Room tests verify batch operations.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*CourseRepositoryTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/data/course/CourseDao.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/domain/repository/CourseRepository.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/data/course/CourseRepositoryImpl.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/domain/model/CourseCandidate.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/domain/model/CourseExportPayload.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/data/course/CourseRepositoryTest.kt`
+**Estimated scope:** Small to Medium (6 files)
+
+## Task 37: Schedule Text & Clipboard Heuristic Parser Engine
+**Description:** Build a robust, deterministic text parser that parses unstructured schedule tables copied from SIAKAD web portals into structured CourseCandidates.
+**Acceptance criteria:**
+- [ ] Parses Indonesian day names (Senin-Minggu, abbreviations Sn-Mg).
+- [ ] Parses varied time range formats (`08.00 - 10.30`, `08:00 - 09:40`, `08.00 s/d 10.00`, etc.).
+- [ ] Extracts course name and optional room tokens (`R. 301`, `Lab`, `Daring`, `Zoom`).
+- [ ] Unit tests verify diverse Indonesian SIAKAD table formats and edge cases.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleTextParserTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 36
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleTextParser.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/parser/ScheduleTextParserTest.kt`
+**Estimated scope:** Medium (2 files)
+
+## Task 38: Multi-Screenshot Deduplication & Merging Engine
+**Description:** Build `ScheduleDeduplicationEngine` that detects and merges overlapping courses across multiple scrolled screenshots.
+**Acceptance criteria:**
+- [ ] Temporal matching: matches courses on same dayOfWeek with start/end time tolerance <= 15 minutes.
+- [ ] Text similarity: normalized Levenshtein similarity >= 75% for course titles.
+- [ ] Attribute merging: combines missing room/location attributes and preserves longest/most complete title.
+- [ ] Sets `isDuplicateMerged = true` and tracks `mergedFromCount`.
+- [ ] Comprehensive unit tests cover overlapping screenshots, cropped text, and distinct course preservation.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleDeduplicationEngineTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 36, 37
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleDeduplicationEngine.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/parser/ScheduleDeduplicationEngineTest.kt`
+**Estimated scope:** Medium (2 files)
+
+## Task 39: Google ML Kit On-Device Text Recognition & Line Clustering Parser
+**Description:** Integrate Google ML Kit Play Services Text Recognition and implement `ScheduleOcrParser` for spatial line/row clustering of screenshot text blocks.
+**Acceptance criteria:**
+- [ ] Version catalog and app build.gradle.kts configure `play-services-mlkit-text-recognition`.
+- [ ] `ScheduleOcrParser` processes image URIs via ML Kit TextRecognizer.
+- [ ] Groups text blocks by horizontal/vertical alignment to reconstruct schedule rows.
+- [ ] Feeds clustered tokens into `ScheduleTextParser` and candidate generator.
+- [ ] Unit tests verify spatial row clustering on mocked text block structures.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleOcrParserTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Task 37, 38
+**Files likely touched:**
+- `gradle/libs.versions.toml`
+- `app/build.gradle.kts`
+- `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleOcrParser.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/domain/parser/ScheduleOcrParserTest.kt`
+**Estimated scope:** Medium (4 files)
+
+## Task 40: ImportScheduleViewModel & Batch Ingestion State Management
+**Description:** Build `ImportScheduleViewModel` managing multi-image selection, OCR progress state, clipboard parsing, candidate editing, duplicate merging notifications, and atomic batch database commitment with exact alarms.
+**Acceptance criteria:**
+- [ ] Manages multi-screenshot URI list, progress state, and candidate state.
+- [ ] Integrates with `ScheduleOcrParser`, `ScheduleTextParser`, and `ScheduleDeduplicationEngine`.
+- [ ] Supports editing/toggling candidate items before import.
+- [ ] Confirms batch insertion into `CourseRepository` and schedules exact alarms via `CourseAlarmScheduler`.
+- [ ] Unit tests in `ImportScheduleViewModelTest` verify all states and actions.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ImportScheduleViewModelTest*"`
+- [ ] Build succeeds: `compileDebugKotlin`
+**Dependencies:** Tasks 36, 37, 38, 39
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/service/alarm/CourseAlarmScheduler.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleViewModelTest.kt`
+**Estimated scope:** Medium (3 files)
+
+## Task 41: Multi-Screenshot Import BottomSheet & Weekly Screen Integration
+**Description:** Implement Compose UI for `ImportScheduleBottomSheet` with multi-image photo picker (`PickMultipleVisualMedia`), text paste tab, deduplication banner, and candidate cards, linked from `WeeklyScreen`.
+**Acceptance criteria:**
+- [ ] `ImportScheduleBottomSheet` provides photo picker with multi-image selection (up to 10 screenshots) and manual text paste area.
+- [ ] Displays deduplication status banner when overlapping courses are merged.
+- [ ] Displays editable course candidate cards with checkboxes and day/time tags.
+- [ ] `WeeklyScreen` TopAppBar includes an "Import Jadwal" icon/action.
+- [ ] Successful import dismisses sheet, refreshes weekly list, and shows confirmation snackbar.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest`
+- [ ] Build succeeds: `.\gradlew.bat assembleDebug`
+**Dependencies:** Task 40
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleBottomSheet.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/CourseCandidateCard.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/weekly/WeeklyScreen.kt`
+**Estimated scope:** Medium (3 files)
+
+## Checkpoint 12: Automated Schedule Ingestion Verification Gate
+- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [ ] Graphify knowledge graph updated (`graphify update .`).
+
