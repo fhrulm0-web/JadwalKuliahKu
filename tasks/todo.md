@@ -764,14 +764,14 @@
 ## Task 39: Google ML Kit On-Device Text Recognition & Line Clustering Parser
 **Description:** Integrate Google ML Kit Play Services Text Recognition and implement `ScheduleOcrParser` for spatial line/row clustering of screenshot text blocks.
 **Acceptance criteria:**
-- [ ] Version catalog and app build.gradle.kts configure `play-services-mlkit-text-recognition`.
-- [ ] `ScheduleOcrParser` processes image URIs via ML Kit TextRecognizer.
-- [ ] Groups text blocks by horizontal/vertical alignment to reconstruct schedule rows.
-- [ ] Feeds clustered tokens into `ScheduleTextParser` and candidate generator.
-- [ ] Unit tests verify spatial row clustering on mocked text block structures.
+- [x] Version catalog and app build.gradle.kts configure `play-services-mlkit-text-recognition`.
+- [x] `ScheduleOcrParser` processes image URIs via ML Kit TextRecognizer.
+- [x] Groups text blocks by horizontal/vertical alignment to reconstruct schedule rows.
+- [x] Feeds clustered tokens into `ScheduleTextParser` and candidate generator.
+- [x] Unit tests verify spatial row clustering on mocked text block structures.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleOcrParserTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleOcrParserTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 37, 38
 **Files likely touched:**
 - `gradle/libs.versions.toml`

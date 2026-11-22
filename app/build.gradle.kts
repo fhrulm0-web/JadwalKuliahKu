@@ -86,6 +86,9 @@ dependencies {
     // WorkManager
     implementation(libs.androidx.work.runtime.ktx)
 
+    // ML Kit Text Recognition
+    implementation(libs.google.mlkit.text.recognition)
+
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.androidx.junit)
