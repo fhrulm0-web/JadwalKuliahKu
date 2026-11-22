@@ -4,11 +4,13 @@ import android.content.Context
 import android.location.Geocoder
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
+import com.jadwalkuliahku.app.core.network.NetworkClient
 import com.jadwalkuliahku.app.core.network.OpenMeteoApi
 import com.jadwalkuliahku.app.core.network.PhotonGeocodingApi
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
+import okhttp3.Request
 import java.util.Locale
 
 class LocationSearchHelper(
@@ -18,13 +20,21 @@ class LocationSearchHelper(
     private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) {
     internal var geocoderLookup: (suspend (String) -> List<CampusLocation>)? = null
+    internal var redirectResolver: (suspend (String) -> String?)? = null
 
     suspend fun search(query: String): List<CampusLocation> {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return emptyList()
 
-        // Stage 1: Check if input is direct coordinates or Google Maps URL
-        val parsedCoords = parseCoordinatesOrMapsUrl(trimmed)
+        // Stage 1: Check if input is direct coordinates, DMS, geo: URI, or Google Maps URL
+        var parsedCoords = parseCoordinatesOrMapsUrl(trimmed)
+        if (parsedCoords == null && isShortMapsUrl(trimmed)) {
+            val resolvedUrl = resolveShortUrl(trimmed)
+            if (resolvedUrl != null) {
+                parsedCoords = parseCoordinatesOrMapsUrl(resolvedUrl)
+            }
+        }
+
         if (parsedCoords != null) {
             val (lat, lon) = parsedCoords
             return listOf(
@@ -143,20 +153,97 @@ class LocationSearchHelper(
         return results.distinctBy { "${it.latitude},${it.longitude}" }
     }
 
+    private suspend fun resolveShortUrl(url: String): String? {
+        val custom = redirectResolver
+        if (custom != null) return custom(url)
+
+        return withContext(dispatchers.io) {
+            try {
+                val client = NetworkClient.createGeocodingOkHttpClient().newBuilder()
+                    .followRedirects(false)
+                    .followSslRedirects(false)
+                    .build()
+                val request = Request.Builder()
+                    .url(url)
+                    .head()
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    val locationHeader = response.header("Location") ?: response.header("location")
+                    locationHeader
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
     companion object {
-        val COORDINATE_REGEX = Regex("""^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$""")
+        val COORDINATE_COMMA_REGEX = Regex("""^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$""")
+        val COORDINATE_SPACE_REGEX = Regex("""^\s*(-?\d+(?:\.\d+)?)\s+([+-]?\d+(?:\.\d+)?)\s*$""")
+        val GEO_URI_REGEX = Regex("""^geo:(?:0,0\?q=)?(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?).*$""", RegexOption.IGNORE_CASE)
         val GOOGLE_MAPS_URL_REGEX = Regex("""(?:maps\.google\.[a-z.]+|google\.[a-z.]+/maps|maps\.app\.goo\.gl|goo\.gl/maps).*?(?:[?&]q=|@|loc:)(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)""")
+        val SHORT_MAPS_URL_REGEX = Regex("""https?://(?:maps\.app\.goo\.gl|goo\.gl/maps)/[a-zA-Z0-9_-]+""", RegexOption.IGNORE_CASE)
+        val DMS_TOKEN_REGEX = Regex("""(\d+(?:\.\d+)?)[°\s]+(\d+(?:\.\d+)?)[′'\s]+(\d+(?:\.\d+)?)[″"]?\s*([NSEWnsew])""")
+
+        fun isShortMapsUrl(input: String): Boolean = SHORT_MAPS_URL_REGEX.containsMatchIn(input.trim())
 
         fun parseCoordinatesOrMapsUrl(input: String): Pair<Double, Double>? {
             val trimmed = input.trim()
-            val coordMatch = COORDINATE_REGEX.matchEntire(trimmed)
-            if (coordMatch != null) {
-                val lat = coordMatch.groupValues[1].toDoubleOrNull()
-                val lon = coordMatch.groupValues[2].toDoubleOrNull()
+
+            // 1. Standard comma separated: -0.534, 117.124
+            val commaMatch = COORDINATE_COMMA_REGEX.matchEntire(trimmed)
+            if (commaMatch != null) {
+                val lat = commaMatch.groupValues[1].toDoubleOrNull()
+                val lon = commaMatch.groupValues[2].toDoubleOrNull()
                 if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
                     return Pair(lat, lon)
                 }
             }
+
+            // 2. Space separated: -0.534 117.124
+            val spaceMatch = COORDINATE_SPACE_REGEX.matchEntire(trimmed)
+            if (spaceMatch != null) {
+                val lat = spaceMatch.groupValues[1].toDoubleOrNull()
+                val lon = spaceMatch.groupValues[2].toDoubleOrNull()
+                if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
+                    return Pair(lat, lon)
+                }
+            }
+
+            // 3. geo: URI: geo:-0.534,117.124
+            val geoMatch = GEO_URI_REGEX.matchEntire(trimmed)
+            if (geoMatch != null) {
+                val lat = geoMatch.groupValues[1].toDoubleOrNull()
+                val lon = geoMatch.groupValues[2].toDoubleOrNull()
+                if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
+                    return Pair(lat, lon)
+                }
+            }
+
+            // 4. DMS coordinates: e.g. 0°32'03.1"S 117°07'28.2"E
+            val dmsTokens = DMS_TOKEN_REGEX.findAll(trimmed).toList()
+            if (dmsTokens.size >= 2) {
+                fun toDecimal(m: MatchResult): Pair<Double, Char>? {
+                    val deg = m.groupValues[1].toDoubleOrNull() ?: return null
+                    val min = m.groupValues[2].toDoubleOrNull() ?: return null
+                    val sec = m.groupValues[3].toDoubleOrNull() ?: return null
+                    val dir = m.groupValues[4].trim().uppercase().firstOrNull() ?: return null
+                    var dec = deg + (min / 60.0) + (sec / 3600.0)
+                    if (dir == 'S' || dir == 'W') dec = -dec
+                    return Pair(dec, dir)
+                }
+                val first = toDecimal(dmsTokens[0])
+                val second = toDecimal(dmsTokens[1])
+                if (first != null && second != null) {
+                    val lat = if (first.second == 'N' || first.second == 'S') first.first else if (second.second == 'N' || second.second == 'S') second.first else null
+                    val lon = if (first.second == 'E' || first.second == 'W') first.first else if (second.second == 'E' || second.second == 'W') second.first else null
+                    if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
+                        return Pair(lat, lon)
+                    }
+                }
+            }
+
+            // 5. Standard Google Maps URL containing @lat,lon or ?q=lat,lon
             val urlMatch = GOOGLE_MAPS_URL_REGEX.find(trimmed)
             if (urlMatch != null) {
                 val lat = urlMatch.groupValues[1].toDoubleOrNull()
@@ -165,6 +252,7 @@ class LocationSearchHelper(
                     return Pair(lat, lon)
                 }
             }
+
             return null
         }
     }

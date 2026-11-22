@@ -936,14 +936,14 @@
 ### Task 47: Coordinate & Live Location URL Parser Expansion (DMS, geo:, space-separated, & Shortened URL Redirect Resolution)
 **Description:** Expand `LocationSearchHelper.parseCoordinatesOrMapsUrl` to handle DMS coordinates, `geo:` URIs, space-separated coordinates, and resolve shortened Google Maps URLs (`maps.app.goo.gl` and `goo.gl/maps`) via redirect header resolution.
 **Acceptance criteria:**
-- [ ] Parse coordinates in DMS format (e.g. `0°32'03.1"S 117°07'28.2"E`).
-- [ ] Parse `geo:` URI format (`geo:-0.534,117.124`).
-- [ ] Parse space-separated latitude and longitude.
-- [ ] Resolve shortened Google Maps links (`maps.app.goo.gl` and `goo.gl/maps`) to extract coordinates from target location headers.
-- [ ] Unit tests in `LocationSearchHelperTest` cover all coordinate and URL variants.
+- [x] Parse coordinates in DMS format (e.g. `0°32'03.1"S 117°07'28.2"E`).
+- [x] Parse `geo:` URI format (`geo:-0.534,117.124`).
+- [x] Parse space-separated latitude and longitude.
+- [x] Resolve shortened Google Maps links (`maps.app.goo.gl` and `goo.gl/maps`) to extract coordinates from target location headers.
+- [x] Unit tests in `LocationSearchHelperTest` cover all coordinate and URL variants.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSearchHelperTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSearchHelperTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 46
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/location/LocationSearchHelper.kt`

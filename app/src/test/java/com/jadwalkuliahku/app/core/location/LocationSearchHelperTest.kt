@@ -106,6 +106,49 @@ class LocationSearchHelperTest {
     }
 
     @Test
+    fun `stage 1 space separated coordinates extract correctly`() = runTest(testDispatcher) {
+        val result = helper.search("-0.5350 117.1240")
+        assertEquals(1, result.size)
+        val location = result.first()
+        assertEquals(-0.5350, location.latitude, 0.0001)
+        assertEquals(117.1240, location.longitude, 0.0001)
+    }
+
+    @Test
+    fun `stage 1 geo uri extracts coordinates`() = runTest(testDispatcher) {
+        val result = helper.search("geo:-0.5350,117.1240")
+        assertEquals(1, result.size)
+        val location = result.first()
+        assertEquals(-0.5350, location.latitude, 0.0001)
+        assertEquals(117.1240, location.longitude, 0.0001)
+    }
+
+    @Test
+    fun `stage 1 dms coordinates extract decimal latitude and longitude`() = runTest(testDispatcher) {
+        // 0 deg 32 min 03.1 sec S = -(0 + 32/60 + 3.1/3600) = -0.534194
+        // 117 deg 07 min 28.2 sec E = 117 + 7/60 + 28.2/3600 = 117.1245
+        val result = helper.search("""0°32'03.1"S 117°07'28.2"E""")
+        assertEquals(1, result.size)
+        val location = result.first()
+        assertEquals(-0.5342, location.latitude, 0.001)
+        assertEquals(117.1245, location.longitude, 0.001)
+    }
+
+    @Test
+    fun `stage 1 shortened maps app goo gl url resolves via redirect`() = runTest(testDispatcher) {
+        helper.redirectResolver = { shortUrl ->
+            if (shortUrl.contains("maps.app.goo.gl")) {
+                "https://www.google.com/maps/place/Polnes/@-0.5350,117.1240,17z"
+            } else null
+        }
+        val result = helper.search("https://maps.app.goo.gl/XYZ12345")
+        assertEquals(1, result.size)
+        val location = result.first()
+        assertEquals(-0.5350, location.latitude, 0.0001)
+        assertEquals(117.1240, location.longitude, 0.0001)
+    }
+
+    @Test
     fun `stage 2 photon poi search returns campus locations`() = runTest(testDispatcher) {
         val photonResponse = PhotonResponseDto(
             features = listOf(
