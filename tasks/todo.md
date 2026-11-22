@@ -973,14 +973,14 @@
 ### Task 49: ViewModel & Dialog State Synchronization & Robust Search Flow
 **Description:** Synchronize search flow debounce and state management in `LocationSetupViewModel`, `SettingsViewModel`, and `ChangeLocationDialog` so that setting GPS does not lock search or suppress subsequent search queries.
 **Acceptance criteria:**
-- [ ] `LocationSetupViewModel` uses reverse-geocoded location on GPS detection and keeps search input responsive.
-- [ ] Selecting a search result cleanly overrides the GPS selected location.
-- [ ] `SettingsViewModel` and `ChangeLocationDialog` allow smooth transitions between GPS detection and search without locking or hiding inputs.
-- [ ] `distinctUntilChanged` in search query flow does not suppress re-searches.
-- [ ] Unit tests in `LocationSetupViewModelTest` and `SettingsViewModelTest` pass.
+- [x] `LocationSetupViewModel` uses reverse-geocoded location on GPS detection and keeps search input responsive.
+- [x] Selecting a search result cleanly overrides the GPS selected location.
+- [x] `SettingsViewModel` and `ChangeLocationDialog` allow smooth transitions between GPS detection and search without locking or hiding inputs.
+- [x] `distinctUntilChanged` in search query flow does not suppress re-searches.
+- [x] Unit tests in `LocationSetupViewModelTest` and `SettingsViewModelTest` pass.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSetupViewModelTest*" --tests "*SettingsViewModelTest*"`
-- [ ] Build succeeds: `./gradlew assembleDebug`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSetupViewModelTest*" --tests "*SettingsViewModelTest*"`
+- [x] Build succeeds: `./gradlew assembleDebug`
 **Dependencies:** Task 48
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModel.kt`
@@ -994,8 +994,8 @@
 ---
 
 ## Checkpoint 15: Robust Campus Search & Live Location Verification Gate
-- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
-- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Full application builds cleanly (`./gradlew assembleDebug`).
 
 
 

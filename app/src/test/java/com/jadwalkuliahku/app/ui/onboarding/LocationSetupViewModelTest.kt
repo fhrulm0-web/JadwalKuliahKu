@@ -248,4 +248,80 @@ class LocationSetupViewModelTest {
         }
         assertTrue(viewModel.uiState.value.isSaved)
     }
+
+    @Test
+    fun `detectCurrentLocation with locationSearchHelper resolves address name`() = runTest(testDispatcher) {
+        val deviceLocationProvider: DeviceLocationProvider = mockk(relaxed = true)
+        val locationSearchHelper: LocationSearchHelper = mockk(relaxed = true)
+        coEvery { deviceLocationProvider.getCurrentLocation() } returns Pair(-0.5350, 117.1240)
+        coEvery { locationSearchHelper.resolveLocationFromCoordinates(-0.5350, 117.1240) } returns CampusLocation(
+            id = 111L,
+            name = "Gunung Kelua, Samarinda",
+            latitude = -0.5350,
+            longitude = 117.1240,
+            subLabel = "Kalimantan Timur, Indonesia"
+        )
+
+        val vm = LocationSetupViewModel(
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            locationSearchHelper = locationSearchHelper,
+            deviceLocationProvider = deviceLocationProvider,
+            dispatchers = appDispatchers
+        )
+
+        vm.detectCurrentLocation()
+        advanceUntilIdle()
+
+        assertFalse(vm.uiState.value.isDetectingLocation)
+        val selected = vm.uiState.value.selectedLocation
+        assertEquals("Gunung Kelua, Samarinda", selected?.name)
+        assertEquals("Gunung Kelua, Samarinda", vm.uiState.value.customCampusName)
+    }
+
+    @Test
+    fun `search after GPS detection yields new results and allows selection`() = runTest(testDispatcher) {
+        val deviceLocationProvider: DeviceLocationProvider = mockk(relaxed = true)
+        val locationSearchHelper: LocationSearchHelper = mockk(relaxed = true)
+        coEvery { deviceLocationProvider.getCurrentLocation() } returns Pair(-0.5350, 117.1240)
+        val searchResult = CampusLocation(
+            id = 222L,
+            name = "Politeknik Negeri Samarinda",
+            latitude = -0.5342,
+            longitude = 117.1245
+        )
+        coEvery { locationSearchHelper.search("Polnes") } returns listOf(searchResult)
+        coEvery { locationSearchHelper.resolveLocationFromCoordinates(any(), any()) } returns CampusLocation(
+            id = 999L,
+            name = "Lokasi Terdeteksi",
+            latitude = -0.5350,
+            longitude = 117.1240
+        )
+
+        val vm = LocationSetupViewModel(
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            locationSearchHelper = locationSearchHelper,
+            deviceLocationProvider = deviceLocationProvider,
+            dispatchers = appDispatchers
+        )
+
+        // 1. Detect GPS first
+        vm.detectCurrentLocation()
+        advanceUntilIdle()
+        assertEquals("Lokasi Terdeteksi", vm.uiState.value.selectedLocation?.name)
+
+        // 2. Type search query after GPS
+        vm.onQueryChanged("Polnes")
+        advanceTimeBy(450L)
+        advanceUntilIdle()
+
+        assertEquals(1, vm.uiState.value.searchResults.size)
+        assertEquals("Politeknik Negeri Samarinda", vm.uiState.value.searchResults.first().name)
+
+        // 3. Select searched campus overrides GPS
+        vm.onLocationSelected(searchResult)
+        assertEquals("Politeknik Negeri Samarinda", vm.uiState.value.selectedLocation?.name)
+        assertEquals("Politeknik Negeri Samarinda", vm.uiState.value.customCampusName)
+    }
 }

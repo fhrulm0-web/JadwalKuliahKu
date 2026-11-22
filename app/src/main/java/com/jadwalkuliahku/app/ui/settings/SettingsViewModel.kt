@@ -117,7 +117,6 @@ class SettingsViewModel(
         viewModelScope.launch(dispatchers.default) {
             searchQueryFlow
                 .debounce(400L)
-                .distinctUntilChanged()
                 .filter { it.trim().length >= 2 }
                 .collect { debouncedQuery ->
                     performSearch(debouncedQuery.trim())
@@ -206,7 +205,8 @@ class SettingsViewModel(
             val coords = provider.getCurrentLocation()
             if (coords != null) {
                 val (lat, lon) = coords
-                val detected = CampusLocation(
+                val resolved = locationSearchHelper?.resolveLocationFromCoordinates(lat, lon)
+                val detected = resolved ?: CampusLocation(
                     id = System.currentTimeMillis(),
                     name = "Kampus Saya",
                     latitude = lat,

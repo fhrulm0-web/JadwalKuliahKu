@@ -265,4 +265,33 @@ class SettingsViewModelTest {
 
         assertTrue(vmWithoutUseCase.uiState.value.isDeleteAllDialogVisible)
     }
+
+    @Test
+    fun `detectCurrentLocation with locationSearchHelper populates reverse-geocoded location`() = runTest(testDispatcher) {
+        val deviceLocationProvider: com.jadwalkuliahku.app.core.location.DeviceLocationProvider = mockk(relaxed = true)
+        val locationSearchHelper: LocationSearchHelper = mockk(relaxed = true)
+        coEvery { deviceLocationProvider.getCurrentLocation() } returns Pair(-0.5350, 117.1240)
+        coEvery { locationSearchHelper.resolveLocationFromCoordinates(-0.5350, 117.1240) } returns CampusLocation(
+            id = 555L,
+            name = "Gunung Panjang, Samarinda",
+            latitude = -0.5350,
+            longitude = 117.1240
+        )
+
+        val customVm = SettingsViewModel(
+            campusPreferencesRepository = campusPreferencesRepository,
+            weatherRepository = weatherRepository,
+            notificationHelper = notificationHelper,
+            locationSearchHelper = locationSearchHelper,
+            deviceLocationProvider = deviceLocationProvider,
+            dispatchers = appDispatchers
+        )
+
+        customVm.detectCurrentLocation()
+        advanceUntilIdle()
+
+        assertFalse(customVm.uiState.value.isDetectingLocation)
+        assertEquals(1, customVm.uiState.value.searchResults.size)
+        assertEquals("Gunung Panjang, Samarinda", customVm.uiState.value.searchResults.first().name)
+    }
 }

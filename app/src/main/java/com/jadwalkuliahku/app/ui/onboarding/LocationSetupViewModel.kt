@@ -82,7 +82,6 @@ class LocationSetupViewModel(
         viewModelScope.launch(dispatchers.default) {
             searchQueryFlow
                 .debounce(400L)
-                .distinctUntilChanged()
                 .filter { it.trim().length >= 2 }
                 .collect { debouncedQuery ->
                     performSearch(debouncedQuery.trim())
@@ -155,10 +154,10 @@ class LocationSetupViewModel(
             val coords = provider.getCurrentLocation()
             if (coords != null) {
                 val (lat, lon) = coords
-                val detectedName = "Kampus Saya"
-                val location = CampusLocation(
+                val resolved = locationSearchHelper?.resolveLocationFromCoordinates(lat, lon)
+                val location = resolved ?: CampusLocation(
                     id = System.currentTimeMillis(),
-                    name = detectedName,
+                    name = "Kampus Saya",
                     latitude = lat,
                     longitude = lon,
                     subLabel = String.format(Locale.US, "GPS: %.4f, %.4f", lat, lon)
@@ -167,7 +166,7 @@ class LocationSetupViewModel(
                     it.copy(
                         isDetectingLocation = false,
                         selectedLocation = location,
-                        customCampusName = detectedName
+                        customCampusName = location.name
                     )
                 }
             } else {
