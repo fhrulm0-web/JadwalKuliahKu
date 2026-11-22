@@ -3,6 +3,7 @@ package com.jadwalkuliahku.app.ui.weekly
 import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
+import com.jadwalkuliahku.app.domain.usecase.DeleteAllCoursesUseCase
 import com.jadwalkuliahku.app.service.alarm.CourseAlarmScheduler
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -36,6 +37,7 @@ class WeeklyViewModelTest {
 
     private val courseRepository: CourseRepository = mockk(relaxed = true)
     private val courseAlarmScheduler: CourseAlarmScheduler = mockk(relaxed = true)
+    private val deleteAllCoursesUseCase: DeleteAllCoursesUseCase = mockk(relaxed = true)
 
     private lateinit var viewModel: WeeklyViewModel
 
@@ -68,6 +70,7 @@ class WeeklyViewModelTest {
         viewModel = WeeklyViewModel(
             courseRepository = courseRepository,
             courseAlarmScheduler = courseAlarmScheduler,
+            deleteAllCoursesUseCase = deleteAllCoursesUseCase,
             dispatchers = appDispatchers,
             initialDayOfWeek = 1
         )
@@ -88,6 +91,7 @@ class WeeklyViewModelTest {
         assertEquals("Sistem Operasi", state.courses.first().courseName)
         assertEquals(1, state.coursesCountByDay[1])
         assertEquals(1, state.coursesCountByDay[2])
+        assertEquals(2, state.totalCoursesCount)
     }
 
     @Test
@@ -134,5 +138,46 @@ class WeeklyViewModelTest {
 
         coVerify { courseRepository.updateCourse(match { it.id == 10 && it.isActive }) }
         coVerify { courseAlarmScheduler.scheduleCourseAlarm(match { it.id == 10 && it.isActive }) }
+    }
+
+    @Test
+    fun `showDeleteAllDialog and dismissDeleteAllDialog toggle state correctly`() = runTest(testDispatcher) {
+        assertFalse(viewModel.uiState.value.isDeleteAllDialogVisible)
+
+        viewModel.showDeleteAllDialog()
+        assertTrue(viewModel.uiState.value.isDeleteAllDialogVisible)
+
+        viewModel.dismissDeleteAllDialog()
+        assertFalse(viewModel.uiState.value.isDeleteAllDialogVisible)
+    }
+
+    @Test
+    fun `confirmDeleteAllCourses invokes useCase and closes dialog`() = runTest(testDispatcher) {
+        coEvery { deleteAllCoursesUseCase.invoke() } returns 2
+
+        viewModel.showDeleteAllDialog()
+        assertTrue(viewModel.uiState.value.isDeleteAllDialogVisible)
+
+        viewModel.confirmDeleteAllCourses()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { deleteAllCoursesUseCase.invoke() }
+        assertFalse(viewModel.uiState.value.isDeleteAllDialogVisible)
+    }
+
+    @Test
+    fun `confirmDeleteAllCourses does nothing when useCase is null`() = runTest(testDispatcher) {
+        val vmWithoutUseCase = WeeklyViewModel(
+            courseRepository = courseRepository,
+            courseAlarmScheduler = courseAlarmScheduler,
+            deleteAllCoursesUseCase = null,
+            dispatchers = appDispatchers
+        )
+
+        vmWithoutUseCase.showDeleteAllDialog()
+        vmWithoutUseCase.confirmDeleteAllCourses()
+        advanceUntilIdle()
+
+        assertTrue(vmWithoutUseCase.uiState.value.isDeleteAllDialogVisible)
     }
 }

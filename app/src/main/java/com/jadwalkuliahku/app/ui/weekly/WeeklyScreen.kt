@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -49,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jadwalkuliahku.app.ui.components.DeleteAllCoursesDialog
 import com.jadwalkuliahku.app.ui.today.CourseItemCard
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
@@ -72,6 +75,14 @@ fun WeeklyScreen(
     val days = IndonesianDayUtils.DAYS
     val currentDayName = IndonesianDayUtils.getDayName(uiState.selectedDayOfWeek)
 
+    if (uiState.isDeleteAllDialogVisible) {
+        DeleteAllCoursesDialog(
+            courseCount = uiState.totalCoursesCount,
+            onConfirm = { viewModel.confirmDeleteAllCourses() },
+            onDismiss = { viewModel.dismissDeleteAllDialog() }
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -83,6 +94,17 @@ fun WeeklyScreen(
                         style = MaterialTheme.typography.titleLarge,
                         color = TextPrimaryLight
                     )
+                },
+                actions = {
+                    if (uiState.totalCoursesCount > 0) {
+                        IconButton(onClick = { viewModel.showDeleteAllDialog() }) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteSweep,
+                                contentDescription = "Hapus Semua Mata Kuliah",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = SurfaceCardLight

@@ -10,6 +10,7 @@ import com.jadwalkuliahku.app.core.common.AppDispatchers
 import com.jadwalkuliahku.app.core.common.DefaultAppDispatchers
 import com.jadwalkuliahku.app.domain.model.Course
 import com.jadwalkuliahku.app.domain.repository.CourseRepository
+import com.jadwalkuliahku.app.domain.usecase.DeleteAllCoursesUseCase
 import com.jadwalkuliahku.app.service.alarm.CourseAlarmScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,16 +24,32 @@ import java.time.LocalDate
 data class WeeklyUiState(
     val selectedDayOfWeek: Int = 1, // 1 = Monday ... 7 = Sunday
     val courses: List<Course> = emptyList(),
-    val coursesCountByDay: Map<Int, Int> = emptyMap()
+    val coursesCountByDay: Map<Int, Int> = emptyMap(),
+    val totalCoursesCount: Int = 0,
+    val isDeleteAllDialogVisible: Boolean = false
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WeeklyViewModel(
     private val courseRepository: CourseRepository,
     private val courseAlarmScheduler: CourseAlarmScheduler,
+    private val deleteAllCoursesUseCase: DeleteAllCoursesUseCase? = null,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers(),
     initialDayOfWeek: Int = LocalDate.now().dayOfWeek.value
 ) : ViewModel() {
+
+    constructor(
+        courseRepository: CourseRepository,
+        courseAlarmScheduler: CourseAlarmScheduler,
+        dispatchers: AppDispatchers = DefaultAppDispatchers(),
+        initialDayOfWeek: Int = LocalDate.now().dayOfWeek.value
+    ) : this(
+        courseRepository = courseRepository,
+        courseAlarmScheduler = courseAlarmScheduler,
+        deleteAllCoursesUseCase = null,
+        dispatchers = dispatchers,
+        initialDayOfWeek = initialDayOfWeek
+    )
 
     private val _selectedDay = MutableStateFlow(initialDayOfWeek)
     private val _uiState = MutableStateFlow(WeeklyUiState(selectedDayOfWeek = initialDayOfWeek))
@@ -47,7 +64,12 @@ class WeeklyViewModel(
         viewModelScope.launch(dispatchers.default) {
             courseRepository.getAllCoursesFlow().collect { allCourses ->
                 val counts = allCourses.groupBy { it.dayOfWeek }.mapValues { it.value.size }
-                _uiState.update { it.copy(coursesCountByDay = counts) }
+                _uiState.update {
+                    it.copy(
+                        coursesCountByDay = counts,
+                        totalCoursesCount = allCourses.size
+                    )
+                }
             }
         }
     }
@@ -83,6 +105,22 @@ class WeeklyViewModel(
         }
     }
 
+    fun showDeleteAllDialog() {
+        _uiState.update { it.copy(isDeleteAllDialogVisible = true) }
+    }
+
+    fun dismissDeleteAllDialog() {
+        _uiState.update { it.copy(isDeleteAllDialogVisible = false) }
+    }
+
+    fun confirmDeleteAllCourses() {
+        val useCase = deleteAllCoursesUseCase ?: return
+        viewModelScope.launch(dispatchers.io) {
+            useCase()
+            _uiState.update { it.copy(isDeleteAllDialogVisible = false) }
+        }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -91,6 +129,7 @@ class WeeklyViewModel(
                 WeeklyViewModel(
                     courseRepository = container.courseRepository,
                     courseAlarmScheduler = container.courseAlarmScheduler,
+                    deleteAllCoursesUseCase = container.deleteAllCoursesUseCase,
                     dispatchers = container.dispatchers
                 )
             }

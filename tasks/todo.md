@@ -578,13 +578,13 @@
 ## Task 29: Weekly Schedule Screen Contextual Sweep Action
 **Description:** Add a contextual sweep icon (`Icons.Outlined.DeleteSweep`) in `WeeklyScreen` TopAppBar actions when courses exist, connected to `WeeklyViewModel` to trigger `DeleteAllCoursesDialog` directly from the weekly view.
 **Acceptance criteria:**
-- [ ] Top bar sweep icon displayed only when courses exist in database.
-- [ ] Clicking triggers `DeleteAllCoursesDialog`.
-- [ ] Confirming removes courses reactively and updates day counts and active day list.
-- [ ] Unit tests in `WeeklyViewModelTest` verify deletion trigger.
+- [x] Top bar sweep icon displayed only when courses exist in database.
+- [x] Clicking triggers `DeleteAllCoursesDialog`.
+- [x] Confirming removes courses reactively and updates day counts and active day list.
+- [x] Unit tests in `WeeklyViewModelTest` verify deletion trigger.
 **Verification:**
-- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *WeeklyViewModelTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *WeeklyViewModelTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 28
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/weekly/WeeklyViewModel.kt`
