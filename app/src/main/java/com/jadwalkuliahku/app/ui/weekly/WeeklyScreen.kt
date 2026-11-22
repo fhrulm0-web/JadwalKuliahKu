@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,19 +41,29 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jadwalkuliahku.app.ui.components.DeleteAllCoursesDialog
+import com.jadwalkuliahku.app.ui.importschedule.ImportScheduleBottomSheet
+import com.jadwalkuliahku.app.ui.importschedule.ImportScheduleViewModel
 import com.jadwalkuliahku.app.ui.today.CourseItemCard
+import kotlinx.coroutines.launch
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
@@ -71,6 +82,10 @@ fun WeeklyScreen(
     listState: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val importViewModel: ImportScheduleViewModel = viewModel(factory = ImportScheduleViewModel.Factory)
+    var isImportSheetVisible by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     val days = IndonesianDayUtils.DAYS
     val currentDayName = IndonesianDayUtils.getDayName(uiState.selectedDayOfWeek)
@@ -83,9 +98,23 @@ fun WeeklyScreen(
         )
     }
 
+    if (isImportSheetVisible) {
+        ImportScheduleBottomSheet(
+            viewModel = importViewModel,
+            onDismissRequest = { isImportSheetVisible = false },
+            onImportSuccess = { count ->
+                isImportSheetVisible = false
+                scope.launch {
+                    snackbarHostState.showSnackbar("Berhasil mengimpor $count mata kuliah!")
+                }
+            }
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -96,6 +125,14 @@ fun WeeklyScreen(
                     )
                 },
                 actions = {
+                    IconButton(onClick = { isImportSheetVisible = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.FileUpload,
+                            contentDescription = "Import Jadwal Otomatis",
+                            tint = IndigoPrimary
+                        )
+                    }
+
                     if (uiState.totalCoursesCount > 0) {
                         IconButton(onClick = { viewModel.showDeleteAllDialog() }) {
                             Icon(

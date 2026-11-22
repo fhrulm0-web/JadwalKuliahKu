@@ -801,14 +801,14 @@
 ## Task 41: Multi-Screenshot Import BottomSheet & Weekly Screen Integration
 **Description:** Implement Compose UI for `ImportScheduleBottomSheet` with multi-image photo picker (`PickMultipleVisualMedia`), text paste tab, deduplication banner, and candidate cards, linked from `WeeklyScreen`.
 **Acceptance criteria:**
-- [ ] `ImportScheduleBottomSheet` provides photo picker with multi-image selection (up to 10 screenshots) and manual text paste area.
-- [ ] Displays deduplication status banner when overlapping courses are merged.
-- [ ] Displays editable course candidate cards with checkboxes and day/time tags.
-- [ ] `WeeklyScreen` TopAppBar includes an "Import Jadwal" icon/action.
-- [ ] Successful import dismisses sheet, refreshes weekly list, and shows confirmation snackbar.
+- [x] `ImportScheduleBottomSheet` provides photo picker with multi-image selection (up to 10 screenshots) and manual text paste area.
+- [x] Displays deduplication status banner when overlapping courses are merged.
+- [x] Displays editable course candidate cards with checkboxes and day/time tags.
+- [x] `WeeklyScreen` TopAppBar includes an "Import Jadwal" icon/action.
+- [x] Successful import dismisses sheet, refreshes weekly list, and shows confirmation snackbar.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest`
-- [ ] Build succeeds: `.\gradlew.bat assembleDebug`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest`
+- [x] Build succeeds: `.\gradlew.bat assembleDebug`
 **Dependencies:** Task 40
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/ImportScheduleBottomSheet.kt`
@@ -817,7 +817,7 @@
 **Estimated scope:** Medium (3 files)
 
 ## Checkpoint 12: Automated Schedule Ingestion Verification Gate
-- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
-- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
-- [ ] Graphify knowledge graph updated (`graphify update .`).
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Full application builds cleanly (`./gradlew assembleDebug`).
+- [x] Graphify knowledge graph updated (`graphify update .`).
 

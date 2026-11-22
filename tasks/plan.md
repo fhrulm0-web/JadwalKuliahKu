@@ -60,15 +60,15 @@ JadwalKuliahKu is a local-first Android native application (Kotlin, Jetpack Comp
 - [x] All unit test suites pass, full application build succeeds
 
 ### Phase 7: Automated Schedule Ingestion Pipeline (Smart Text/Clipboard & Deduplicated Multi-Screenshot OCR)
-- [ ] Task 36: Batch Course Persistence & Portability Model
-- [ ] Task 37: Schedule Text & Clipboard Heuristic Parser Engine
-- [ ] Task 38: Multi-Screenshot Deduplication & Merging Engine
-- [ ] Task 39: Google ML Kit On-Device Text Recognition & Line Clustering Parser
-- [ ] Task 40: ImportScheduleViewModel & Batch Ingestion State Management
-- [ ] Task 41: Multi-Screenshot Import BottomSheet & Weekly Screen Integration
+- [x] Task 36: Batch Course Persistence & Portability Model
+- [x] Task 37: Schedule Text & Clipboard Heuristic Parser Engine
+- [x] Task 38: Multi-Screenshot Deduplication & Merging Engine
+- [x] Task 39: Google ML Kit On-Device Text Recognition & Line Clustering Parser
+- [x] Task 40: ImportScheduleViewModel & Batch Ingestion State Management
+- [x] Task 41: Multi-Screenshot Import BottomSheet & Weekly Screen Integration
 
 ### Checkpoint 12: Automated Schedule Ingestion Verification Gate
-- [ ] All unit test suites pass, full application build succeeds
+- [x] All unit test suites pass, full application build succeeds
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
