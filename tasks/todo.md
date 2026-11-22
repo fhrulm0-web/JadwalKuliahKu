@@ -544,11 +544,11 @@
 ## Task 27: Implement DeleteAllCoursesUseCase with Exact Alarm Cancellation
 **Description:** Create `DeleteAllCoursesUseCase` to coordinate full schedule purge by retrieving active courses, cancelling their pending `AlarmManager` intents via `CourseAlarmScheduler.cancelCourseAlarm`, executing `CourseRepository.deleteAllCourses()`, and returning the count of deleted courses.
 **Acceptance criteria:**
-- [ ] Queries active courses from `CourseRepository` and cancels alarms for each one before purging records.
-- [ ] Registered in `AppContainer` and `DefaultAppContainer`.
-- [ ] Unit tests in `DeleteAllCoursesUseCaseTest` verify alarm cancellation loop and repository delegation.
+- [x] Queries active courses from `CourseRepository` and cancels alarms for each one before purging records.
+- [x] Registered in `AppContainer` and `DefaultAppContainer`.
+- [x] Unit tests in `DeleteAllCoursesUseCaseTest` verify alarm cancellation loop and repository delegation.
 **Verification:**
-- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *DeleteAllCoursesUseCaseTest*"`
+- [x] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *DeleteAllCoursesUseCaseTest*"`
 **Dependencies:** Task 26
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/usecase/DeleteAllCoursesUseCase.kt`
