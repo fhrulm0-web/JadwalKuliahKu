@@ -918,12 +918,12 @@
 ### Task 46: Network Hardening & Geocoding API Enhancements (User-Agent, Fast Timeout, Indonesian Bounding Box)
 **Description:** Configure custom User-Agent and dedicated fast timeouts (4s) in `NetworkClient` for geocoding, and add optional `bbox` parameter in `PhotonGeocodingApi` to constrain and prioritize Indonesian coordinates over foreign locations.
 **Acceptance criteria:**
-- [ ] `NetworkClient` adds custom User-Agent `JadwalKuliahKu/1.0 (Android; id)` and dedicated OkHttpClient with 4s timeouts for geocoding.
-- [ ] `PhotonGeocodingApi` supports optional `bbox` query parameter (default bounding box for Indonesia: `95.0,-11.0,141.0,6.0`).
-- [ ] Unit tests verify serialization and query parameters.
+- [x] `NetworkClient` adds custom User-Agent `JadwalKuliahKu/1.0 (Android; id)` and dedicated OkHttpClient with 4s timeouts for geocoding.
+- [x] `PhotonGeocodingApi` supports optional `bbox` query parameter (default bounding box for Indonesia: `95.0,-11.0,141.0,6.0`).
+- [x] Unit tests verify serialization and query parameters.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*Photon*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*Photon*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/network/NetworkClient.kt`
