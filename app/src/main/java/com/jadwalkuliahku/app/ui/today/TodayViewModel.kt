@@ -77,7 +77,7 @@ class TodayViewModel(
     private fun observeTodayData() {
         viewModelScope.launch(dispatchers.default) {
             val initialNow = clock()
-            val initialDateText = formatDateIndonesian(initialNow.toLocalDate())
+            val initialDateText = IndonesianDayUtils.formatDateFull(initialNow.toLocalDate())
 
             _uiState.update {
                 it.copy(
@@ -94,7 +94,7 @@ class TodayViewModel(
                 val now = clock()
                 val currentDate = now.toLocalDate()
                 val todayIso = currentDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
-                val dateText = formatDateIndonesian(currentDate)
+                val dateText = IndonesianDayUtils.formatDateFull(currentDate)
 
                 val sortedCourses = courses.sortedBy { it.startTimeMinutes }
 
@@ -282,10 +282,6 @@ class TodayViewModel(
         _uiState.update { it.copy(refreshFeedbackMessage = null) }
     }
 
-    private fun formatDateIndonesian(date: LocalDate): String {
-        return IndonesianDayUtils.formatDateFull(date)
-    }
-
     fun onResume() {
         updateLastSyncText()
         checkAndAutoRefreshIfStale()
@@ -332,16 +328,7 @@ class TodayViewModel(
         tickerJob = viewModelScope.launch(dispatchers.default) {
             while (isActive) {
                 delay(tickerIntervalMillis)
-                val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
-                val nowMillis = clock().toInstant().toEpochMilli()
-                val updatedText = RelativeTimeFormatter.format(prefs.lastManualRefreshMillis, nowMillis)
-                _uiState.update { current ->
-                    if (current.lastSyncText != updatedText) {
-                        current.copy(lastSyncText = updatedText)
-                    } else {
-                        current
-                    }
-                }
+                updateLastSyncText()
             }
         }
     }

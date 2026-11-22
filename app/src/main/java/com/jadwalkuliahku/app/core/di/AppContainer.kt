@@ -41,7 +41,6 @@ interface AppContainer {
     val courseAlarmScheduler: CourseAlarmScheduler
     val locationSearchHelper: LocationSearchHelper
     val deleteAllCoursesUseCase: DeleteAllCoursesUseCase
-    val photonGeocodingApi: PhotonGeocodingApi
     val deviceLocationProvider: DeviceLocationProvider
 }
 
@@ -83,7 +82,7 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
         NetworkClient.createOpenMeteoApi()
     }
 
-    override val photonGeocodingApi: PhotonGeocodingApi by lazy {
+    private val photonGeocodingApi: PhotonGeocodingApi by lazy {
         NetworkClient.createPhotonGeocodingApi()
     }
 

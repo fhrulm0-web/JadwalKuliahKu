@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.jadwalkuliahku.app.domain.model.CourseCandidate
 import com.jadwalkuliahku.app.ui.theme.LocalWeatherColors
 import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
+import com.jadwalkuliahku.app.ui.util.formatMinutesToTime
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -48,8 +49,8 @@ fun CourseCandidateCard(
     modifier: Modifier = Modifier
 ) {
     val dayName = IndonesianDayUtils.getDayName(candidate.dayOfWeek)
-    val startStr = String.format("%02d:%02d", candidate.startTimeMinutes / 60, candidate.startTimeMinutes % 60)
-    val endStr = String.format("%02d:%02d", candidate.endTimeMinutes / 60, candidate.endTimeMinutes % 60)
+    val startStr = formatMinutesToTime(candidate.startTimeMinutes)
+    val endStr = formatMinutesToTime(candidate.endTimeMinutes)
     val weatherColors = LocalWeatherColors.current
 
     Card(

@@ -143,8 +143,6 @@ class LocationSearchHelper(
         return results.distinctBy { "${it.latitude},${it.longitude}" }
     }
 
-    suspend fun searchLocations(query: String): List<CampusLocation> = search(query)
-
     companion object {
         val COORDINATE_REGEX = Regex("""^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$""")
         val GOOGLE_MAPS_URL_REGEX = Regex("""(?:maps\.google\.[a-z.]+|google\.[a-z.]+/maps|maps\.app\.goo\.gl|goo\.gl/maps).*?(?:[?&]q=|@|loc:)(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)""")
