@@ -262,4 +262,52 @@ class WeatherEvaluatorTest {
         assertEquals(AlertLevel.BAHAYA, assessment.level)
         assertEquals("Bahaya", assessment.title)
     }
+
+    @Test
+    fun evaluateCurrent_highRainProbabilityWithZeroPrecipMm_returnsWaspada() {
+        val assessment = WeatherEvaluator.evaluateCurrent(
+            tempC = 25.0,
+            weatherCode = 0,
+            windKmh = 1.0,
+            precipitationMm = 0.0,
+            precipitationProb = 59
+        )
+
+        assertEquals(AlertLevel.WASPADA, assessment.level)
+        assertEquals("Waspada Cuaca Hari Ini", assessment.title)
+        assertTrue(assessment.description.contains("gerimis/hujan ringan"))
+        assertTrue(assessment.description.contains("Siapkan payung/jas hujan."))
+        assertTrue(!assessment.description.contains("berangin"))
+    }
+
+    @Test
+    fun evaluateCurrent_severeRainProbability_returnsBahaya() {
+        val assessment = WeatherEvaluator.evaluateCurrent(
+            tempC = 24.0,
+            weatherCode = 0,
+            windKmh = 5.0,
+            precipitationMm = 0.0,
+            precipitationProb = 75
+        )
+
+        assertEquals(AlertLevel.BAHAYA, assessment.level)
+        assertEquals("Peringatan Cuaca Ekstrem", assessment.title)
+        assertTrue(assessment.description.contains("hujan lebat/badai"))
+        assertTrue(assessment.description.contains("Siapkan payung/jas hujan."))
+    }
+
+    @Test
+    fun evaluateCurrent_lowRainProbability_returnsAman() {
+        val assessment = WeatherEvaluator.evaluateCurrent(
+            tempC = 25.0,
+            weatherCode = 0,
+            windKmh = 1.0,
+            precipitationMm = 0.0,
+            precipitationProb = 25
+        )
+
+        assertEquals(AlertLevel.AMAN, assessment.level)
+        assertEquals("Cuaca Kondusif", assessment.title)
+        assertTrue(!assessment.description.contains("berangin"))
+    }
 }

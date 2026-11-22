@@ -25,11 +25,16 @@ object WeatherEvaluator {
         tempC: Double,
         weatherCode: Int,
         windKmh: Double,
-        precipitationMm: Double
+        precipitationMm: Double,
+        precipitationProb: Int = 0
     ): WeatherAssessment {
-        val isSevereRain = weatherCode in SEVERE_WEATHER_CODES || precipitationMm >= PRECIP_MM_BAHAYA
+        val isSevereRain = weatherCode in SEVERE_WEATHER_CODES ||
+            precipitationMm >= PRECIP_MM_BAHAYA ||
+            precipitationProb >= PRECIP_PROB_BAHAYA
         val isSevereWind = windKmh >= WIND_KMH_BAHAYA
-        val isRainOrDrizzle = precipitationMm >= PRECIP_MM_WASPADA || (weatherCode in RAIN_WEATHER_CODES && precipitationMm > 0.0)
+        val isRainOrDrizzle = precipitationMm >= PRECIP_MM_WASPADA ||
+            precipitationProb in PRECIP_PROB_WASPADA..<PRECIP_PROB_BAHAYA ||
+            (weatherCode in RAIN_WEATHER_CODES && (precipitationMm > 0.0 || precipitationProb >= PRECIP_PROB_WASPADA))
         val isWindy = windKmh in WIND_KMH_WASPADA..<WIND_KMH_BAHAYA
 
         val triggers = mutableListOf<String>()
