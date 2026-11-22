@@ -504,4 +504,118 @@ class TodayViewModelTest {
         // Verify zero network calls were made
         coVerify(exactly = 0) { weatherRepository.fetchAndCacheForecast(any(), any()) }
     }
+
+    @Test
+    fun `checkAndAutoRefreshIfStale triggers silent refresh when cache is older than 60 minutes and cooldown elapsed`() = runTest(testDispatcher) {
+        val now = fixedZonedDateTime
+        val nowMillis = now.toInstant().toEpochMilli()
+        val staleRefreshMillis = nowMillis - (70 * 60 * 1000L) // 70 minutes ago
+
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(
+            CampusPreferences(
+                campusName = "Polnes Samarinda",
+                latitude = -0.57,
+                longitude = 117.14,
+                travelBufferMinutes = 30,
+                lastManualRefreshMillis = staleRefreshMillis
+            )
+        )
+        every { courseRepository.getCoursesByDayFlow(any()) } returns flowOf(emptyList())
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
+        coEvery { weatherRepository.hasForecasts() } returns true
+        coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
+
+        val vm = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            dispatchers = appDispatchers,
+            clock = { now }
+        )
+        advanceUntilIdle()
+
+        // Verify network call was made silently
+        coVerify(exactly = 1) { weatherRepository.fetchAndCacheForecast(-0.57, 117.14) }
+        coVerify { campusPreferencesRepository.updateLastManualRefresh(nowMillis) }
+        // Verify no intrusive snackbar message was posted
+        assertEquals(null, vm.uiState.value.refreshFeedbackMessage)
+    }
+
+    @Test
+    fun `checkAndAutoRefreshIfStale does not trigger refresh when cache is fresh`() = runTest(testDispatcher) {
+        val now = fixedZonedDateTime
+        val nowMillis = now.toInstant().toEpochMilli()
+        val freshRefreshMillis = nowMillis - (30 * 60 * 1000L) // 30 minutes ago (fresh, < 60 min)
+
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(
+            CampusPreferences(
+                campusName = "Polnes Samarinda",
+                latitude = -0.57,
+                longitude = 117.14,
+                travelBufferMinutes = 30,
+                lastManualRefreshMillis = freshRefreshMillis
+            )
+        )
+        every { courseRepository.getCoursesByDayFlow(any()) } returns flowOf(emptyList())
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
+        coEvery { weatherRepository.hasForecasts() } returns true
+        coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
+
+        val vm = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            dispatchers = appDispatchers,
+            clock = { now }
+        )
+        advanceUntilIdle()
+
+        vm.checkAndAutoRefreshIfStale()
+        advanceUntilIdle()
+
+        // Verify zero network calls were made
+        coVerify(exactly = 0) { weatherRepository.fetchAndCacheForecast(any(), any()) }
+    }
+
+    @Test
+    fun `checkAndAutoRefreshIfStale does not trigger refresh when cooldown is active`() = runTest(testDispatcher) {
+        val now = fixedZonedDateTime
+        val nowMillis = now.toInstant().toEpochMilli()
+        val recentRefreshMillis = nowMillis - (4 * 60 * 1000L) // 4 minutes ago (< 5 min cooldown)
+
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(
+            CampusPreferences(
+                campusName = "Polnes Samarinda",
+                latitude = -0.57,
+                longitude = 117.14,
+                travelBufferMinutes = 30,
+                lastManualRefreshMillis = recentRefreshMillis
+            )
+        )
+        every { courseRepository.getCoursesByDayFlow(any()) } returns flowOf(emptyList())
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
+        coEvery { weatherRepository.hasForecasts() } returns true
+        coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
+
+        val vm = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            dispatchers = appDispatchers,
+            clock = { now }
+        )
+        advanceUntilIdle()
+
+        vm.checkAndAutoRefreshIfStale()
+        advanceUntilIdle()
+
+        // Verify zero network calls were made
+        coVerify(exactly = 0) { weatherRepository.fetchAndCacheForecast(any(), any()) }
+    }
 }

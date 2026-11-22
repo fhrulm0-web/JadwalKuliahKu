@@ -39,7 +39,8 @@ android {
 
     testOptions {
         unitTests.all {
-            it.jvmArgs("-Xmx2048m")
+            it.jvmArgs("-Xmx1024m")
+            it.maxParallelForks = 1
         }
     }
 }

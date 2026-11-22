@@ -71,21 +71,7 @@ class TodayViewModel(
 
     init {
         observeTodayData()
-        autoFetchIfEmpty()
-    }
-
-    private fun autoFetchIfEmpty() {
-        viewModelScope.launch(dispatchers.io) {
-            val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
-            if (prefs.isConfigured) {
-                if (!weatherRepository.hasForecasts()) {
-                    val result = weatherRepository.fetchAndCacheForecast(prefs.latitude, prefs.longitude)
-                    if (result.isSuccess) {
-                        campusPreferencesRepository.updateLastManualRefresh(System.currentTimeMillis())
-                    }
-                }
-            }
-        }
+        checkAndAutoRefreshIfStale()
     }
 
     private fun observeTodayData() {
@@ -302,11 +288,43 @@ class TodayViewModel(
 
     fun onResume() {
         updateLastSyncText()
+        checkAndAutoRefreshIfStale()
         startFreshnessTicker()
     }
 
     fun onPause() {
         stopFreshnessTicker()
+    }
+
+    fun checkAndAutoRefreshIfStale() {
+        viewModelScope.launch(dispatchers.io) {
+            val nowMillis = clock().toInstant().toEpochMilli()
+            val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
+            if (!prefs.isConfigured) return@launch
+
+            val isCacheEmpty = !weatherRepository.hasForecasts()
+            val isCacheStale = (nowMillis - prefs.lastManualRefreshMillis) >= STALE_CACHE_THRESHOLD_MILLIS
+            val isCooldownElapsed = (nowMillis - prefs.lastManualRefreshMillis) >= MANUAL_REFRESH_COOLDOWN_MILLIS
+
+            if (isCacheEmpty || (isCacheStale && isCooldownElapsed)) {
+                refreshWeatherSilently(prefs.latitude, prefs.longitude, nowMillis)
+            }
+        }
+    }
+
+    private suspend fun refreshWeatherSilently(latitude: Double, longitude: Double, nowMillis: Long) {
+        if (_uiState.value.isRefreshing) return
+        _uiState.update { it.copy(isRefreshing = true) }
+        try {
+            val result = weatherRepository.fetchAndCacheForecast(latitude, longitude)
+            if (result.isSuccess) {
+                campusPreferencesRepository.updateLastManualRefresh(nowMillis)
+            }
+        } catch (_: Exception) {
+            // Silently ignore network failures to preserve offline experience
+        } finally {
+            _uiState.update { it.copy(isRefreshing = false) }
+        }
     }
 
     fun startFreshnessTicker() {
@@ -349,6 +367,9 @@ class TodayViewModel(
     }
 
     companion object {
+        const val STALE_CACHE_THRESHOLD_MILLIS = 60 * 60 * 1000L // 60 minutes
+        const val MANUAL_REFRESH_COOLDOWN_MILLIS = 5 * 60 * 1000L // 5 minutes
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as JadwalKuliahApp
