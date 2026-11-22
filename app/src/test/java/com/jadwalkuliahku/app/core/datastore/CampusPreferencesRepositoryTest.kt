@@ -73,6 +73,21 @@ class CampusPreferencesRepositoryTest {
     }
 
     @Test
+    fun updateCampusName_updatesNameWithoutChangingCoordinates() = runTest(testDispatcher) {
+        repository.updateCampusLocation(
+            name = "Polnes",
+            latitude = -0.5350,
+            longitude = 117.1240
+        )
+        repository.updateCampusName("Politeknik Negeri Samarinda - Kampus Utama")
+
+        val prefs = repository.campusPreferencesFlow.first()
+        assertEquals("Politeknik Negeri Samarinda - Kampus Utama", prefs.campusName)
+        assertEquals(-0.5350, prefs.latitude, 0.001)
+        assertEquals(117.1240, prefs.longitude, 0.001)
+    }
+
+    @Test
     fun updateTravelBuffer_persistsValueCorrectly() = runTest(testDispatcher) {
         repository.updateTravelBuffer(45)
 

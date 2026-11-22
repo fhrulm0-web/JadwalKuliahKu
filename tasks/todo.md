@@ -656,11 +656,11 @@
 ## Task 33: Campus Renaming & Custom Labeling in CampusPreferences
 **Description:** Ensure `CampusPreferences` and `CampusPreferencesRepository` support updating custom campus display name independently of geocoder raw query, keeping lat/lon intact, and verifying DataStore persistence.
 **Acceptance criteria:**
-- [ ] Custom campus name can be updated without resetting coordinates or weather cache.
-- [ ] Unit tests in `CampusPreferencesRepositoryTest` verify custom naming flow.
+- [x] Custom campus name can be updated without resetting coordinates or weather cache.
+- [x] Unit tests in `CampusPreferencesRepositoryTest` verify custom naming flow.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*CampusPreferencesRepositoryTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*CampusPreferencesRepositoryTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** None
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/repository/CampusPreferencesRepository.kt`

@@ -59,6 +59,14 @@ class CampusPreferencesRepositoryImpl(
         }
     }
 
+    override suspend fun updateCampusName(name: String) {
+        withContext(dispatchers.io) {
+            dataStore.edit { preferences ->
+                preferences[PreferencesKeys.CAMPUS_NAME] = name
+            }
+        }
+    }
+
     override suspend fun updateTravelBuffer(bufferMinutes: Int) {
         withContext(dispatchers.io) {
             dataStore.edit { preferences ->
