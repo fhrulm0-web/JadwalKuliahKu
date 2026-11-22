@@ -78,6 +78,15 @@ JadwalKuliahKu is a local-first Android native application (Kotlin, Jetpack Comp
 ### Checkpoint 13: Robust Schedule Ingestion & UX Verification Gate
 - [x] All unit test suites pass, full application build succeeds
 
+### Phase 9: Robust Dynamic Campus Search & Live Location / GPS Integration
+- [ ] Task 46: Network Hardening & Geocoding API Enhancements (User-Agent, Fast Timeout, Indonesian Bounding Box)
+- [ ] Task 47: Coordinate & Live Location URL Parser Expansion (DMS, geo:, space-separated, & Shortened URL Redirect Resolution)
+- [ ] Task 48: Reverse-Geocoding for GPS Live Location
+- [ ] Task 49: ViewModel & Dialog State Synchronization & Robust Search Flow
+
+### Checkpoint 14: Robust Campus Search & Live Location Verification Gate
+- [ ] All unit test suites pass, full application build succeeds
+
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|

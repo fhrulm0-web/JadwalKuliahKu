@@ -911,5 +911,92 @@
 - [x] All unit test suites pass (`.\gradlew.bat testDebugUnitTest`).
 - [x] Full application builds cleanly (`.\gradlew.bat assembleDebug`).
 
+---
+
+## Phase 9: Robust Dynamic Campus Search & Live Location / GPS Integration
+
+### Task 46: Network Hardening & Geocoding API Enhancements (User-Agent, Fast Timeout, Indonesian Bounding Box)
+**Description:** Configure custom User-Agent and dedicated fast timeouts (4s) in `NetworkClient` for geocoding, and add optional `bbox` parameter in `PhotonGeocodingApi` to constrain and prioritize Indonesian coordinates over foreign locations.
+**Acceptance criteria:**
+- [ ] `NetworkClient` adds custom User-Agent `JadwalKuliahKu/1.0 (Android; id)` and dedicated OkHttpClient with 4s timeouts for geocoding.
+- [ ] `PhotonGeocodingApi` supports optional `bbox` query parameter (default bounding box for Indonesia: `95.0,-11.0,141.0,6.0`).
+- [ ] Unit tests verify serialization and query parameters.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*Photon*"`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/core/network/NetworkClient.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/network/PhotonGeocodingApi.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/data/weather/PhotonDtoSerializationTest.kt`
+**Estimated scope:** Small (3 files)
+
+---
+
+### Task 47: Coordinate & Live Location URL Parser Expansion (DMS, geo:, space-separated, & Shortened URL Redirect Resolution)
+**Description:** Expand `LocationSearchHelper.parseCoordinatesOrMapsUrl` to handle DMS coordinates, `geo:` URIs, space-separated coordinates, and resolve shortened Google Maps URLs (`maps.app.goo.gl` and `goo.gl/maps`) via redirect header resolution.
+**Acceptance criteria:**
+- [ ] Parse coordinates in DMS format (e.g. `0°32'03.1"S 117°07'28.2"E`).
+- [ ] Parse `geo:` URI format (`geo:-0.534,117.124`).
+- [ ] Parse space-separated latitude and longitude.
+- [ ] Resolve shortened Google Maps links (`maps.app.goo.gl` and `goo.gl/maps`) to extract coordinates from target location headers.
+- [ ] Unit tests in `LocationSearchHelperTest` cover all coordinate and URL variants.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSearchHelperTest*"`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 46
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/core/location/LocationSearchHelper.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/core/location/LocationSearchHelperTest.kt`
+**Estimated scope:** Small (2 files)
+
+---
+
+### Task 48: Reverse-Geocoding for GPS Live Location
+**Description:** Implement `resolveLocationFromCoordinates` in `LocationSearchHelper` using Android `Geocoder` with Photon reverse-geocoding fallback (`reverse?lat=...&lon=...`) to provide meaningful location names instead of generic "Kampus Saya".
+**Acceptance criteria:**
+- [ ] `PhotonGeocodingApi` includes reverse-geocoding endpoint.
+- [ ] `LocationSearchHelper` provides `resolveLocationFromCoordinates(lat, lon)` returning a `CampusLocation` with reverse-geocoded place/district/city name.
+- [ ] Unit tests verify reverse geocoding fallback behavior.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSearchHelperTest*"`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** Task 46, Task 47
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/core/network/PhotonGeocodingApi.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/core/location/LocationSearchHelper.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/core/location/LocationSearchHelperTest.kt`
+**Estimated scope:** Small (3 files)
+
+---
+
+### Task 49: ViewModel & Dialog State Synchronization & Robust Search Flow
+**Description:** Synchronize search flow debounce and state management in `LocationSetupViewModel`, `SettingsViewModel`, and `ChangeLocationDialog` so that setting GPS does not lock search or suppress subsequent search queries.
+**Acceptance criteria:**
+- [ ] `LocationSetupViewModel` uses reverse-geocoded location on GPS detection and keeps search input responsive.
+- [ ] Selecting a search result cleanly overrides the GPS selected location.
+- [ ] `SettingsViewModel` and `ChangeLocationDialog` allow smooth transitions between GPS detection and search without locking or hiding inputs.
+- [ ] `distinctUntilChanged` in search query flow does not suppress re-searches.
+- [ ] Unit tests in `LocationSetupViewModelTest` and `SettingsViewModelTest` pass.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSetupViewModelTest*" --tests "*SettingsViewModelTest*"`
+- [ ] Build succeeds: `./gradlew assembleDebug`
+**Dependencies:** Task 48
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/SettingsViewModel.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/ChangeLocationDialog.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupScreen.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/onboarding/LocationSetupViewModelTest.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/settings/SettingsViewModelTest.kt`
+**Estimated scope:** Medium (6 files)
+
+---
+
+## Checkpoint 15: Robust Campus Search & Live Location Verification Gate
+- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+
+
 
 
