@@ -584,4 +584,32 @@ class EvaluateWeatherAlertUseCaseTest {
         assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.BAHAYA, WeatherAlertLevel.LEVEL_2.toAlertLevel())
         assertEquals(com.jadwalkuliahku.app.domain.model.AlertLevel.AMAN, WeatherAlertLevel.UNKNOWN.toAlertLevel())
     }
+
+    @Test
+    fun evaluateCurrentWeather_highRainProbCalmWind_omitsBeranginFromSummaryText() {
+        val currentWeather = CurrentWeather(
+            timestampIso = "2026-11-20T20:00",
+            temperatureC = 25.0,
+            relativeHumidity = 75,
+            apparentTemperatureC = 25.0,
+            precipitationMm = 0.0,
+            windSpeedKmh = 1.0,
+            weatherCode = 0,
+            fetchedAtEpochMillis = baseEpoch
+        )
+        val hourly = listOf(
+            HourlyForecast("2026-11-20T20:00", 25.0, 59, 0.0, 1.0, 0, baseEpoch)
+        )
+
+        val alert = useCase.evaluateCurrentWeather(
+            currentWeather = currentWeather,
+            currentTimeMillis = baseEpoch,
+            hourlyForecasts = hourly
+        )
+
+        assertEquals(WeatherAlertLevel.LEVEL_1, alert.level)
+        assertTrue(alert.summaryText.contains("Waspada"))
+        assertTrue(alert.summaryText.contains("gerimis/hujan ringan"))
+        assertTrue(!alert.summaryText.contains("berangin"))
+    }
 }

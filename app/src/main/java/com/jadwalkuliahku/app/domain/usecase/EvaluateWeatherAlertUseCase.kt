@@ -152,19 +152,22 @@ class EvaluateWeatherAlertUseCase {
             else -> 0
         }
 
-        val level = calculateAlertLevel(
+        val assessment = WeatherEvaluator.evaluateCurrent(
+            tempC = currentWeather.temperatureC,
             weatherCode = currentWeather.weatherCode,
+            windKmh = currentWeather.windSpeedKmh,
             precipitationMm = currentWeather.precipitationMm,
-            precipitationProb = precipProb,
-            windSpeedKmh = currentWeather.windSpeedKmh
+            precipitationProb = precipProb
         )
+
+        val level = assessment.level.toWeatherAlertLevel()
 
         val summaryText = when (level) {
             WeatherAlertLevel.LEVEL_2 -> {
-                "[Peringatan] Cuaca saat ini: Hujan lebat/badai (${currentWeather.temperatureC.toInt()}C). Siapkan perlengkapan hujan."
+                "[Peringatan] Cuaca saat ini: ${assessment.description}"
             }
             WeatherAlertLevel.LEVEL_1 -> {
-                "[Waspada] Cuaca saat ini: Berpotensi gerimis/berangin (${currentWeather.temperatureC.toInt()}C, angin ${currentWeather.windSpeedKmh.toInt()} km/j). Siapkan payung."
+                "[Waspada] Cuaca saat ini: ${assessment.description}"
             }
             WeatherAlertLevel.LEVEL_0 -> {
                 "[Aman] Cuaca saat ini kondusif (${currentWeather.temperatureC.toInt()}C, angin ${currentWeather.windSpeedKmh.toInt()} km/j). Nyaman untuk beraktivitas."
