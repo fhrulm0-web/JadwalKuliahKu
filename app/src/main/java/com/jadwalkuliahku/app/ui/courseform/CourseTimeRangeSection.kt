@@ -64,17 +64,17 @@ fun CourseTimeRangeSection(
     val isInvalid = durationMinutes <= 0
 
     val badgeContainerColor by animateColorAsState(
-        targetValue = if (isInvalid) MaterialTheme.colorScheme.errorContainer else SapphireBlue.copy(alpha = 0.12f),
+        targetValue = if (isInvalid) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "badgeContainerColor"
     )
     val badgeBorderColor by animateColorAsState(
-        targetValue = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue.copy(alpha = 0.25f),
+        targetValue = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "badgeBorderColor"
     )
     val badgeTextColor by animateColorAsState(
-        targetValue = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue,
+        targetValue = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
         label = "badgeTextColor"
     )
@@ -83,20 +83,20 @@ fun CourseTimeRangeSection(
         Text(
             text = "Jam Masuk & Selesai",
             style = MaterialTheme.typography.labelLarge,
-            color = TextPrimaryLight
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(8.dp))
 
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = SurfaceHighlightLight,
+            color = MaterialTheme.colorScheme.surfaceVariant,
             border = BorderStroke(
                 1.dp,
-                if (isInvalid) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) else OutlineLight
+                if (isInvalid) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
             ),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(14.dp)) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 // 1. Interactive Timeline Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -106,11 +106,11 @@ fun CourseTimeRangeSection(
                     // Start Time Box
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = SurfaceCardLight,
-                        border = BorderStroke(1.dp, OutlineLight),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 64.dp)
+                            .heightIn(min = 68.dp)
                             .clickable(onClick = onStartTimeClick)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -118,14 +118,14 @@ fun CourseTimeRangeSection(
                                 Icon(
                                     imageVector = Icons.Outlined.AccessTime,
                                     contentDescription = null,
-                                    tint = SapphireBlue,
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "JAM MULAI",
+                                    text = "Jam Mulai",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextMutedLight,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -134,13 +134,13 @@ fun CourseTimeRangeSection(
                                 text = formatMinutesToTime(startTimeMinutes),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimaryLight
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Ketuk untuk atur",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = SapphireBlue
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -153,7 +153,7 @@ fun CourseTimeRangeSection(
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                             contentDescription = null,
-                            tint = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue,
+                            tint = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -167,7 +167,7 @@ fun CourseTimeRangeSection(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = badgeTextColor,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
@@ -175,14 +175,14 @@ fun CourseTimeRangeSection(
                     // End Time Box
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = SurfaceCardLight,
+                        color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(
                             1.dp,
-                            if (isInvalid) MaterialTheme.colorScheme.error else OutlineLight
+                            if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outlineVariant
                         ),
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 64.dp)
+                            .heightIn(min = 68.dp)
                             .clickable(onClick = onEndTimeClick)
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -190,14 +190,14 @@ fun CourseTimeRangeSection(
                                 Icon(
                                     imageVector = Icons.Outlined.AccessTime,
                                     contentDescription = null,
-                                    tint = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue,
+                                    tint = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "JAM SELESAI",
+                                    text = "Jam Selesai",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (isInvalid) MaterialTheme.colorScheme.error else TextMutedLight,
+                                    color = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -206,13 +206,13 @@ fun CourseTimeRangeSection(
                                 text = formatMinutesToTime(endTimeMinutes),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isInvalid) MaterialTheme.colorScheme.error else TextPrimaryLight
+                                color = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Ketuk untuk atur",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = if (isInvalid) MaterialTheme.colorScheme.error else SapphireBlue
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isInvalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                             )
                         }
                     }
@@ -233,25 +233,25 @@ fun CourseTimeRangeSection(
                         val sksLabel = getAcademicSksLabel(durationMinutes)
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = SurfaceCardLight,
-                            border = BorderStroke(1.dp, OutlineLight),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Check,
                                     contentDescription = null,
-                                    tint = TealSecondary,
+                                    tint = MaterialTheme.colorScheme.secondary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Total durasi: ${formatDurationText(durationMinutes)}${if (sksLabel != null) " • $sksLabel" else ""}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondaryLight
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -263,7 +263,7 @@ fun CourseTimeRangeSection(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -283,20 +283,20 @@ fun CourseTimeRangeSection(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 // 3. Academic Preset Duration Chips
                 Text(
                     text = "Preset Durasi SKS",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextSecondaryLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "Atur jam selesai otomatis sesuai bobot SKS:",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                    color = TextMutedLight
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
@@ -307,8 +307,8 @@ fun CourseTimeRangeSection(
                         val isSelected = durationMinutes == preset.durationMinutes
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (isSelected) IndigoPrimary else SurfaceCardLight,
-                            border = BorderStroke(1.dp, if (isSelected) IndigoPrimary else OutlineLight),
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -323,13 +323,13 @@ fun CourseTimeRangeSection(
                                     text = preset.label,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else TextPrimaryLight
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = preset.description,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f) else TextMutedLight
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

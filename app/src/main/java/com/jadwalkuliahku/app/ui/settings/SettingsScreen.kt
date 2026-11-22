@@ -120,7 +120,7 @@ fun SettingsScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = SurfaceBgLight,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -130,11 +130,11 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold
                         ),
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SurfaceBgLight
+                    containerColor = MaterialTheme.colorScheme.surface
                 )
             )
         }
@@ -143,10 +143,9 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
                 .verticalScroll(scrollState)
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp)
         ) {
-            Spacer(modifier = Modifier.height(4.dp))
 
             // Section 1: Kampus & Cuaca
             SettingsCategoryHeader(title = "KAMPUS & CUACA")
@@ -205,13 +204,13 @@ fun SettingsScreen(
                             Text(
                                 text = "Estimasi Waktu Perjalanan",
                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                color = TextPrimaryLight
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = "Pengingat alarm dipicu ${campus.travelBufferMinutes} menit sebelum kuliah dimulai",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondaryLight
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -239,8 +238,8 @@ fun SettingsScreen(
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = IndigoPrimary,
                                 contentColor = Color.White,
-                                disabledContainerColor = SurfaceHighlightLight,
-                                disabledContentColor = TextDisabledLight
+                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                             ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             modifier = Modifier.defaultMinSize(minHeight = 40.dp)
@@ -347,7 +346,7 @@ fun SettingsScreen(
             SettingsGroupCard {
                 SettingsRow(
                     icon = Icons.Outlined.DeleteSweep,
-                    iconTint = if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error else TextMutedLight,
+                    iconTint = if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     title = "Reset Jadwal Kuliah (Semester Baru)",
                     subtitle = if (uiState.totalCourseCount > 0) {
                         "Tersimpan ${uiState.totalCourseCount} mata kuliah. Hapus semua data saat pergantian semester."
@@ -361,11 +360,11 @@ fun SettingsScreen(
                             shape = RoundedCornerShape(8.dp),
                             border = BorderStroke(
                                 1.dp,
-                                if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) else OutlineLight
+                                if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
                             ),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = MaterialTheme.colorScheme.error,
-                                disabledContentColor = TextDisabledLight
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                             ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             modifier = Modifier.defaultMinSize(minHeight = 40.dp)
@@ -396,23 +395,23 @@ fun SettingsScreen(
                         Text(
                             text = "JadwalKuliahKu",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = TextPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "Versi 1.0.0 • Local-First Architecture",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextMutedLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = SurfaceHighlightLight,
-                        border = BorderStroke(1.dp, OutlineLight)
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Text(
                             text = "v1.0.0",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                            color = TextSecondaryLight,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
@@ -444,7 +443,7 @@ private fun SettingsCategoryHeader(
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.8.sp
         ),
-        color = TextSecondaryLight,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 4.dp, bottom = 8.dp)
     )
 }
@@ -457,8 +456,8 @@ private fun SettingsGroupCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = SurfaceCardLight,
-        border = BorderStroke(1.dp, OutlineLight)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             content()
@@ -471,7 +470,7 @@ private fun SettingsRow(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
-    iconTint: Color = IndigoPrimary,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -487,7 +486,7 @@ private fun SettingsRow(
             .fillMaxWidth()
             .then(clickableModifier)
             .defaultMinSize(minHeight = 56.dp)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -507,14 +506,14 @@ private fun SettingsRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                color = TextPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (!subtitle.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondaryLight,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
             }
@@ -531,7 +530,7 @@ private fun SettingsDivider(
     modifier: Modifier = Modifier
 ) {
     HorizontalDivider(
-        color = OutlineLight,
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
         thickness = 1.dp,
         modifier = modifier.padding(start = 54.dp)
     )
@@ -543,15 +542,16 @@ private fun SettingsStatusPill(
     isGranted: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = if (isGranted) WeatherLevel0Bg else WeatherLevel2Bg
-    val borderColor = if (isGranted) WeatherLevel0Border else WeatherLevel2Border
-    val textColor = if (isGranted) WeatherLevel0Text else WeatherLevel2Text
+    val weatherColors = com.jadwalkuliahku.app.ui.theme.LocalWeatherColors.current
+    val bgColor = if (isGranted) weatherColors.level0Bg else weatherColors.level2Bg
+    val borderColor = if (isGranted) weatherColors.level0Border else weatherColors.level2Border
+    val textColor = if (isGranted) weatherColors.level0Text else weatherColors.level2Text
 
     Surface(
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(8.dp),
         color = bgColor,
         border = BorderStroke(1.dp, borderColor),
-        modifier = modifier.defaultMinSize(minHeight = 28.dp)
+        modifier = modifier.defaultMinSize(minHeight = 32.dp)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -580,14 +580,14 @@ private fun SettingsActionButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = SapphireBlue
+    color: Color = MaterialTheme.colorScheme.primary
 ) {
     OutlinedButton(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, color),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        modifier = modifier.defaultMinSize(minHeight = 36.dp)
+        modifier = modifier.defaultMinSize(minHeight = 48.dp)
     ) {
         Text(
             text = label,

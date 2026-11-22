@@ -56,9 +56,9 @@ fun CourseItemCard(
     val endTimeStr = formatMinutesToTime(course.endTimeMinutes)
 
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = SurfaceCardLight,
-        border = BorderStroke(1.dp, OutlineLight),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier
             .fillMaxWidth()
             .clickable { onCourseClick(course) }
@@ -73,25 +73,25 @@ fun CourseItemCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = SurfaceHighlightLight,
-                    border = BorderStroke(1.dp, OutlineLight)
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
-                            tint = SapphireBlue,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp)
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "$startTimeStr - $endTimeStr",
                             style = MaterialTheme.typography.labelMedium,
-                            color = TextPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -101,8 +101,8 @@ fun CourseItemCard(
                         checked = course.isActive,
                         onCheckedChange = { onActiveToggle(course, it) },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = IndigoPrimary,
-                            checkedTrackColor = SapphireBlue.copy(alpha = 0.5f)
+                            checkedThumbColor = MaterialTheme.colorScheme.primary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
                         )
                     )
                 } else {
@@ -117,16 +117,16 @@ fun CourseItemCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Course Name
             Text(
                 text = course.courseName,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Meta row: Room & Class Mode
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -134,29 +134,29 @@ fun CourseItemCard(
                     Icon(
                         imageVector = Icons.Outlined.MeetingRoom,
                         contentDescription = null,
-                        tint = TextSecondaryLight,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = course.room,
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondaryLight
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(16.dp))
                 }
 
                 Icon(
                     imageVector = if (course.isOfflineClass) Icons.Outlined.LocationOn else Icons.Outlined.Computer,
                     contentDescription = null,
-                    tint = TextMutedLight,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = if (course.isOfflineClass) "Kuliah Luring" else "Kuliah Daring",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMutedLight
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

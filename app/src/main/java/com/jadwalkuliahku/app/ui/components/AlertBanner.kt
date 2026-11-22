@@ -114,7 +114,7 @@ fun AlertBanner(
         border = BorderStroke(1.dp, config.borderColor)
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.Top
         ) {
             Icon(
@@ -125,7 +125,7 @@ fun AlertBanner(
                     .size(20.dp)
                     .padding(top = 2.dp)
             )
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = config.title,
@@ -136,7 +136,7 @@ fun AlertBanner(
                     text = config.description,
                     style = MaterialTheme.typography.bodyMedium,
                     color = config.textColor,
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
         }

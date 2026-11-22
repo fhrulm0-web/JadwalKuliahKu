@@ -29,21 +29,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jadwalkuliahku.app.domain.model.CourseCandidate
-import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
-import com.jadwalkuliahku.app.ui.theme.OutlineLight
-import com.jadwalkuliahku.app.ui.theme.SapphireBlue
-import com.jadwalkuliahku.app.ui.theme.SurfaceCardLight
-import com.jadwalkuliahku.app.ui.theme.TextMutedLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
-import com.jadwalkuliahku.app.ui.theme.TextSecondaryLight
-import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Bg
-import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Border
-import com.jadwalkuliahku.app.ui.theme.WeatherLevel1Text
+import com.jadwalkuliahku.app.ui.theme.LocalWeatherColors
 import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -56,30 +46,31 @@ fun CourseCandidateCard(
     val dayName = IndonesianDayUtils.getDayName(candidate.dayOfWeek)
     val startStr = String.format("%02d:%02d", candidate.startTimeMinutes / 60, candidate.startTimeMinutes % 60)
     val endStr = String.format("%02d:%02d", candidate.endTimeMinutes / 60, candidate.endTimeMinutes % 60)
+    val weatherColors = LocalWeatherColors.current
 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (candidate.isSelected) SurfaceCardLight else SurfaceCardLight.copy(alpha = 0.6f)
+            containerColor = if (candidate.isSelected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
         ),
         border = BorderStroke(
             width = if (candidate.isSelected) 1.5.dp else 1.dp,
-            color = if (candidate.isSelected) IndigoPrimary.copy(alpha = 0.5f) else OutlineLight
+            color = if (candidate.isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top
         ) {
             Checkbox(
                 checked = candidate.isSelected,
                 onCheckedChange = { onToggleSelect() },
                 colors = CheckboxDefaults.colors(
-                    checkedColor = IndigoPrimary,
-                    uncheckedColor = TextMutedLight
+                    checkedColor = MaterialTheme.colorScheme.primary,
+                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
 
@@ -90,7 +81,7 @@ fun CourseCandidateCard(
                     text = candidate.courseName,
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.SemiBold,
-                        color = if (candidate.isSelected) TextPrimaryLight else TextMutedLight
+                        color = if (candidate.isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 
@@ -103,7 +94,7 @@ fun CourseCandidateCard(
                     // Day and Time badge
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = SapphireBlue.copy(alpha = 0.1f)
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -113,7 +104,7 @@ fun CourseCandidateCard(
                                 imageVector = Icons.Outlined.AccessTime,
                                 contentDescription = null,
                                 modifier = Modifier.size(12.dp),
-                                tint = IndigoPrimary
+                                tint = MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
@@ -121,7 +112,7 @@ fun CourseCandidateCard(
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = IndigoPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             )
                         }
@@ -131,7 +122,7 @@ fun CourseCandidateCard(
                     val roomText = candidate.room ?: if (candidate.isOfflineClass) "Ruang belum ditentukan" else "Kelas Daring"
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = OutlineLight.copy(alpha = 0.5f)
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -141,14 +132,14 @@ fun CourseCandidateCard(
                                 imageVector = Icons.Outlined.LocationOn,
                                 contentDescription = null,
                                 modifier = Modifier.size(12.dp),
-                                tint = TextSecondaryLight
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = roomText,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 11.sp,
-                                    color = TextSecondaryLight
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
                         }
@@ -158,7 +149,7 @@ fun CourseCandidateCard(
                     if (candidate.isDuplicateMerged) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = SapphireBlue.copy(alpha = 0.15f)
+                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -168,7 +159,7 @@ fun CourseCandidateCard(
                                     imageVector = Icons.Outlined.AutoAwesome,
                                     contentDescription = null,
                                     modifier = Modifier.size(12.dp),
-                                    tint = SapphireBlue
+                                    tint = MaterialTheme.colorScheme.secondary
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
@@ -176,7 +167,7 @@ fun CourseCandidateCard(
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = SapphireBlue
+                                        color = MaterialTheme.colorScheme.secondary
                                     )
                                 )
                             }
@@ -189,8 +180,8 @@ fun CourseCandidateCard(
                     Spacer(modifier = Modifier.height(6.dp))
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = WeatherLevel1Bg,
-                        border = BorderStroke(1.dp, WeatherLevel1Border)
+                        color = weatherColors.level1Bg,
+                        border = BorderStroke(1.dp, weatherColors.level1Border)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -200,14 +191,14 @@ fun CourseCandidateCard(
                                 imageVector = Icons.Outlined.Warning,
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
-                                tint = WeatherLevel1Text
+                                tint = weatherColors.level1Text
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Bentrok dengan: ${candidate.conflictCourseName}",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 11.sp,
-                                    color = WeatherLevel1Text
+                                    color = weatherColors.level1Text
                                 )
                             )
                         }

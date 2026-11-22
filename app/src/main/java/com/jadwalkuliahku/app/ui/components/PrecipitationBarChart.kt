@@ -24,10 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.unit.dp
 import com.jadwalkuliahku.app.domain.model.HourlyForecast
-import com.jadwalkuliahku.app.ui.theme.OutlineLight
-import com.jadwalkuliahku.app.ui.theme.SurfaceHighlightLight
-import com.jadwalkuliahku.app.ui.theme.TextMutedLight
-import com.jadwalkuliahku.app.ui.theme.TextPrimaryLight
 
 data class PrecipitationBarData(
     val label: String,
@@ -71,8 +67,8 @@ fun PrecipitationBarChart(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = SurfaceHighlightLight,
-        border = BorderStroke(1.dp, OutlineLight)
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(
             modifier = Modifier
@@ -123,7 +119,7 @@ fun PrecipitationBarChart(
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             // X-Axis Labels & Probabilities
             Row(
@@ -135,12 +131,12 @@ fun PrecipitationBarChart(
                         Text(
                             text = "${item.probability}%",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (item.probability >= 70) Color(0xFFDC2626) else TextPrimaryLight
+                            color = if (item.probability >= 70) Color(0xFFDC2626) else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = item.label,
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextMutedLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

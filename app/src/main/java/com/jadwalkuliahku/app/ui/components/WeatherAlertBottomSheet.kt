@@ -78,10 +78,12 @@ fun WeatherAlertBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 ) {
+    val weatherColors = com.jadwalkuliahku.app.ui.theme.LocalWeatherColors.current
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = SurfaceCardLight,
+        containerColor = MaterialTheme.colorScheme.surface,
         scrimColor = Color.Black.copy(alpha = 0.45f),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         dragHandle = null,
@@ -90,7 +92,7 @@ fun WeatherAlertBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             // Drag handle pill bar
@@ -100,7 +102,7 @@ fun WeatherAlertBottomSheet(
                     .width(36.dp)
                     .height(4.dp),
                 shape = RoundedCornerShape(2.dp),
-                color = OutlineLight
+                color = MaterialTheme.colorScheme.outlineVariant
             ) {}
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -111,43 +113,44 @@ fun WeatherAlertBottomSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (!courseName.isNullOrBlank()) "Detail Cuaca Kuliah" else "Detail Cuaca Kampus",
                         style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     if (!courseName.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = courseName,
                             style = MaterialTheme.typography.titleSmall,
-                            color = SapphireBlue
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
                         contentDescription = "Tutup",
-                        tint = TextMutedLight
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Subtitle / Campus Location Banner
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
-                color = SurfaceHighlightLight,
-                border = BorderStroke(1.dp, OutlineLight)
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -158,14 +161,14 @@ fun WeatherAlertBottomSheet(
                         Icon(
                             imageVector = Icons.Outlined.LocationOn,
                             contentDescription = null,
-                            tint = SapphireBlue,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = campusName.ifBlank { "Kampus Belum Diatur" },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextPrimaryLight
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
 
@@ -173,14 +176,14 @@ fun WeatherAlertBottomSheet(
                         Icon(
                             imageVector = Icons.Outlined.AccessTime,
                             contentDescription = null,
-                            tint = IndigoPrimary,
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Buffer: $travelBufferMinutes mnt",
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondaryLight
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -191,27 +194,27 @@ fun WeatherAlertBottomSheet(
             // Alert Status Card
             val statusConfig = when (alert.level) {
                 WeatherAlertLevel.LEVEL_2 -> WeatherAlertStatusConfig(
-                    WeatherLevel2Bg,
-                    WeatherLevel2Border,
-                    WeatherLevel2Text,
+                    weatherColors.level2Bg,
+                    weatherColors.level2Border,
+                    weatherColors.level2Text,
                     "Peringatan - Cuaca Ekstrem / Hujan Badai"
                 )
                 WeatherAlertLevel.LEVEL_1 -> WeatherAlertStatusConfig(
-                    WeatherLevel1Bg,
-                    WeatherLevel1Border,
-                    WeatherLevel1Text,
+                    weatherColors.level1Bg,
+                    weatherColors.level1Border,
+                    weatherColors.level1Text,
                     "Waspada - Potensi Cuaca Mengganggu"
                 )
                 WeatherAlertLevel.LEVEL_0 -> WeatherAlertStatusConfig(
-                    WeatherLevel0Bg,
-                    WeatherLevel0Border,
-                    WeatherLevel0Text,
+                    weatherColors.level0Bg,
+                    weatherColors.level0Border,
+                    weatherColors.level0Text,
                     "Aman - Kondisi Cuaca Kondusif"
                 )
                 WeatherAlertLevel.UNKNOWN -> WeatherAlertStatusConfig(
-                    SurfaceHighlightLight,
-                    OutlineLight,
-                    TextSecondaryLight,
+                    MaterialTheme.colorScheme.surfaceVariant,
+                    MaterialTheme.colorScheme.outlineVariant,
+                    MaterialTheme.colorScheme.onSurfaceVariant,
                     "Data Cuaca Belum Tersedia"
                 )
             }
@@ -238,7 +241,7 @@ fun WeatherAlertBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Section Title: Precipitation Forecast Chart
             val chartTitle = if (!courseName.isNullOrBlank()) {
@@ -249,7 +252,7 @@ fun WeatherAlertBottomSheet(
             Text(
                 text = chartTitle,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -311,32 +314,32 @@ fun WeatherAlertBottomSheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = SurfaceHighlightLight,
-                border = BorderStroke(1.dp, OutlineLight)
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
                         text = "Pedoman Ambang Batas Cuaca",
                         style = MaterialTheme.typography.titleSmall,
-                        color = TextPrimaryLight
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     ThresholdGuideRow(
                         levelLabel = "Aman (< 40%)",
                         description = "Cuaca kondusif, cerah atau berawan. Nyaman untuk mobilitas.",
-                        indicatorColor = WeatherLevel0Text
+                        indicatorColor = weatherColors.level0Text
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     ThresholdGuideRow(
                         levelLabel = "Waspada (40% - 69%)",
                         description = "Potensi gerimis atau angin kencang. Siapkan payung atau jas hujan.",
-                        indicatorColor = WeatherLevel1Text
+                        indicatorColor = weatherColors.level1Text
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     ThresholdGuideRow(
                         levelLabel = "Bahaya (>= 70%)",
                         description = "Potensi hujan lebat atau badai petir. Hati-hati di jalan, berangkat lebih awal.",
-                        indicatorColor = WeatherLevel2Text
+                        indicatorColor = weatherColors.level2Text
                     )
                 }
             }
@@ -348,7 +351,7 @@ fun WeatherAlertBottomSheet(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = IndigoPrimary,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier
@@ -374,30 +377,30 @@ private fun WeatherMetricItem(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(12.dp),
-        color = SurfaceHighlightLight,
-        border = BorderStroke(1.dp, OutlineLight)
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier.padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = SapphireBlue,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = TextMutedLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
-                color = TextPrimaryLight
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -427,7 +430,7 @@ private fun ThresholdGuideRow(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondaryLight
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
