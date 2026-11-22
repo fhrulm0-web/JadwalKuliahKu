@@ -490,6 +490,31 @@
 **Estimated scope:** Medium (3 files)
 
 ## Checkpoint 8: UI Freshness & Smart Sync Verification Gate
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Full application builds cleanly (`./gradlew assembleDebug`).
+- [x] Graphify knowledge graph updated (`graphify update .`).
+
+---
+
+# Academic Time Input Usability & Dual-Mode Redesign
+
+## Task 25: Redesign CourseTimePickerDialog with Material 3 Dual-Mode & Zero-Overlap Dialog Sizing
+**Description:** Refactor `CourseTimePickerDialog` in `app/src/main/java/com/jadwalkuliahku/app/ui/courseform/CourseTimePickerDialog.kt` to eliminate concentric 24-hour dial number collision, default to digital `TimeInput` for high-precision entry, provide a mode toggle to `TimePicker`, and apply zero-overlap dialog sizing.
+**Acceptance criteria:**
+- [ ] Dialog opens in digital `TimeInput` mode by default, presenting clear, large numeric entry boxes for hour and minute without dial clutter.
+- [ ] Dialog footer contains an accessible toggle button (`Icons.Outlined.Keyboard` / `Icons.Outlined.Schedule`) allowing instant switching between digital keypad and analog clock dial.
+- [ ] Dialog uses `DialogProperties(usePlatformDefaultWidth = false)` and `Modifier.widthIn(min = 328.dp, max = 348.dp)` with optimized horizontal padding, ensuring that when switched to 24-hour clock dial, concentric numbers (0-11 and 12-23) never collide or overlap.
+- [ ] Action buttons ("Batal" and "Pilih Waktu") meet accessibility standards (min 44dp height) and reliably invoke `onTimeSelected(hour, minute)` and `onDismiss`.
+- [ ] Unit / ViewModel tests pass and Kotlin compilation succeeds cleanly.
+**Verification:**
+- [ ] Tests pass: `./gradlew testDebugUnitTest`
+- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+**Dependencies:** None
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/courseform/CourseTimePickerDialog.kt`
+- `app/src/test/java/com/jadwalkuliahku/app/ui/courseform/CourseFormViewModelTest.kt`
+**Estimated scope:** Small (2 files)
+
+## Checkpoint 9: Time Picker Redesign Verification Gate
 - [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
 - [ ] Full application builds cleanly (`./gradlew assembleDebug`).
-- [ ] Graphify knowledge graph updated (`graphify update .`).
