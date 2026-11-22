@@ -18,12 +18,15 @@ import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
 import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
+import com.jadwalkuliahku.app.ui.util.RelativeTimeFormatter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -56,7 +59,8 @@ class TodayViewModel(
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val evaluateWeatherAlertUseCase: EvaluateWeatherAlertUseCase,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers(),
-    private val clock: () -> ZonedDateTime = { ZonedDateTime.now() }
+    private val clock: () -> ZonedDateTime = { ZonedDateTime.now() },
+    private val tickerIntervalMillis: Long = 30_000L
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TodayUiState())
@@ -65,6 +69,7 @@ class TodayViewModel(
     init {
         observeTodayData()
         autoFetchIfEmpty()
+        startFreshnessTicker()
     }
 
     private fun autoFetchIfEmpty() {
@@ -201,7 +206,10 @@ class TodayViewModel(
                     } else null
                 }
 
-                val lastSyncText = formatLastSync(prefs.lastManualRefreshMillis)
+                val lastSyncText = RelativeTimeFormatter.format(
+                    prefs.lastManualRefreshMillis,
+                    now.toInstant().toEpochMilli()
+                )
 
                 TodayUiState(
                     campusName = prefs.campusName,
@@ -290,13 +298,21 @@ class TodayViewModel(
         return IndonesianDayUtils.formatDateFull(date)
     }
 
-    private fun formatLastSync(lastSyncMillis: Long): String {
-        if (lastSyncMillis <= 0L) return "Belum sinkron"
-        val diffMinutes = (System.currentTimeMillis() - lastSyncMillis) / (60 * 1000)
-        return when {
-            diffMinutes < 1 -> "Pembaruan: Baru saja"
-            diffMinutes < 60 -> "Pembaruan: $diffMinutes mnt lalu"
-            else -> "Pembaruan: ${diffMinutes / 60} jam lalu"
+    private fun startFreshnessTicker() {
+        viewModelScope.launch(dispatchers.default) {
+            while (isActive) {
+                delay(tickerIntervalMillis)
+                val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
+                val nowMillis = clock().toInstant().toEpochMilli()
+                val updatedText = RelativeTimeFormatter.format(prefs.lastManualRefreshMillis, nowMillis)
+                _uiState.update { current ->
+                    if (current.lastSyncText != updatedText) {
+                        current.copy(lastSyncText = updatedText)
+                    } else {
+                        current
+                    }
+                }
+            }
         }
     }
 

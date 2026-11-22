@@ -258,8 +258,13 @@ fun WeatherAlertBottomSheet(
                 val now = java.time.LocalDateTime.now()
                 String.format(java.util.Locale.US, "%04d-%02d-%02dT%02d:00", now.year, now.monthValue, now.dayOfMonth, now.hour)
             }
+            val effectiveHourly = if (hourlyForecasts.isNotEmpty()) {
+                hourlyForecasts
+            } else {
+                alert.hourlyForecasts
+            }
             PrecipitationBarChart(
-                hourlyForecasts = hourlyForecasts,
+                hourlyForecasts = effectiveHourly,
                 fallbackProbability = alert.precipitationProb,
                 currentHourIso = if (courseName.isNullOrBlank()) currentHourIso else "",
                 modifier = Modifier

@@ -51,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.model.HourlyForecast
 import com.jadwalkuliahku.app.domain.model.WeatherAlert
 import com.jadwalkuliahku.app.ui.components.AlertBanner
 import com.jadwalkuliahku.app.ui.components.PermissionBanner
@@ -78,6 +79,7 @@ fun TodayScreen(
     var showWeatherSheet by remember { mutableStateOf(false) }
     var selectedWeatherAlert by remember { mutableStateOf<WeatherAlert?>(null) }
     var selectedCourseName by remember { mutableStateOf<String?>(null) }
+    var selectedHourlyForecasts by remember { mutableStateOf<List<HourlyForecast>>(emptyList()) }
 
     LaunchedEffect(uiState.refreshFeedbackMessage) {
         val msg = uiState.refreshFeedbackMessage
@@ -93,10 +95,12 @@ fun TodayScreen(
             campusName = uiState.campusName,
             courseName = selectedCourseName,
             travelBufferMinutes = uiState.travelBufferMinutes,
+            hourlyForecasts = selectedHourlyForecasts.ifEmpty { selectedWeatherAlert?.hourlyForecasts.orEmpty() },
             onDismiss = {
                 showWeatherSheet = false
                 selectedWeatherAlert = null
                 selectedCourseName = null
+                selectedHourlyForecasts = emptyList()
             }
         )
     }
@@ -209,6 +213,7 @@ fun TodayScreen(
                             .clickable {
                                 selectedWeatherAlert = uiState.overallAlert
                                 selectedCourseName = null
+                                selectedHourlyForecasts = uiState.hourlyForecasts
                                 showWeatherSheet = true
                             },
                         shape = RoundedCornerShape(12.dp),
@@ -263,6 +268,7 @@ fun TodayScreen(
                             onWeatherBadgeClick = { alert, c ->
                                 selectedWeatherAlert = alert
                                 selectedCourseName = c.courseName
+                                selectedHourlyForecasts = item.hourlyForecasts.ifEmpty { alert.hourlyForecasts }
                                 showWeatherSheet = true
                             },
                             modifier = Modifier.animateItem(
