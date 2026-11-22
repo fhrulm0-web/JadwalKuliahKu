@@ -19,12 +19,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,11 +43,15 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -55,6 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jadwalkuliahku.app.domain.model.CourseCandidate
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
 import com.jadwalkuliahku.app.ui.theme.OutlineLight
 import com.jadwalkuliahku.app.ui.theme.SapphireBlue
@@ -77,6 +84,9 @@ fun ImportScheduleBottomSheet(
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     val coroutineScope = rememberCoroutineScope()
+
+    var candidateToEdit by remember { mutableStateOf<CourseCandidate?>(null) }
+    var isAddingManual by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 10)
@@ -102,6 +112,38 @@ fun ImportScheduleBottomSheet(
         }
     }
 
+    if (candidateToEdit != null) {
+        EditCandidateDialog(
+            candidate = candidateToEdit!!,
+            onSave = { updated ->
+                viewModel.updateCandidate(updated)
+                candidateToEdit = null
+            },
+            onDelete = {
+                viewModel.removeCandidate(candidateToEdit!!.tempId)
+                candidateToEdit = null
+            },
+            onDismiss = { candidateToEdit = null }
+        )
+    }
+
+    if (isAddingManual) {
+        EditCandidateDialog(
+            candidate = CourseCandidate(
+                courseName = "",
+                dayOfWeek = 1,
+                startTimeMinutes = 8 * 60,
+                endTimeMinutes = 10 * 60,
+                isOfflineClass = true
+            ),
+            onSave = { newCandidate ->
+                viewModel.addManualCandidate(newCandidate)
+                isAddingManual = false
+            },
+            onDismiss = { isAddingManual = false }
+        )
+    }
+
     ModalBottomSheet(
         onDismissRequest = {
             viewModel.resetImportState()
@@ -122,7 +164,7 @@ fun ImportScheduleBottomSheet(
                 color = TextPrimaryLight
             )
             Text(
-                text = "Pilih screenshot SIAKAD atau salin teks tabel untuk input jadwal instan.",
+                text = "Pilih screenshot SIAKAD atau salin teks jadwal/KRS untuk input jadwal instan.",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMutedLight
             )
@@ -194,7 +236,7 @@ fun ImportScheduleBottomSheet(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Pilih hingga 10 tangkapan layar jadwal kuliah sekaligus. Jika jadwal panjang dan terpotong di beberapa screenshot, baris yang tumpang tindih otomatis digabungkan tanpa duplikat.",
+                                        text = "Pilih hingga 10 tangkapan layar jadwal kuliah sekaligus. Baris tabel dipindai secara dinamis sesuai resolusi layar, dan irisan tangkapan yang tumpang tindih otomatis digabungkan tanpa duplikat.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = TextMutedLight
                                     )
@@ -221,6 +263,34 @@ fun ImportScheduleBottomSheet(
                     }
                     1 -> {
                         Column(modifier = Modifier.fillMaxWidth()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = SapphireBlue.copy(alpha = 0.08f),
+                                border = BorderStroke(1.dp, SapphireBlue.copy(alpha = 0.2f)),
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        Icons.Outlined.Info,
+                                        contentDescription = null,
+                                        tint = SapphireBlue,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Mendukung teks tabel KRS (tab/spasi) serta format feed dashboard harian (Senin, 16 November ...). Informasi absensi dan gelar dosen otomatis dibersihkan.",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 11.sp,
+                                            lineHeight = 16.sp,
+                                            color = TextSecondaryLight
+                                        )
+                                    )
+                                }
+                            }
+
                             OutlinedTextField(
                                 value = uiState.rawText,
                                 onValueChange = { viewModel.onRawTextChanged(it) },
@@ -342,10 +412,16 @@ fun ImportScheduleBottomSheet(
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = TextPrimaryLight
                         )
+
+                        TextButton(onClick = { isAddingManual = true }) {
+                            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(14.dp), tint = IndigoPrimary)
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Tambah Manual", style = MaterialTheme.typography.labelMedium, color = IndigoPrimary)
+                        }
                     }
 
                     if (uiState.mergedDuplicatesCount > 0) {
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = SapphireBlue.copy(alpha = 0.12f),
@@ -376,18 +452,19 @@ fun ImportScheduleBottomSheet(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height((uiState.candidates.size * 100).coerceAtMost(360).dp),
+                            .height((uiState.candidates.size * 105).coerceAtMost(360).dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(uiState.candidates, key = { it.tempId }) { candidate ->
                             CourseCandidateCard(
                                 candidate = candidate,
-                                onToggleSelect = { viewModel.toggleCandidateSelection(candidate.tempId) }
+                                onToggleSelect = { viewModel.toggleCandidateSelection(candidate.tempId) },
+                                onEditClick = { candidateToEdit = candidate }
                             )
                         }
                     }

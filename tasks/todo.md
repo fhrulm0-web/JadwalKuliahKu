@@ -888,14 +888,14 @@
 ### Task 45: Interactive Candidate Review Dialog, Manual Ingestion & ViewModel State
 **Description:** Implement `EditCandidateDialog` for in-place candidate editing, wire editing and manual course addition in `ImportScheduleViewModel`, update `CourseCandidateCard` with an explicit edit action, and provide manual candidate entry in `ImportScheduleBottomSheet`.
 **Acceptance criteria:**
-- [ ] `EditCandidateDialog` allows modifying course title, day of week, start/end time, room, and online status.
-- [ ] `ImportScheduleViewModel` exposes `updateCandidate`, `removeCandidate`, and `addManualCandidate`.
-- [ ] `CourseCandidateCard` provides an edit action opening `EditCandidateDialog`.
-- [ ] `ImportScheduleBottomSheet` includes a "Tambah Jadwal Manual" button to quickly add omitted courses.
-- [ ] Unit tests in `ImportScheduleViewModelTest` verify candidate updates, removals, and manual additions.
+- [x] `EditCandidateDialog` allows modifying course title, day of week, start/end time, room, and online status.
+- [x] `ImportScheduleViewModel` exposes `updateCandidate`, `removeCandidate`, and `addManualCandidate`.
+- [x] `CourseCandidateCard` provides an edit action opening `EditCandidateDialog`.
+- [x] `ImportScheduleBottomSheet` includes a "Tambah Jadwal Manual" button to quickly add omitted courses.
+- [x] Unit tests in `ImportScheduleViewModelTest` verify candidate updates, removals, and manual additions.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ImportScheduleViewModelTest*"`
-- [ ] Build succeeds: `.\gradlew.bat assembleDebug`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ImportScheduleViewModelTest*"`
+- [x] Build succeeds: `.\gradlew.bat assembleDebug`
 **Dependencies:** Task 43, Task 44
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/importschedule/EditCandidateDialog.kt`
@@ -908,8 +908,8 @@
 ---
 
 ## Checkpoint 14: Robust Schedule Ingestion Verification Gate
-- [ ] All unit test suites pass (`.\gradlew.bat testDebugUnitTest`).
-- [ ] Full application builds cleanly (`.\gradlew.bat assembleDebug`).
+- [x] All unit test suites pass (`.\gradlew.bat testDebugUnitTest`).
+- [x] Full application builds cleanly (`.\gradlew.bat assembleDebug`).
 
 
 

@@ -140,4 +140,66 @@ class ImportScheduleViewModelTest {
         coVerify(exactly = 1) { courseRepository.insertCourses(match { it.size == 1 && it[0].courseName == "Kalkulus" }) }
         coVerify(exactly = 1) { alarmScheduler.scheduleCourseAlarms(any()) }
     }
+
+    @Test
+    fun updateCandidate_modifiesExistingCandidate() = runTest(testDispatcher) {
+        val initial = CourseCandidate(
+            tempId = "edit-1",
+            courseName = "Grafika",
+            dayOfWeek = 1,
+            startTimeMinutes = 480,
+            endTimeMinutes = 600
+        )
+        every { textParser.parse(any()) } returns listOf(initial)
+
+        viewModel.onRawTextChanged("dummy")
+        viewModel.parseRawText()
+        advanceUntilIdle()
+
+        val updated = initial.copy(courseName = "Grafika Komputer", room = "Lab 4")
+        viewModel.updateCandidate(updated)
+
+        val candidate = viewModel.uiState.value.candidates.first { it.tempId == "edit-1" }
+        assertEquals("Grafika Komputer", candidate.courseName)
+        assertEquals("Lab 4", candidate.room)
+    }
+
+    @Test
+    fun removeCandidate_removesCandidateFromList() = runTest(testDispatcher) {
+        val c1 = CourseCandidate(tempId = "del-1", courseName = "Matkul 1", dayOfWeek = 1, startTimeMinutes = 480, endTimeMinutes = 600)
+        val c2 = CourseCandidate(tempId = "del-2", courseName = "Matkul 2", dayOfWeek = 2, startTimeMinutes = 480, endTimeMinutes = 600)
+        every { textParser.parse(any()) } returns listOf(c1, c2)
+
+        viewModel.onRawTextChanged("dummy")
+        viewModel.parseRawText()
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.uiState.value.candidates.size)
+
+        viewModel.removeCandidate("del-1")
+        assertEquals(1, viewModel.uiState.value.candidates.size)
+        assertEquals("del-2", viewModel.uiState.value.candidates[0].tempId)
+    }
+
+    @Test
+    fun addManualCandidate_appendsNewCandidate() = runTest(testDispatcher) {
+        every { textParser.parse(any()) } returns emptyList()
+
+        viewModel.onRawTextChanged("dummy")
+        viewModel.parseRawText()
+        advanceUntilIdle()
+
+        val manual = CourseCandidate(
+            tempId = "manual-1",
+            courseName = "Sistem Operasi",
+            dayOfWeek = 3,
+            startTimeMinutes = 480,
+            endTimeMinutes = 600
+        )
+        viewModel.addManualCandidate(manual)
+        advanceUntilIdle()
+
+        assertEquals(1, viewModel.uiState.value.candidates.size)
+        assertEquals("Sistem Operasi", viewModel.uiState.value.candidates[0].courseName)
+    }
 }

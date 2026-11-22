@@ -71,12 +71,12 @@ JadwalKuliahKu is a local-first Android native application (Kotlin, Jetpack Comp
 - [x] All unit test suites pass, full application build succeeds
 
 ### Phase 8: Robust Schedule Ingestion Overhaul & Candidate Review UX
-- [ ] Task 43: Multi-Strategy Schedule Text Parser & Academic Noise Sanitizer
-- [ ] Task 44: Dynamic OCR Row Clustering Engine
-- [ ] Task 45: Interactive Candidate Review Dialog, Manual Ingestion & ViewModel State
+- [x] Task 43: Multi-Strategy Schedule Text Parser & Academic Noise Sanitizer
+- [x] Task 44: Dynamic OCR Row Clustering Engine
+- [x] Task 45: Interactive Candidate Review Dialog, Manual Ingestion & ViewModel State
 
 ### Checkpoint 13: Robust Schedule Ingestion & UX Verification Gate
-- [ ] All unit test suites pass, full application build succeeds
+- [x] All unit test suites pass, full application build succeeds
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

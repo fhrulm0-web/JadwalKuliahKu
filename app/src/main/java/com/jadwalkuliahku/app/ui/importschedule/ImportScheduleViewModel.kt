@@ -149,6 +149,34 @@ class ImportScheduleViewModel(
         }
     }
 
+    fun removeCandidate(tempId: String) {
+        _uiState.update { state ->
+            val updatedList = state.candidates.filterNot { it.tempId == tempId }
+            state.copy(candidates = updatedList)
+        }
+    }
+
+    fun addManualCandidate(candidate: CourseCandidate) {
+        viewModelScope.launch(dispatchers.default) {
+            val existingCourses = courseRepository.getAllCoursesFlow().first()
+            val conflict = existingCourses.find { existing ->
+                existing.dayOfWeek == candidate.dayOfWeek &&
+                        existing.startTimeMinutes < candidate.endTimeMinutes &&
+                        candidate.startTimeMinutes < existing.endTimeMinutes
+            }
+            val checked = if (conflict != null) {
+                candidate.copy(
+                    hasDatabaseConflict = true,
+                    conflictCourseName = conflict.courseName
+                )
+            } else candidate
+
+            _uiState.update { state ->
+                state.copy(candidates = state.candidates + checked)
+            }
+        }
+    }
+
     fun confirmImport() {
         val selectedCandidates = _uiState.value.candidates.filter { it.isSelected }
         if (selectedCandidates.isEmpty()) return
