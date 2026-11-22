@@ -821,3 +821,29 @@
 - [x] Full application builds cleanly (`./gradlew assembleDebug`).
 - [x] Graphify knowledge graph updated (`graphify update .`).
 
+## Phase 8: UI Hierarchy & Anti-Slop Polish
+
+## Task 42: Settings Screen Hierarchical & Anti-Slop Redesign
+**Description:** Redesign `SettingsScreen.kt` to establish clean visual hierarchy, eliminate generic AI-slop patterns (decorative boxed icon surfaces, loud electric blue headers, nested buttons inside clickable rows), and organize settings into 4 cohesive grouped cards (Kampus & Cuaca, Notifikasi & Alarm, Manajemen Data, and Tentang Aplikasi).
+**Acceptance criteria:**
+- [ ] Merge location and weather sync into a unified "KAMPUS & CUACA" section with tabular coordinates, travel buffer selector, and sync status.
+- [ ] Remove nested buttons inside clickable rows, replacing them with standard directional chevrons for modal navigation.
+- [ ] Remove repetitive boxed icon surfaces and replace loud headers with muted, tracking-spaced category labels (`TextSecondaryLight`, tracking 0.8sp).
+- [ ] Retain all existing functionality: `ChangeLocationDialog` triggering, travel buffer update, permission settings redirection, test notification firing, manual sync, and `DeleteAllCoursesDialog`.
+- [ ] Unit tests pass: `SettingsViewModelTest` and any UI component tests.
+- [ ] App builds cleanly without compilation errors.
+**Verification:**
+- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest`
+- [ ] Build succeeds: `.\gradlew.bat assembleDebug`
+**Dependencies:** Task 35
+**Files likely touched:**
+- `app/src/main/java/com/jadwalkuliahku/app/ui/settings/SettingsScreen.kt`
+- `app/src/main/java/com/jadwalkuliahku/app/ui/components/TravelBufferSelector.kt`
+**Estimated scope:** Medium (2 files)
+
+## Checkpoint 13: Settings Screen Redesign Verification Gate
+- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [ ] Full application builds cleanly (`./gradlew assembleDebug`).
+- [ ] Graphify knowledge graph updated (`graphify update .`).
+
+
