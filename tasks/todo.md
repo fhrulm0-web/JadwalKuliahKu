@@ -460,12 +460,12 @@
 ## Task 23: Implement In-Memory Freshness Ticker in TodayViewModel
 **Description:** Add an in-memory coroutine ticker in `TodayViewModel` that combines preferences with a 30-second periodic ticker to keep `lastSyncText` live while screen is displayed.
 **Acceptance criteria:**
-- [ ] `lastSyncText` updates automatically as virtual/real time elapses without re-querying Room or network.
-- [ ] Uses injectable `clock: () -> ZonedDateTime` and configurable `tickerIntervalMillis` for deterministic testing.
-- [ ] Unit tests in `TodayViewModelTest` assert that advancing virtual time transitions `lastSyncText` from `"Pembaruan: Baru saja"` to `"Pembaruan: 1 mnt lalu"`.
+- [x] `lastSyncText` updates automatically as virtual/real time elapses without re-querying Room or network.
+- [x] Uses injectable `clock: () -> ZonedDateTime` and configurable `tickerIntervalMillis` for deterministic testing.
+- [x] Unit tests in `TodayViewModelTest` assert that advancing virtual time transitions `lastSyncText` from `"Pembaruan: Baru saja"` to `"Pembaruan: 1 mnt lalu"`.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 22
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayViewModel.kt`

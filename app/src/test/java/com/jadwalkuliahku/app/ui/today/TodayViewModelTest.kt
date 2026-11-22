@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -456,6 +457,15 @@ class TodayViewModelTest {
         every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
         every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
 
+        val offlineAlert = WeatherAlert(
+            level = WeatherAlertLevel.UNKNOWN,
+            summaryText = "Prakiraan cuaca tidak tersedia (mode offline).",
+            temperatureC = 0.0,
+            precipitationProb = 0
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns offlineAlert
+
         val vm = TodayViewModel(
             courseRepository = courseRepository,
             weatherRepository = weatherRepository,
@@ -469,19 +479,27 @@ class TodayViewModelTest {
 
         assertEquals("Pembaruan: Baru saja", vm.uiState.value.lastSyncText)
 
+        // Screen resumes and starts ticker
+        vm.onResume()
+        runCurrent()
+
         // Advance time by 65 seconds
         currentTime = currentTime.plusSeconds(65)
-        advanceTimeBy(35_000L)
-        advanceUntilIdle()
+        advanceTimeBy(30_001L)
+        runCurrent()
 
         assertEquals("Pembaruan: 1 mnt lalu", vm.uiState.value.lastSyncText)
 
         // Advance time by another 5 minutes
         currentTime = currentTime.plusMinutes(5)
-        advanceTimeBy(35_000L)
-        advanceUntilIdle()
+        advanceTimeBy(30_001L)
+        runCurrent()
 
         assertEquals("Pembaruan: 6 mnt lalu", vm.uiState.value.lastSyncText)
+
+        // Stop ticker on pause
+        vm.onPause()
+        runCurrent()
 
         // Verify zero network calls were made
         coVerify(exactly = 0) { weatherRepository.fetchAndCacheForecast(any(), any()) }

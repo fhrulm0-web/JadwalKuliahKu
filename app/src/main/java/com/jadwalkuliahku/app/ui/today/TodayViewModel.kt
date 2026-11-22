@@ -19,6 +19,7 @@ import com.jadwalkuliahku.app.domain.repository.WeatherRepository
 import com.jadwalkuliahku.app.domain.usecase.EvaluateWeatherAlertUseCase
 import com.jadwalkuliahku.app.ui.util.IndonesianDayUtils
 import com.jadwalkuliahku.app.ui.util.RelativeTimeFormatter
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,10 +67,11 @@ class TodayViewModel(
     private val _uiState = MutableStateFlow(TodayUiState())
     val uiState: StateFlow<TodayUiState> = _uiState.asStateFlow()
 
+    private var tickerJob: Job? = null
+
     init {
         observeTodayData()
         autoFetchIfEmpty()
-        startFreshnessTicker()
     }
 
     private fun autoFetchIfEmpty() {
@@ -298,8 +300,18 @@ class TodayViewModel(
         return IndonesianDayUtils.formatDateFull(date)
     }
 
-    private fun startFreshnessTicker() {
-        viewModelScope.launch(dispatchers.default) {
+    fun onResume() {
+        updateLastSyncText()
+        startFreshnessTicker()
+    }
+
+    fun onPause() {
+        stopFreshnessTicker()
+    }
+
+    fun startFreshnessTicker() {
+        tickerJob?.cancel()
+        tickerJob = viewModelScope.launch(dispatchers.default) {
             while (isActive) {
                 delay(tickerIntervalMillis)
                 val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
@@ -311,6 +323,26 @@ class TodayViewModel(
                     } else {
                         current
                     }
+                }
+            }
+        }
+    }
+
+    fun stopFreshnessTicker() {
+        tickerJob?.cancel()
+        tickerJob = null
+    }
+
+    fun updateLastSyncText() {
+        viewModelScope.launch(dispatchers.default) {
+            val prefs = campusPreferencesRepository.campusPreferencesFlow.first()
+            val nowMillis = clock().toInstant().toEpochMilli()
+            val updatedText = RelativeTimeFormatter.format(prefs.lastManualRefreshMillis, nowMillis)
+            _uiState.update { current ->
+                if (current.lastSyncText != updatedText) {
+                    current.copy(lastSyncText = updatedText)
+                } else {
+                    current
                 }
             }
         }
