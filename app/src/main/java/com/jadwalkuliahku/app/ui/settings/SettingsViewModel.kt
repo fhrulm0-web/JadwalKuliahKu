@@ -12,7 +12,9 @@ import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
+import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
+import com.jadwalkuliahku.app.domain.usecase.DeleteAllCoursesUseCase
 import com.jadwalkuliahku.app.service.notification.NotificationHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
@@ -37,7 +39,9 @@ data class SettingsUiState(
     val isSyncing: Boolean = false,
     val lastSyncFormatted: String = "Belum pernah disinkronkan",
     val feedbackMessage: String? = null,
-    val isChangeLocationDialogVisible: Boolean = false
+    val isChangeLocationDialogVisible: Boolean = false,
+    val totalCourseCount: Int = 0,
+    val isDeleteAllDialogVisible: Boolean = false
 )
 
 @OptIn(FlowPreview::class)
@@ -45,6 +49,8 @@ class SettingsViewModel(
     private val campusPreferencesRepository: CampusPreferencesRepository,
     private val weatherRepository: WeatherRepository,
     private val notificationHelper: NotificationHelper,
+    private val courseRepository: CourseRepository? = null,
+    private val deleteAllCoursesUseCase: DeleteAllCoursesUseCase? = null,
     private val locationSearchHelper: LocationSearchHelper? = null,
     private val dispatchers: AppDispatchers = DefaultAppDispatchers()
 ) : ViewModel() {
@@ -58,6 +64,8 @@ class SettingsViewModel(
         campusPreferencesRepository = campusPreferencesRepository,
         weatherRepository = weatherRepository,
         notificationHelper = notificationHelper,
+        courseRepository = null,
+        deleteAllCoursesUseCase = null,
         locationSearchHelper = null,
         dispatchers = dispatchers
     )
@@ -94,6 +102,14 @@ class SettingsViewModel(
                 .collect { debouncedQuery ->
                     performSearch(debouncedQuery.trim())
                 }
+        }
+
+        if (courseRepository != null) {
+            viewModelScope.launch(dispatchers.default) {
+                courseRepository.getAllCoursesFlow().collect { courses ->
+                    _uiState.update { it.copy(totalCourseCount = courses.size) }
+                }
+            }
         }
     }
 
@@ -244,6 +260,27 @@ class SettingsViewModel(
         _uiState.update { it.copy(feedbackMessage = null) }
     }
 
+    fun showDeleteAllDialog() {
+        _uiState.update { it.copy(isDeleteAllDialogVisible = true) }
+    }
+
+    fun dismissDeleteAllDialog() {
+        _uiState.update { it.copy(isDeleteAllDialogVisible = false) }
+    }
+
+    fun confirmDeleteAllCourses() {
+        val useCase = deleteAllCoursesUseCase ?: return
+        viewModelScope.launch(dispatchers.io) {
+            val deletedCount = useCase()
+            _uiState.update {
+                it.copy(
+                    isDeleteAllDialogVisible = false,
+                    feedbackMessage = "Semua mata kuliah ($deletedCount) berhasil dihapus."
+                )
+            }
+        }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -253,6 +290,8 @@ class SettingsViewModel(
                     campusPreferencesRepository = container.campusPreferencesRepository,
                     weatherRepository = container.weatherRepository,
                     notificationHelper = container.notificationHelper,
+                    courseRepository = container.courseRepository,
+                    deleteAllCoursesUseCase = container.deleteAllCoursesUseCase,
                     locationSearchHelper = container.locationSearchHelper,
                     dispatchers = container.dispatchers
                 )

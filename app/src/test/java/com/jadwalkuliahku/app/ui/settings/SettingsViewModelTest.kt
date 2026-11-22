@@ -5,7 +5,10 @@ import com.jadwalkuliahku.app.core.location.LocationSearchHelper
 import com.jadwalkuliahku.app.domain.repository.CampusPreferencesRepository
 import com.jadwalkuliahku.app.domain.model.CampusLocation
 import com.jadwalkuliahku.app.domain.model.CampusPreferences
+import com.jadwalkuliahku.app.domain.model.Course
+import com.jadwalkuliahku.app.domain.repository.CourseRepository
 import com.jadwalkuliahku.app.domain.repository.WeatherRepository
+import com.jadwalkuliahku.app.domain.usecase.DeleteAllCoursesUseCase
 import com.jadwalkuliahku.app.service.notification.NotificationHelper
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -38,6 +41,8 @@ class SettingsViewModelTest {
     private val campusPreferencesRepository: CampusPreferencesRepository = mockk(relaxed = true)
     private val weatherRepository: WeatherRepository = mockk(relaxed = true)
     private val notificationHelper: NotificationHelper = mockk(relaxed = true)
+    private val courseRepository: CourseRepository = mockk(relaxed = true)
+    private val deleteAllCoursesUseCase: DeleteAllCoursesUseCase = mockk(relaxed = true)
 
     private val appDispatchers = object : AppDispatchers {
         override val main: CoroutineDispatcher = testDispatcher
@@ -60,11 +65,14 @@ class SettingsViewModelTest {
                 lastManualRefreshMillis = 1000000L
             )
         )
+        every { courseRepository.getAllCoursesFlow() } returns flowOf(emptyList())
 
         viewModel = SettingsViewModel(
             campusPreferencesRepository = campusPreferencesRepository,
             weatherRepository = weatherRepository,
             notificationHelper = notificationHelper,
+            courseRepository = courseRepository,
+            deleteAllCoursesUseCase = deleteAllCoursesUseCase,
             dispatchers = appDispatchers
         )
     }
@@ -169,5 +177,49 @@ class SettingsViewModelTest {
 
         assertEquals(1, customVm.uiState.value.searchResults.size)
         assertEquals("Koordinat Kustom", customVm.uiState.value.searchResults.first().name)
+    }
+
+    @Test
+    fun `showDeleteAllDialog and dismissDeleteAllDialog toggle visibility`() = runTest(testDispatcher) {
+        assertFalse(viewModel.uiState.value.isDeleteAllDialogVisible)
+
+        viewModel.showDeleteAllDialog()
+        assertTrue(viewModel.uiState.value.isDeleteAllDialogVisible)
+
+        viewModel.dismissDeleteAllDialog()
+        assertFalse(viewModel.uiState.value.isDeleteAllDialogVisible)
+    }
+
+    @Test
+    fun `confirmDeleteAllCourses invokes useCase, closes dialog, and sets feedbackMessage`() = runTest(testDispatcher) {
+        coEvery { deleteAllCoursesUseCase.invoke() } returns 5
+
+        viewModel.showDeleteAllDialog()
+        assertTrue(viewModel.uiState.value.isDeleteAllDialogVisible)
+
+        viewModel.confirmDeleteAllCourses()
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { deleteAllCoursesUseCase.invoke() }
+        assertFalse(viewModel.uiState.value.isDeleteAllDialogVisible)
+        assertEquals("Semua mata kuliah (5) berhasil dihapus.", viewModel.uiState.value.feedbackMessage)
+    }
+
+    @Test
+    fun `confirmDeleteAllCourses does nothing when useCase is null`() = runTest(testDispatcher) {
+        val vmWithoutUseCase = SettingsViewModel(
+            campusPreferencesRepository = campusPreferencesRepository,
+            weatherRepository = weatherRepository,
+            notificationHelper = notificationHelper,
+            courseRepository = courseRepository,
+            deleteAllCoursesUseCase = null,
+            dispatchers = appDispatchers
+        )
+
+        vmWithoutUseCase.showDeleteAllDialog()
+        vmWithoutUseCase.confirmDeleteAllCourses()
+        advanceUntilIdle()
+
+        assertTrue(vmWithoutUseCase.uiState.value.isDeleteAllDialogVisible)
     }
 }

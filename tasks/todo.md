@@ -559,14 +559,14 @@
 ## Task 28: DeleteAllCoursesDialog Component and Settings Screen Integration
 **Description:** Build `DeleteAllCoursesDialog` with Material 3 destructive error styling and integrate the Semester Reset action into `SettingsScreen` and `SettingsViewModel`, displaying current course count, prompting confirmation, and showing feedback on success.
 **Acceptance criteria:**
-- [ ] `DeleteAllCoursesDialog` displays course count warning and destructive "Hapus Semua" button.
-- [ ] `SettingsScreen` includes "MANAJEMEN DATA & SEMESTER" group with "Reset Jadwal Kuliah (Semester Baru)".
-- [ ] "Hapus Semua" button disabled if course count == 0.
-- [ ] Confirming deletion clears courses, cancels alarms, and displays feedback Snackbar.
-- [ ] Unit tests in `SettingsViewModelTest` verify dialog state and deletion flow.
+- [x] `DeleteAllCoursesDialog` displays course count warning and destructive "Hapus Semua" button.
+- [x] `SettingsScreen` includes "MANAJEMEN DATA & SEMESTER" group with "Reset Jadwal Kuliah (Semester Baru)".
+- [x] "Hapus Semua" button disabled if course count == 0.
+- [x] Confirming deletion clears courses, cancels alarms, and displays feedback Snackbar.
+- [x] Unit tests in `SettingsViewModelTest` verify dialog state and deletion flow.
 **Verification:**
-- [ ] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *SettingsViewModelTest*"`
-- [ ] Build succeeds: `compileDebugKotlin`
+- [x] Tests pass: `cmd.exe /c "set `"JAVA_HOME=D:\.gradle\jdks\eclipse_adoptium-21-amd64-windows.2`" && gradlew.bat testDebugUnitTest --tests *SettingsViewModelTest*"`
+- [x] Build succeeds: `compileDebugKotlin`
 **Dependencies:** Task 27
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/components/DeleteAllCoursesDialog.kt`

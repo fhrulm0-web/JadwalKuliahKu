@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.EditLocation
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Notifications
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jadwalkuliahku.app.ui.components.AppLogo
+import com.jadwalkuliahku.app.ui.components.DeleteAllCoursesDialog
 import com.jadwalkuliahku.app.ui.components.TravelBufferSelector
 import com.jadwalkuliahku.app.ui.components.rememberAppPermissionsState
 import com.jadwalkuliahku.app.ui.theme.IndigoPrimary
@@ -103,6 +105,14 @@ fun SettingsScreen(
             onQueryChanged = { viewModel.onSearchQueryChanged(it) },
             onSelectCampus = { viewModel.selectNewCampus(it) },
             onDismiss = { viewModel.dismissChangeLocationDialog() }
+        )
+    }
+
+    if (uiState.isDeleteAllDialogVisible) {
+        DeleteAllCoursesDialog(
+            courseCount = uiState.totalCourseCount,
+            onConfirm = { viewModel.confirmDeleteAllCourses() },
+            onDismiss = { viewModel.dismissDeleteAllDialog() }
         )
     }
 
@@ -364,6 +374,43 @@ fun SettingsScreen(
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
                                 )
                             }
+                        }
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Section: Manajemen Data & Semester
+            PreferenceCategoryHeader(title = "MANAJEMEN DATA & SEMESTER")
+            PreferenceGroupCard {
+                PreferenceRow(
+                    icon = Icons.Outlined.DeleteSweep,
+                    title = "Reset Jadwal Kuliah (Semester Baru)",
+                    subtitle = if (uiState.totalCourseCount > 0) {
+                        "Tersimpan ${uiState.totalCourseCount} mata kuliah. Hapus semua jadwal sekaligus saat pergantian semester."
+                    } else {
+                        "Tidak ada mata kuliah yang tersimpan."
+                    },
+                    trailing = {
+                        OutlinedButton(
+                            onClick = { viewModel.showDeleteAllDialog() },
+                            enabled = uiState.totalCourseCount > 0,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (uiState.totalCourseCount > 0) MaterialTheme.colorScheme.error.copy(alpha = 0.5f) else OutlineLight
+                            ),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                                disabledContentColor = TextDisabledLight
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = "Hapus Semua",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                            )
                         }
                     }
                 )
