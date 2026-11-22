@@ -51,13 +51,13 @@ JadwalKuliahKu is a local-first Android native application (Kotlin, Jetpack Comp
 - [ ] Full application build succeeds, end-to-end user flow verified on device/emulator
 
 ### Phase 6: Semester Course Data Management & Bulk Reset
-- [ ] Task 26: CourseDao and CourseRepository Bulk Deletion Methods
-- [ ] Task 27: Implement DeleteAllCoursesUseCase with Exact Alarm Cancellation
-- [ ] Task 28: DeleteAllCoursesDialog Component and Settings Screen Integration
-- [ ] Task 29: Weekly Schedule Screen Contextual Sweep Action
+- [x] Task 26: CourseDao and CourseRepository Bulk Deletion Methods
+- [x] Task 27: Implement DeleteAllCoursesUseCase with Exact Alarm Cancellation
+- [x] Task 28: DeleteAllCoursesDialog Component and Settings Screen Integration
+- [x] Task 29: Weekly Schedule Screen Contextual Sweep Action
 
 ### Checkpoint 10: Complete Semester Reset Verification Gate
-- [ ] All unit test suites pass, full application build succeeds
+- [x] All unit test suites pass, full application build succeeds
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

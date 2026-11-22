@@ -593,6 +593,6 @@
 **Estimated scope:** Small (3 files)
 
 ## Checkpoint 10: Complete Semester Reset Verification Gate
-- [ ] All unit test suites pass (`./gradlew testDebugUnitTest`).
-- [ ] Application builds without error (`./gradlew assembleDebug`).
-- [ ] Graphify knowledge graph updated (`graphify update .`).
+- [x] All unit test suites pass (`./gradlew testDebugUnitTest`).
+- [x] Application builds without error (`./gradlew assembleDebug`).
+- [x] Graphify knowledge graph updated (`graphify update .`).
