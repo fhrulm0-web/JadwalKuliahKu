@@ -62,6 +62,7 @@ class TodayViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
+        clearMocks(weatherRepository, campusPreferencesRepository, courseRepository, evaluateWeatherAlertUseCase)
 
         every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(
             CampusPreferences(
@@ -74,6 +75,15 @@ class TodayViewModelTest {
         )
         every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
         coEvery { weatherRepository.hasForecasts() } returns true
+
+        val defaultAlert = WeatherAlert(
+            level = WeatherAlertLevel.UNKNOWN,
+            summaryText = "Aman",
+            temperatureC = 25.0,
+            precipitationProb = 0
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns defaultAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns defaultAlert
     }
 
     @After
@@ -526,6 +536,15 @@ class TodayViewModelTest {
         coEvery { weatherRepository.hasForecasts() } returns true
         coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
 
+        val offlineAlert = WeatherAlert(
+            level = WeatherAlertLevel.UNKNOWN,
+            summaryText = "Prakiraan cuaca tidak tersedia (mode offline).",
+            temperatureC = 0.0,
+            precipitationProb = 0
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns offlineAlert
+
         val vm = TodayViewModel(
             courseRepository = courseRepository,
             weatherRepository = weatherRepository,
@@ -536,7 +555,7 @@ class TodayViewModelTest {
         )
         advanceUntilIdle()
 
-        // Verify network call was made silently
+        // Verify network call was made silently on creation / stale check
         coVerify(exactly = 1) { weatherRepository.fetchAndCacheForecast(-0.57, 117.14) }
         coVerify { campusPreferencesRepository.updateLastManualRefresh(nowMillis) }
         // Verify no intrusive snackbar message was posted
@@ -563,6 +582,15 @@ class TodayViewModelTest {
         every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
         coEvery { weatherRepository.hasForecasts() } returns true
         coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
+
+        val offlineAlert = WeatherAlert(
+            level = WeatherAlertLevel.UNKNOWN,
+            summaryText = "Prakiraan cuaca tidak tersedia (mode offline).",
+            temperatureC = 0.0,
+            precipitationProb = 0
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns offlineAlert
 
         val vm = TodayViewModel(
             courseRepository = courseRepository,
@@ -601,6 +629,15 @@ class TodayViewModelTest {
         every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
         coEvery { weatherRepository.hasForecasts() } returns true
         coEvery { weatherRepository.fetchAndCacheForecast(any(), any()) } returns Result.success(Unit)
+
+        val offlineAlert = WeatherAlert(
+            level = WeatherAlertLevel.UNKNOWN,
+            summaryText = "Prakiraan cuaca tidak tersedia (mode offline).",
+            temperatureC = 0.0,
+            precipitationProb = 0
+        )
+        every { evaluateWeatherAlertUseCase.invoke(any<List<HourlyForecast>>(), any<Boolean>(), any<Long>()) } returns offlineAlert
+        every { evaluateWeatherAlertUseCase.evaluateCurrentWeather(any(), any(), any()) } returns offlineAlert
 
         val vm = TodayViewModel(
             courseRepository = courseRepository,

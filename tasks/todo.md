@@ -475,13 +475,13 @@
 ## Task 24: Implement Smart Silent Auto-Refresh on App Resume
 **Description:** Implement `checkAndAutoRefreshIfStale()` in `TodayViewModel` and connect it to `Lifecycle.Event.ON_RESUME` in `TodayScreen`.
 **Acceptance criteria:**
-- [ ] When `TodayScreen` is resumed, immediately update relative time and check cache age.
-- [ ] If `now - lastManualRefreshMillis >= 60 minutes` and cooldown (5 minutes) passed and campus is configured, trigger silent refresh.
-- [ ] Silent refresh sets `isRefreshing = true` during fetch, updates `lastManualRefreshMillis` on success, and does not post snackbar messages on success or error.
-- [ ] Unit tests in `TodayViewModelTest` verify silent refresh behavior and cooldown enforcement.
+- [x] When `TodayScreen` is resumed, immediately update relative time and check cache age.
+- [x] If `now - lastManualRefreshMillis >= 60 minutes` and cooldown (5 minutes) passed and campus is configured, trigger silent refresh.
+- [x] Silent refresh sets `isRefreshing = true` during fetch, updates `lastManualRefreshMillis` on success, and does not post snackbar messages on success or error.
+- [x] Unit tests in `TodayViewModelTest` verify silent refresh behavior and cooldown enforcement.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*TodayViewModelTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 23
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/ui/today/TodayViewModel.kt`
