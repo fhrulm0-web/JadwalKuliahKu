@@ -23,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -435,5 +436,54 @@ class TodayViewModelTest {
         assertEquals(AlertLevel.BAHAYA, assessment?.level)
         assertEquals("Bahaya", assessment?.title)
         assertEquals("Bahaya • 23°C • 85% Hujan", assessment?.badgeText)
+    }
+
+    @Test
+    fun `ticker dynamically updates lastSyncText as virtual time advances without network calls`() = runTest(testDispatcher) {
+        var currentTime = fixedZonedDateTime
+        val initialRefreshMillis = currentTime.toInstant().toEpochMilli()
+
+        every { campusPreferencesRepository.campusPreferencesFlow } returns flowOf(
+            CampusPreferences(
+                campusName = "Universitas Indonesia",
+                latitude = -6.36,
+                longitude = 106.82,
+                travelBufferMinutes = 30,
+                lastManualRefreshMillis = initialRefreshMillis
+            )
+        )
+        every { courseRepository.getCoursesByDayFlow(any()) } returns flowOf(emptyList())
+        every { weatherRepository.getAllForecastsFlow() } returns flowOf(emptyList())
+        every { weatherRepository.getCurrentWeatherFlow() } returns flowOf(null)
+
+        val vm = TodayViewModel(
+            courseRepository = courseRepository,
+            weatherRepository = weatherRepository,
+            campusPreferencesRepository = campusPreferencesRepository,
+            evaluateWeatherAlertUseCase = evaluateWeatherAlertUseCase,
+            dispatchers = appDispatchers,
+            clock = { currentTime },
+            tickerIntervalMillis = 30_000L
+        )
+        advanceUntilIdle()
+
+        assertEquals("Pembaruan: Baru saja", vm.uiState.value.lastSyncText)
+
+        // Advance time by 65 seconds
+        currentTime = currentTime.plusSeconds(65)
+        advanceTimeBy(35_000L)
+        advanceUntilIdle()
+
+        assertEquals("Pembaruan: 1 mnt lalu", vm.uiState.value.lastSyncText)
+
+        // Advance time by another 5 minutes
+        currentTime = currentTime.plusMinutes(5)
+        advanceTimeBy(35_000L)
+        advanceUntilIdle()
+
+        assertEquals("Pembaruan: 6 mnt lalu", vm.uiState.value.lastSyncText)
+
+        // Verify zero network calls were made
+        coVerify(exactly = 0) { weatherRepository.fetchAndCacheForecast(any(), any()) }
     }
 }
