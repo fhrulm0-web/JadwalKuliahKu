@@ -149,6 +149,58 @@ class LocationSearchHelperTest {
     }
 
     @Test
+    fun `resolveLocationFromCoordinates uses custom reverse geocoder when available`() = runTest(testDispatcher) {
+        helper.reverseGeocoderLookup = { lat, lon ->
+            CampusLocation(
+                id = 123L,
+                name = "Gunung Panjang, Samarinda",
+                latitude = lat,
+                longitude = lon,
+                subLabel = "Kalimantan Timur, Indonesia"
+            )
+        }
+        val location = helper.resolveLocationFromCoordinates(-0.5342, 117.1245)
+        assertEquals("Gunung Panjang, Samarinda", location.name)
+        assertEquals(-0.5342, location.latitude, 0.0001)
+        assertEquals(117.1245, location.longitude, 0.0001)
+    }
+
+    @Test
+    fun `resolveLocationFromCoordinates falls back to photon reverse when geocoder unavailable`() = runTest(testDispatcher) {
+        val photonReverse = PhotonResponseDto(
+            features = listOf(
+                PhotonFeatureDto(
+                    geometry = PhotonGeometryDto(coordinates = listOf(117.1245, -0.5342)),
+                    properties = PhotonPropertiesDto(
+                        osmId = 999L,
+                        name = "Samarinda Seberang",
+                        city = "Samarinda",
+                        state = "Kalimantan Timur",
+                        country = "Indonesia"
+                    )
+                )
+            )
+        )
+        coEvery { photonGeocodingApi.reverseGeocode(-0.5342, 117.1245, any()) } returns photonReverse
+
+        val location = helper.resolveLocationFromCoordinates(-0.5342, 117.1245)
+        assertEquals("Samarinda Seberang", location.name)
+        assertEquals(-0.5342, location.latitude, 0.0001)
+        assertEquals(117.1245, location.longitude, 0.0001)
+    }
+
+    @Test
+    fun `resolveLocationFromCoordinates falls back gracefully to default coordinate label on network failure`() = runTest(testDispatcher) {
+        coEvery { photonGeocodingApi.reverseGeocode(any(), any(), any()) } throws IOException("Network unreachable")
+
+        val location = helper.resolveLocationFromCoordinates(-0.5342, 117.1245)
+        assertEquals("Lokasi GPS", location.name)
+        assertEquals(-0.5342, location.latitude, 0.0001)
+        assertEquals(117.1245, location.longitude, 0.0001)
+        assertTrue(location.subLabel?.contains("GPS:") == true)
+    }
+
+    @Test
     fun `stage 2 photon poi search returns campus locations`() = runTest(testDispatcher) {
         val photonResponse = PhotonResponseDto(
             features = listOf(

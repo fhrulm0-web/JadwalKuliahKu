@@ -21,6 +21,93 @@ class LocationSearchHelper(
 ) {
     internal var geocoderLookup: (suspend (String) -> List<CampusLocation>)? = null
     internal var redirectResolver: (suspend (String) -> String?)? = null
+    internal var reverseGeocoderLookup: (suspend (Double, Double) -> CampusLocation?)? = null
+
+    suspend fun resolveLocationFromCoordinates(latitude: Double, longitude: Double): CampusLocation {
+        val custom = reverseGeocoderLookup
+        if (custom != null) {
+            val res = custom(latitude, longitude)
+            if (res != null) return res
+        }
+
+        // 1. Android Geocoder
+        val isGeocoderAvailable = try {
+            Geocoder.isPresent()
+        } catch (_: Throwable) {
+            false
+        }
+
+        if (isGeocoderAvailable) {
+            try {
+                val address = withContext(dispatchers.io) {
+                    val geocoder = Geocoder(context, Locale("id", "ID"))
+                    @Suppress("DEPRECATION")
+                    geocoder.getFromLocation(latitude, longitude, 1)?.firstOrNull()
+                }
+                if (address != null) {
+                    val area = address.subLocality ?: address.locality ?: address.subAdminArea
+                    val city = address.locality ?: address.subAdminArea
+                    val admin = address.adminArea
+                    val name = listOfNotNull(area, city).distinct().joinToString(", ").ifEmpty {
+                        address.featureName ?: "Lokasi GPS"
+                    }
+                    val subLabel = listOfNotNull(address.getAddressLine(0), admin, address.countryName)
+                        .distinct()
+                        .joinToString(", ")
+                        .ifEmpty { String.format(Locale.US, "GPS: %.4f, %.4f", latitude, longitude) }
+
+                    return CampusLocation(
+                        id = System.currentTimeMillis(),
+                        name = name,
+                        latitude = latitude,
+                        longitude = longitude,
+                        adminRegion = admin,
+                        country = address.countryName,
+                        subLabel = subLabel
+                    )
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+            }
+        }
+
+        // 2. Photon Reverse Geocoding
+        if (photonGeocodingApi != null) {
+            try {
+                val response = photonGeocodingApi.reverseGeocode(latitude = latitude, longitude = longitude)
+                val feature = response.features.firstOrNull()
+                if (feature != null) {
+                    val props = feature.properties
+                    val name = props?.name ?: props?.district ?: props?.city ?: "Lokasi GPS"
+                    val districtOrCity = props?.city ?: props?.district
+                    val region = listOfNotNull(districtOrCity, props?.state).joinToString(", ")
+                    val subLabel = listOfNotNull(props?.street, region, props?.country).joinToString(", ").ifEmpty {
+                        String.format(Locale.US, "GPS: %.4f, %.4f", latitude, longitude)
+                    }
+                    return CampusLocation(
+                        id = props?.osmId ?: System.currentTimeMillis(),
+                        name = name,
+                        latitude = latitude,
+                        longitude = longitude,
+                        country = props?.country,
+                        adminRegion = props?.state ?: props?.city,
+                        subLabel = subLabel
+                    )
+                }
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+            }
+        }
+
+        // 3. Fallback
+        return CampusLocation(
+            id = System.currentTimeMillis(),
+            name = "Lokasi GPS",
+            latitude = latitude,
+            longitude = longitude,
+            subLabel = String.format(Locale.US, "GPS: %.4f, %.4f", latitude, longitude)
+        )
+    }
 
     suspend fun search(query: String): List<CampusLocation> {
         val trimmed = query.trim()

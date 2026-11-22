@@ -955,12 +955,12 @@
 ### Task 48: Reverse-Geocoding for GPS Live Location
 **Description:** Implement `resolveLocationFromCoordinates` in `LocationSearchHelper` using Android `Geocoder` with Photon reverse-geocoding fallback (`reverse?lat=...&lon=...`) to provide meaningful location names instead of generic "Kampus Saya".
 **Acceptance criteria:**
-- [ ] `PhotonGeocodingApi` includes reverse-geocoding endpoint.
-- [ ] `LocationSearchHelper` provides `resolveLocationFromCoordinates(lat, lon)` returning a `CampusLocation` with reverse-geocoded place/district/city name.
-- [ ] Unit tests verify reverse geocoding fallback behavior.
+- [x] `PhotonGeocodingApi` includes reverse-geocoding endpoint.
+- [x] `LocationSearchHelper` provides `resolveLocationFromCoordinates(lat, lon)` returning a `CampusLocation` with reverse-geocoded place/district/city name.
+- [x] Unit tests verify reverse geocoding fallback behavior.
 **Verification:**
-- [ ] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSearchHelperTest*"`
-- [ ] Build succeeds: `./gradlew compileDebugKotlin`
+- [x] Tests pass: `./gradlew testDebugUnitTest --tests "*LocationSearchHelperTest*"`
+- [x] Build succeeds: `./gradlew compileDebugKotlin`
 **Dependencies:** Task 46, Task 47
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/core/network/PhotonGeocodingApi.kt`
