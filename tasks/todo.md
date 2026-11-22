@@ -851,14 +851,14 @@
 ### Task 43: Multi-Strategy Schedule Text Parser & Academic Noise Sanitizer
 **Description:** Refactor `ScheduleTextParser` with a multi-strategy parsing architecture that handles Indonesian university feed/card layouts with dates, tabular KRS layouts with `@ Room` and `s.d` notations, timezone indicators (`WITA`, `WIB`, `WIT`), and filters academic noise (attendance check icons, meeting counters, credit labels, lecturer titles).
 **Acceptance criteria:**
-- [ ] Strategy A parses tab/pipe-delimited KRS tables with columns (`No`, `Kode`, `Mata Kuliah`, `Nama Kelas`, `SKS`, `Jadwal`, `Dosen Pengajar`), resolving `@ Room` format and `s.d` time ranges.
-- [ ] Strategy B parses day-grouped feed cards (`Senin, 16 November 2026`) maintaining active day state across all courses under that day.
-- [ ] Timezone suffixes (`WITA`, `WIB`, `WIT`) and `s.d` / `s/d` / `-` time separators correctly parsed into start and end minutes.
-- [ ] Academic noise tokens (`check_circle`, `Pertemuan ke \d+`, `Hadir`, `Kehadiran Belum Tercatat`, `Total SKS`, lecturer academic degrees) are cleanly filtered from course names.
-- [ ] All test cases in `ScheduleTextParserTest` pass, including regression tests for the exact user samples.
+- [x] Strategy A parses tab/pipe-delimited KRS tables with columns (`No`, `Kode`, `Mata Kuliah`, `Nama Kelas`, `SKS`, `Jadwal`, `Dosen Pengajar`), resolving `@ Room` format and `s.d` time ranges.
+- [x] Strategy B parses day-grouped feed cards (`Senin, 16 November 2026`) maintaining active day state across all courses under that day.
+- [x] Timezone suffixes (`WITA`, `WIB`, `WIT`) and `s.d` / `s/d` / `-` time separators correctly parsed into start and end minutes.
+- [x] Academic noise tokens (`check_circle`, `Pertemuan ke \d+`, `Hadir`, `Kehadiran Belum Tercatat`, `Total SKS`, lecturer academic degrees) are cleanly filtered from course names.
+- [x] All test cases in `ScheduleTextParserTest` pass, including regression tests for the exact user samples.
 **Verification:**
-- [ ] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleTextParserTest*"`
-- [ ] Build succeeds: `.\gradlew.bat compileDebugKotlin`
+- [x] Tests pass: `.\gradlew.bat testDebugUnitTest --tests "*ScheduleTextParserTest*"`
+- [x] Build succeeds: `.\gradlew.bat compileDebugKotlin`
 **Dependencies:** Task 41
 **Files likely touched:**
 - `app/src/main/java/com/jadwalkuliahku/app/domain/parser/ScheduleTextParser.kt`
